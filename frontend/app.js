@@ -1,3 +1,13 @@
+// Render suspends free backends when the month's shared free hours run out, and
+// resumes them on the 1st. Only shown while the backend can't be reached.
+function pausedUntil() {
+  const now = new Date()
+  if (now.getDate() === 1) return 'This month’s free hosting hours ran out; it comes back on its own later today.'
+  const first = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  return 'This month’s free hosting hours have run out; it comes back on its own on ' +
+    first.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.'
+}
+
 /* QuantumSafe dashboard front-end.
    One script for every page; it dispatches on the current document. */
 
@@ -1229,7 +1239,7 @@
       stopProgress();
       bar(false);
       showMsg(msgEl,
-        "The hosted repo scanner is offline right now. The snippet scanner on the home page" +
+        "The hosted repo scanner is offline right now. " + pausedUntil() + " The snippet scanner on the home page" +
         " runs entirely in your browser and still works, and the full scanner runs locally:" +
         " pip install quantumsafe-scan");
       setLoading(btn, false);
