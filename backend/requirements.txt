@@ -10,9 +10,9 @@ Flask-Limiter==4.1.1
 Flask-Mail==0.10.0
 bcrypt==5.0.0
 python-dotenv==1.2.4
-email-validator==2.3.0
+email-validator==2.4.0
 itsdangerous==2.2.0
-gunicorn==26.2.0
+gunicorn==27.0.1
 psycopg2-binary==2.9.13
 
 # Shared scanner package (CLI + backend share one detection engine).
