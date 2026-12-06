@@ -6,6 +6,13 @@ All notable changes to QuantumSafe are documented here. This project follows
 ## [Unreleased]
 
 ### Added
+- **CNSA 2.0 line** in every scan report (JSON `cnsa2`, terminal, HTML): how many
+  findings use algorithms outside NSA's CNSA 2.0 suite, which ones, and that new US
+  national security system purchases must use it from 1 January 2027.
+- **Crypto page:** a "Who is moving" table (Bitcoin, Ethereum, NSA, NIST, Coinbase,
+  sourced, dated 6 December 2026), a "What to do now" checklist for holders and
+  for exchanges, custodians and treasuries, and a **Check many** box that checks
+  up to 50 addresses or xpubs and totals the exposed share per coin.
 - **Coverage section** in path and repo scan reports (JSON, terminal, HTML):
   files scanned per language, files skipped and why, which optional passes ran,
   what static scanning cannot see, and a note that no findings does not mean

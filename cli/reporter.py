@@ -65,6 +65,7 @@ def build_report(
     }
     if endpoint:
         report["endpoint"] = endpoint
+    report["cnsa2"] = _cnsa2_section(findings)
     if coverage is not None:
         report["coverage"] = _coverage_section(coverage)
     if secrecy_years is not None:
@@ -109,6 +110,37 @@ def _coverage_section(cov: dict) -> dict:
         "not_inspected": not_inspected,
         "note": _NO_FINDINGS_NOTE,
     }
+
+
+# CNSA 2.0 allows only ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256 and SHA-384/512.
+# Every family the scanner flags is outside that list; the PQC families pass only
+# at the largest parameter sets, which the scanner does not tell apart.
+_CNSA2_CHECK = frozenset({"pqc_hybrid", "pqc_signature"})
+CNSA2_NOTE = (
+    "NSA's CNSA 2.0 suite allows only ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256 and "
+    "SHA-384/512. New US national security system purchases must use it from "
+    "1 January 2027 (NSA advisory, December 2026)."
+)
+
+
+def _cnsa2_section(findings: list[Finding]) -> dict:
+    """Which findings fall outside NSA's CNSA 2.0 algorithm suite."""
+    out = [f for f in findings if f.family not in _CNSA2_CHECK]
+    check = [f for f in findings if f.family in _CNSA2_CHECK]
+    return {
+        "not_allowed": len(out),
+        "algorithms": sorted({f.algorithm for f in out}),
+        "check_parameters": len(check),
+        "note": CNSA2_NOTE,
+    }
+
+
+def _cnsa2_text(c: dict) -> str:
+    text = (f"CNSA 2.0: {c['not_allowed']} finding(s) use algorithms it does not allow"
+            + (f" ({', '.join(c['algorithms'])})" if c["algorithms"] else ""))
+    if c["check_parameters"]:
+        text += f"; {c['check_parameters']} post-quantum finding(s) pass only at ML-KEM-1024 / ML-DSA-87"
+    return text + "."
 
 
 def _skipped_text(skipped: dict) -> str:
@@ -172,6 +204,8 @@ def print_terminal(report: dict) -> None:
             f["recommendation"],
         )
     console.print(table)
+    if report.get("cnsa2"):
+        console.print(f"\n[bold]{_cnsa2_text(report['cnsa2'])}[/bold]\n[dim]{report['cnsa2']['note']}[/dim]")
     _print_horizon(console, report.get("horizon"))
     _print_coverage(console, report.get("coverage"))
 
@@ -405,6 +439,8 @@ def _print_plain(report: dict) -> None:
     for f in report["findings"]:
         print(f"{f['risk_level']:<6} {_location(f)}:{f['line_number']}  "
               f"{f['algorithm']} -> {f['recommendation']}")
+    if report["findings"] and report.get("cnsa2"):
+        print(_cnsa2_text(report["cnsa2"]))
     c = report.get("coverage")
     if c:
         print(f"Coverage: {c['files_scanned']} files scanned; skipped: {_skipped_text(c['skipped'])}")
@@ -665,6 +701,9 @@ def to_html(report: dict) -> str:
     rows_html = "".join(rows) or '<tr><td colspan="6" class="muted">No quantum-vulnerable cryptography detected.</td></tr>'
 
     s = report["summary"]
+    n = report.get("cnsa2")
+    cnsa2_html = (f'<p>{e(_cnsa2_text(n))}<br><span class="muted">{e(n["note"])}</span></p>'
+                  if n and report["findings"] else "")
     c = report.get("coverage")
     coverage_html = ""
     if c:
@@ -726,7 +765,7 @@ def to_html(report: dict) -> str:
         <tr><th>File</th><th>Line</th><th>Algorithm</th><th>Risk</th><th>Why</th><th>Recommendation</th></tr>
       </thead>
       <tbody>{rows_html}</tbody>
-    </table>
+    </table>{cnsa2_html}
   </div>{coverage_html}
   <div class="footer">
     Based on NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205).
