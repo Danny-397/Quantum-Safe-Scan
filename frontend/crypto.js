@@ -4,22 +4,26 @@
   "use strict";
 
   const BTC_API = "https://mempool.space/api/";
+  const BTC_TEST_API = "https://mempool.space/testnet4/api/"; // practice coins, no value
   const ETH_RPC = "https://ethereum-rpc.publicnode.com";
 
-  // Mainnet address / extended-key type from its prefix and length. null = unknown.
+  // Address / extended-key type from its prefix and length, mainnet or testnet. null = unknown.
   function addressType(raw) {
     const a = raw.trim();
     if (/^0x[0-9a-fA-F]{40}$/.test(a)) return "eth";
-    if (/^[xyz]pub[1-9A-HJ-NP-Za-km-z]{100,112}$/.test(a)) return a.slice(0, 4);
-    if (/^1[a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2pkh";
-    if (/^3[a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2sh";
+    if (/^[xyztuv]pub[1-9A-HJ-NP-Za-km-z]{100,112}$/.test(a)) return a.slice(0, 4);
+    if (/^[1mn][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2pkh";
+    if (/^[32][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2sh";
     const b = a.toLowerCase();
     if (a !== b && a !== a.toUpperCase()) return null; // bech32 is single-case
-    if (/^bc1q[02-9ac-hj-np-z]{38}$/.test(b)) return "p2wpkh";
-    if (/^bc1q[02-9ac-hj-np-z]{58}$/.test(b)) return "p2wsh";
-    if (/^bc1p[02-9ac-hj-np-z]{58}$/.test(b)) return "p2tr";
+    if (/^(bc|tb)1q[02-9ac-hj-np-z]{38}$/.test(b)) return "p2wpkh";
+    if (/^(bc|tb)1q[02-9ac-hj-np-z]{58}$/.test(b)) return "p2wsh";
+    if (/^(bc|tb)1p[02-9ac-hj-np-z]{58}$/.test(b)) return "p2tr";
     return null;
   }
+
+  // Testnet: tb1… / m… / n… / 2… addresses and tpub / upub / vpub keys.
+  const isTestnet = (raw) => /^(tb1|[mn2]|[tuv]pub)/i.test(raw.trim());
 
   // Same rule as Bitview's exposure series: Taproot shows its key once funded,
   // every other type once it has spent (the spend reveals key or script).
@@ -57,15 +61,19 @@
     xpub: { private: 0x0488ade4, public: 0x0488b21e },
     ypub: { private: 0x049d7878, public: 0x049d7cb2 },
     zpub: { private: 0x04b2430c, public: 0x04b24746 },
+    tpub: { private: 0x04358394, public: 0x043587cf },
+    upub: { private: 0x044a4e28, public: 0x044a5262 },
+    vpub: { private: 0x045f18bc, public: 0x045f1cf6 },
   };
-  const XPUB_SCRIPT = { ypub: "p2sh-p2wpkh", zpub: "p2wpkh" }; // xpub: user picks p2pkh or p2tr
+  // xpub / tpub: user picks p2pkh or p2tr
+  const XPUB_SCRIPT = { ypub: "p2sh-p2wpkh", zpub: "p2wpkh", upub: "p2sh-p2wpkh", vpub: "p2wpkh" };
 
   // The output (address, script, and redeemScript / tapInternalKey) a key pays to.
-  function payment(btc, script, pub) {
-    if (script === "p2wpkh") return btc.p2wpkh(pub);
-    if (script === "p2sh-p2wpkh") return btc.p2sh(btc.p2wpkh(pub));
-    if (script === "p2tr") return btc.p2tr(pub.slice(1));
-    return btc.p2pkh(pub);
+  function payment(btc, script, pub, net) {
+    if (script === "p2wpkh") return btc.p2wpkh(pub, net);
+    if (script === "p2sh-p2wpkh") return btc.p2sh(btc.p2wpkh(pub, net), net);
+    if (script === "p2tr") return btc.p2tr(pub.slice(1), undefined, net);
+    return btc.p2pkh(pub, net);
   }
 
   // (chain, index) -> address, from an account-level extended public key.
@@ -74,8 +82,9 @@
     const account = btc.HDKey.fromExtendedKey(xpub.trim(), XPUB_VERSIONS[xpub.trim().slice(0, 4)]);
     const chains = [account.deriveChild(0), account.deriveChild(1)];
     const pub = (chain, i) => chains[chain].deriveChild(i).publicKey;
-    const derive = (chain, i) => payment(btc, script, pub(chain, i)).address;
-    return Object.assign(derive, { account, pub });
+    const net = isTestnet(xpub) ? btc.TEST_NETWORK : btc.NETWORK;
+    const derive = (chain, i) => payment(btc, script, pub(chain, i), net).address;
+    return Object.assign(derive, { account, pub, net, testnet: net === btc.TEST_NETWORK });
   }
 
   // Walk the receive (0) and change (1) chains until `gap` unused addresses in a
@@ -120,9 +129,9 @@
 
   // m/purpose'/0'/account' for a standard depth-3 account key, else null: without
   // the path a wallet can't tell which of its keys signs each input.
-  function accountPath(account, script) {
+  function accountPath(account, script, testnet) {
     if (account.depth !== 3 || account.index < HARD) return null;
-    return [PURPOSE[script] + HARD, HARD, account.index];
+    return [PURPOSE[script] + HARD, (testnet ? 1 : 0) + HARD, account.index]; // coin type 1' = testnet
   }
 
   const hexToBytes = (h) => Uint8Array.from(h.match(/../g) || [], (b) => parseInt(b, 16));
@@ -131,7 +140,7 @@
   // coins: [{ chain, index, txid, vout, value, prevHex }] -> one output to `dest`, every
   // input spent. Checks what the explorer said against the transaction it builds.
   function buildSweep(btc, { derive, script, coins, dest, feeRate, fingerprint }) {
-    const path = accountPath(derive.account, script);
+    const path = accountPath(derive.account, script, derive.testnet);
     if (addressType(dest) === "p2tr") throw new Error("Don't move coins to a Taproot address: it shows its public key as soon as it's funded.");
     if (!path) throw new Error("This key isn't a standard wallet account key, so the transaction couldn't tell your wallet which keys sign. Use your wallet's own send screen.");
     if (fingerprint == null) throw new Error("Enter your wallet's master fingerprint: 8 characters, 0-9 and a-f.");
@@ -139,11 +148,13 @@
     if (!coins.length) throw new Error("No confirmed coins on exposed addresses to move.");
     if (coins.length > 500) throw new Error("Over 500 coins to move: do it in parts from your wallet.");
     let destScript;
-    try { destScript = btc.OutScript.encode(btc.Address().decode(dest)); } catch (e) { throw new Error("The destination isn't a valid Bitcoin address."); }
+    try { destScript = btc.OutScript.encode(btc.Address(derive.net).decode(dest)); } catch (e) {
+      throw new Error("The destination isn't a valid " + (derive.testnet ? "testnet" : "Bitcoin") + " address.");
+    }
     let total = 0n;
     const inputs = coins.map((c) => {
       const pub = derive.pub(c.chain, c.index);
-      const pay = payment(btc, script, pub);
+      const pay = payment(btc, script, pub, derive.net);
       const amount = BigInt(c.value);
       total += amount;
       const der = { fingerprint, path: [...path, c.chain, c.index] };
@@ -163,7 +174,7 @@
       return input;
     });
     const r = btc.selectUTXO(inputs, [], "all", {
-      feePerByte: BigInt(feeRate), changeAddress: dest, createTx: true, bip69: false,
+      feePerByte: BigInt(feeRate), changeAddress: dest, createTx: true, bip69: false, network: derive.net,
       allowLegacyWitnessUtxo: true,
     });
     if (!r || !r.tx) throw new Error("These coins are too small to cover the fee at this rate.");
@@ -251,11 +262,11 @@
 
   // A rate-limited reply has no CORS header, so the browser reports a network
   // error instead of 429: back off and retry before giving up.
-  async function mempoolGet(path, asText) {
+  async function mempoolGet(path, asText, testnet) {
     let r;
     for (let attempt = 0; ; attempt++) {
       try {
-        r = await fetch(BTC_API + path);
+        r = await fetch((testnet ? BTC_TEST_API : BTC_API) + path);
         if (r.status !== 429) break;
       } catch (e) {
         if (attempt >= 3) throw e;
@@ -267,7 +278,7 @@
     if (!r.ok) throw new Error("The explorer answered " + r.status + ". Try again in a minute.");
     return asText ? r.text() : r.json();
   }
-  const btcStats = (address) => mempoolGet("address/" + encodeURIComponent(address));
+  const btcStats = (address) => mempoolGet("address/" + encodeURIComponent(address), false, isTestnet(address));
 
   async function lookup(address, type) {
     if (type === "eth") {
@@ -282,7 +293,9 @@
       ]);
       return classifyEth(nonce, code, bal);
     }
-    return classifyBtc(type, await btcStats(address));
+    const r = classifyBtc(type, await btcStats(address));
+    if (isTestnet(address)) r.unit = "tBTC";
+    return r;
   }
 
   const fmt = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 8 });
@@ -293,6 +306,7 @@
     const p2 = el("p"); p2.innerHTML = "<strong>What to do:</strong> ";
     p2.append((res.unit === "ETH" && ETH_ADVICE[res.verdict]) || ADVICE[res.verdict]);
     out.append(
+      res.unit === "tBTC" ? testnetNote() : "",
       el("h3", "addr-verdict addr-" + tone, title),
       el("p", "mono", "Balance: " + fmt(res.balance) + " " + res.unit
         + (res.verdict.startsWith("exposed") && res.balance > 0 ? "  (at risk)" : "")),
@@ -303,6 +317,10 @@
     if (TEXT[res.verdict] && res.verdict !== "unused" && res.verdict !== "contract") {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(res.verdict); out.append(tl);
     }
+  }
+
+  function testnetNote() {
+    return el("p", "addr-note testnet-note", "Testnet4: practice coins with no value. Use it to try Move to safety before doing it for real.");
   }
 
   function todoLink() {
@@ -335,17 +353,19 @@
 
   function renderWallet(out, w) {
     const tone = w.exposedBalance > 0 ? "danger" : "safe";
-    const title = w.exposedBalance > 0 ? fmt(w.exposedBalance) + " BTC behind exposed keys"
+    const unit = w.unit || "BTC";
+    if (unit === "tBTC") out.append(testnetNote());
+    const title = w.exposedBalance > 0 ? fmt(w.exposedBalance) + " " + unit + " behind exposed keys"
       : w.used.length ? "No funds behind exposed keys" : "No activity found";
     out.append(
       el("h3", "addr-verdict addr-" + tone, title),
-      el("p", "mono", `Wallet balance: ${fmt(w.balance)} BTC · ${w.used.length} used addresses, ${w.exposed.length} exposed · ${w.checked} checked`));
+      el("p", "mono", `Wallet balance: ${fmt(w.balance)} ${unit} · ${w.used.length} used addresses, ${w.exposed.length} exposed · ${w.checked} checked`));
     const rows = w.used.filter((u) => u.balance > 0 || u.verdict.startsWith("exposed"))
       .sort((a, b) => b.balance - a.balance).slice(0, 50);
     if (rows.length) {
       const wrap = el("div", "table-wrap");
       const t = el("table", "tbl wallet-tbl");
-      t.innerHTML = "<thead><tr><th>Address</th><th>Status</th><th>Balance (BTC)</th></tr></thead>";
+      t.innerHTML = `<thead><tr><th>Address</th><th>Status</th><th>Balance (${unit})</th></tr></thead>`;
       const tb = el("tbody");
       for (const u of rows) {
         const tr = el("tr");
@@ -390,7 +410,7 @@
       <div id="mv-out"></div>`;
     const q = (id) => box.querySelector("#" + id);
     q("mv-dest").value = fresh;
-    mempoolGet("v1/fees/recommended").then((f) => { if (!q("mv-fee").value) q("mv-fee").value = f.halfHourFee; }).catch(() => {});
+    mempoolGet("v1/fees/recommended", false, derive.testnet).then((f) => { if (!q("mv-fee").value) q("mv-fee").value = f.halfHourFee; }).catch(() => {});
     q("mv-run").addEventListener("click", async () => {
       const run = q("mv-run"), msg = q("mv-msg"), outEl = q("mv-out");
       msg.className = "msg"; msg.textContent = ""; outEl.innerHTML = "";
@@ -401,6 +421,7 @@
         const dest = q("mv-dest").value.trim();
         const dt = addressType(dest);
         if (!dt || dt === "eth" || XPUB_VERSIONS[dt]) throw new Error("Move to a single Bitcoin address (1…, 3… or bc1q…).");
+        if (isTestnet(dest) !== derive.testnet) throw new Error(derive.testnet ? "This is a testnet wallet: move to a testnet address (tb1q…)." : "That is a testnet address; this wallet is on the real Bitcoin network.");
         if (w.exposed.some((u) => u.address === dest)) throw new Error("That is one of the exposed addresses.");
         const check = destinationCheck(dt, classifyBtc(dt, await btcStats(dest)).verdict);
         if (!check.ok) throw new Error(check.text);
@@ -408,7 +429,7 @@
         let pending = 0;
         for (const u of w.exposed.filter((x) => x.balance > 0)) {
           await sleep(250);
-          for (const x of await mempoolGet("address/" + u.address + "/utxo")) {
+          for (const x of await mempoolGet("address/" + u.address + "/utxo", false, derive.testnet)) {
             if (!x.status || !x.status.confirmed) { pending++; continue; } // an unconfirmed parent can still change
             coins.push({ chain: u.chain, index: u.index, txid: x.txid, vout: x.vout, value: x.value });
           }
@@ -416,11 +437,11 @@
         if (script !== "p2tr") {
           const raw = {};
           for (const c of coins) {
-            if (!raw[c.txid]) { await sleep(250); raw[c.txid] = (await mempoolGet("tx/" + c.txid + "/hex", true)).trim(); }
+            if (!raw[c.txid]) { await sleep(250); raw[c.txid] = (await mempoolGet("tx/" + c.txid + "/hex", true, derive.testnet)).trim(); }
             c.prevHex = raw[c.txid];
           }
         }
-        renderPsbt(outEl, buildSweep(btc, { derive, script, coins, dest, feeRate: Number(q("mv-fee").value), fingerprint }), dest, pending);
+        renderPsbt(outEl, buildSweep(btc, { derive, script, coins, dest, feeRate: Number(q("mv-fee").value), fingerprint }), dest, pending, w.unit || "BTC");
       } catch (e) {
         msg.className = "msg error";
         msg.textContent = e.message && !/fetch/i.test(e.message) ? e.message : "Couldn't reach the blockchain explorer. Try again in a minute.";
@@ -431,11 +452,11 @@
     return box;
   }
 
-  function renderPsbt(box, r, dest, pending) {
+  function renderPsbt(box, r, dest, pending, unit) {
     let bin = "";
     for (const b of r.psbt) bin += String.fromCharCode(b);
     const b64 = btoa(bin);
-    const btcAmt = (sats) => fmt(Number(sats) / 1e8) + " BTC";
+    const btcAmt = (sats) => fmt(Number(sats) / 1e8) + " " + unit;
     const dl = el("a", "btn btn-primary", "Download .psbt");
     dl.href = URL.createObjectURL(new Blob([r.psbt], { type: "application/octet-stream" }));
     dl.download = "move-to-safety.psbt";
@@ -451,11 +472,30 @@
         <span class="mono"></span>, and your wallet should show it as one of its own addresses. If it doesn't match, don't sign.</li>
       <li>Check the amount and fee, then sign and broadcast from your wallet.</li>`;
     steps.querySelector("span").textContent = dest;
-    const row = el("div", "move-actions"); row.append(dl, copy);
+    const qrBtn = el("button", "btn", "Show QR (air-gapped wallet)");
+    qrBtn.type = "button";
+    const qr = el("div", "move-qr"); qr.hidden = true;
+    qrBtn.addEventListener("click", async () => {
+      qrBtn.disabled = true;
+      try {
+        const { psbtEncoder, qrSvg } = await import("./vendor/ur.js");
+        const enc = psbtEncoder(r.psbt);
+        const frame = el("div", "move-qr-frame");
+        qr.append(frame, el("p", "muted", `Animated QR (BC-UR, ${enc.fragmentsLength} part${enc.fragmentsLength === 1 ? "" : "s"}): scan it with your wallet's camera, e.g. Sparrow, Keystone, Passport or SeedSigner. Keep it on screen until the wallet says it's complete.`));
+        qr.hidden = false; qrBtn.hidden = true;
+        const show = () => { frame.innerHTML = qrSvg(enc.nextPart()); };
+        show();
+        // A single-part PSBT is a still image; a longer one cycles. Stops once the result is replaced.
+        if (enc.fragmentsLength > 1) { const t = setInterval(() => { if (!frame.isConnected) clearInterval(t); else show(); }, 300); }
+      } catch (e) {
+        qrBtn.disabled = false; qrBtn.textContent = "Couldn't load the QR code; try again";
+      }
+    });
+    const row = el("div", "move-actions"); row.append(dl, copy, qrBtn);
     box.append(
       el("h4", "tl-h", "Ready to sign in your wallet"),
       el("p", "mono", `${r.inputs} coin${r.inputs === 1 ? "" : "s"} · ${btcAmt(r.total)} in · fee ${btcAmt(r.fee)} (${r.vsize} vB) · ${btcAmt(r.amount)} arrives`),
-      row, ta, steps);
+      row, qr, ta, steps);
     if (pending) box.append(el("p", "muted", `${pending} unconfirmed coin${pending === 1 ? " was" : "s were"} left out; move ${pending === 1 ? "it" : "them"} once confirmed.`));
   }
 
@@ -474,7 +514,8 @@
     const bbtn = document.getElementById("batch-run");
     const lines = () => (binput ? binput.value.split(/[\s,]+/).filter(Boolean) : []);
     const syncXpubRow = () => {
-      if (xrow) xrow.hidden = addressType(input.value) !== "xpub" && !lines().some((l) => addressType(l) === "xpub");
+      const picks = (v) => ["xpub", "tpub"].includes(addressType(v)); // the prefix doesn't say legacy or Taproot
+      if (xrow) xrow.hidden = !picks(input.value) && !lines().some(picks);
     };
     input.addEventListener("input", syncXpubRow);
     if (binput) binput.addEventListener("input", syncXpubRow);
@@ -485,7 +526,7 @@
       const script = XPUB_SCRIPT[type] || (xtype && xtype.value) || "p2pkh";
       const derive = makeDeriver(btc, address, script);
       const w = await scanWallet(derive, script === "p2tr" ? "p2tr" : script, paced, onProgress);
-      return Object.assign(w, { ctx: { btc, derive, script } });
+      return Object.assign(w, { ctx: { btc, derive, script }, unit: derive.testnet ? "tBTC" : "BTC" });
     }
 
     async function runBatch() {
@@ -503,7 +544,7 @@
             if (!type) throw new Error("Not an address or xpub");
             if (XPUB_VERSIONS[type]) {
               const w = await checkWallet(item, type);
-              rows.push({ item, unit: "BTC", verdict: w.exposedBalance > 0 ? "exposed-spent" : w.used.length ? "hidden" : "unused",
+              rows.push({ item, unit: w.unit, verdict: w.exposedBalance > 0 ? "exposed-spent" : w.used.length ? "hidden" : "unused",
                 balance: w.balance, exposed: w.exposedBalance });
             } else {
               if (type !== "eth") await sleep(250);
@@ -555,6 +596,6 @@
       c.addEventListener("click", () => { input.value = c.dataset.addr; run(); }));
   }
 
-  if (typeof module !== "undefined") module.exports = { addressType, accountPath, batchSummary, buildSweep, classifyBtc, classifyEth, destinationCheck, makeDeriver, parseFingerprint, scanWallet, timelineHtml };
+  if (typeof module !== "undefined") module.exports = { addressType, isTestnet, accountPath, batchSummary, buildSweep, classifyBtc, classifyEth, destinationCheck, makeDeriver, parseFingerprint, scanWallet, timelineHtml };
   else document.addEventListener("DOMContentLoaded", init);
 })();

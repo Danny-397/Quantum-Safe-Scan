@@ -1052,3 +1052,8 @@ table.tl td:first-child { width: 90px; white-space: nowrap; }
 .move-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .move ol { padding-left: 22px; margin: 8px 0 0; }
 .move ol .mono { word-break: break-all; }
+.move-qr { margin: 12px 0 0; }
+.move-qr[hidden] { display: none; }
+.move-qr-frame { background: #fff; border-radius: var(--r-sm); padding: 8px; max-width: 320px; }
+.move-qr-frame svg { display: block; width: 100%; height: auto; }
+.testnet-note { color: var(--accent); }

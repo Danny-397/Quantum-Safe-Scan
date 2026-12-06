@@ -173,6 +173,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
             return 2
         if regressed:
             return 1
+    if args.fail_on_cnsa2 and report["cnsa2"]["not_allowed"] > 0:
+        return 1
     return 1 if report["summary"]["high"] > 0 and args.fail_on_high else 0
 
 
@@ -266,6 +268,10 @@ def build_parser() -> argparse.ArgumentParser:
                              "exploitable findings sort above dead or example code.")
     p_scan.add_argument("--fail-on-high", action="store_true",
                         help="Exit with code 1 if any HIGH-risk finding is present (for CI).")
+    p_scan.add_argument("--fail-on-cnsa2", action="store_true",
+                        help="Exit with code 1 if any finding uses an algorithm outside "
+                             "NSA's CNSA 2.0 suite (for CI). Post-quantum findings that "
+                             "only need their parameter set checked do not fail it.")
     p_scan.add_argument("--baseline", metavar="REPORT.json",
                         help="Compare this scan against a previously saved JSON "
                              "report and print what was fixed, what is new and "

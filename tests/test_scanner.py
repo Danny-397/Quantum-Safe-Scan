@@ -435,3 +435,15 @@ def test_wallet_dependencies_are_flagged(tmp_path):
     (tmp_path / "package.json").write_text('{"dependencies": {"bitcoinjs-lib": "^6.1.0", "left-pad": "1.0.0"}}')
     deps = [f for f in scan_path(str(tmp_path), scan_deps=True) if f.origin == "dependency"]
     assert [(f.component, f.family) for f in deps] == [("bitcoinjs-lib", "wallet")]
+
+
+def test_fail_on_cnsa2_sets_the_exit_code(tmp_path):
+    from cli.cli import main
+    bad = tmp_path / "bad"; bad.mkdir()
+    (bad / "a.py").write_text("import hashlib\nhashlib.sha256(b'')\n")  # LOW, but not CNSA 2.0
+    ok = tmp_path / "ok"; ok.mkdir()
+    (ok / "a.py").write_text("x = 1\n")
+    args = ["scan", "--no-sync", "--no-deps", "--fail-on-cnsa2", "--path"]
+    assert main(args + [str(bad)]) == 1
+    assert main(args + [str(ok)]) == 0
+    assert main(["scan", "--no-sync", "--no-deps", "--path", str(bad)]) == 0

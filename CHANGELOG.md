@@ -6,6 +6,16 @@ All notable changes to QuantumSafe are documented here. This project follows
 ## [Unreleased]
 
 ### Added
+- **`--fail-on-cnsa2`** (CLI) and **`fail-on-cnsa2`** (GitHub Action): exit non-zero
+  when any finding uses an algorithm outside NSA's CNSA 2.0 suite, a CI gate for
+  the 1 January 2027 procurement rule. Post-quantum findings that only need their
+  parameter set checked don't fail it.
+- **Testnet mode** (Crypto page): tpub / upub / vpub keys and `tb1…` / `m…` / `n…` /
+  `2…` addresses switch the checker and Move to safety to testnet4 (coin type 1'),
+  so the flow can be practised with coins of no value.
+- **Animated QR** for the move transaction (BC-UR `crypto-psbt`), for air-gapped
+  wallets such as Keystone, Passport and SeedSigner. Bundled separately
+  (`vendor/ur.js`) and loaded only when asked for.
 - **Move to safety** (Crypto page): after a wallet check, build an *unsigned*
   transaction (PSBT) that moves every confirmed coin on the wallet's exposed
   addresses to its next unused receive address (or an address you give). It
