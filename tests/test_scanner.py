@@ -447,3 +447,34 @@ def test_fail_on_cnsa2_sets_the_exit_code(tmp_path):
     assert main(args + [str(bad)]) == 1
     assert main(args + [str(ok)]) == 0
     assert main(["scan", "--no-sync", "--no-deps", "--path", str(bad)]) == 0
+
+
+def test_urls_file_scans_each_host_into_one_report(tmp_path, monkeypatch):
+    import json
+    from cli import tlsscan
+    from cli.cli import main
+    from cli.scanner import Finding
+
+    def fake(host):
+        if host == "down.example":
+            raise OSError("timed out")
+        pq = host == "pq.example"
+        f = Finding(file_path=f"{host} [key exchange]", line_number=0, algorithm="ECDH",
+                    risk_level="HIGH", why="classical", family="ecc")
+        return ([] if pq else [f]), {"key_exchange": "X25519MLKEM768" if pq else "X25519",
+                                     "key_exchange_post_quantum": pq, "protocol": "TLSv1.3"}
+    monkeypatch.setattr(tlsscan, "scan_url", fake)
+    hosts = tmp_path / "hosts.txt"
+    hosts.write_text("# ours\npq.example\nold.example  # legacy\n\ndown.example\nold.example\n")
+    out = tmp_path / "r.json"
+    assert main(["scan", "--no-sync", "--urls", str(hosts), "--output", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert [h["host"] for h in r["hosts"]] == ["pq.example", "old.example", "down.example"]
+    assert r["hosts"][0]["post_quantum"] and not r["hosts"][1]["post_quantum"]
+    assert "timed out" in r["hosts"][2]["error"]
+    assert r["summary"]["high"] == 1 and r["target"] == "3 hosts from hosts.txt"
+    assert main(["scan", "--no-sync", "--urls", str(hosts), "--fail-on-high"]) == 1
+    from cli.reporter import to_html
+    assert "1 post-quantum, 1 classical-only, 1 not checked" in to_html(r)
+    (tmp_path / "empty.txt").write_text("# nothing\n")
+    assert main(["scan", "--no-sync", "--urls", str(tmp_path / "empty.txt")]) == 1

@@ -12,6 +12,9 @@ import hashlib
 import secrets
 
 import bcrypt
+import json
+
+from quantumsafe.reporter import cnsa2_section
 
 from extensions import db
 
@@ -118,6 +121,9 @@ class Scan(db.Model):
     medium_count = db.Column(db.Integer, nullable=False, default=0)
     low_count = db.Column(db.Integer, nullable=False, default=0)
     findings_json = db.Column(db.Text, nullable=False, default="[]")
+    # What the scan inspected and skipped (report["coverage"]); null for scans
+    # saved before it existed and for scans that have none.
+    coverage_json = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_utcnow, index=True)
 
     findings = db.relationship("Finding", backref="scan", lazy=True, cascade="all, delete-orphan")
@@ -138,6 +144,9 @@ class Scan(db.Model):
         }
         if include_findings:
             data["findings"] = [f.to_dict() for f in self.findings]
+            data["cnsa2"] = cnsa2_section(self.findings)  # derived, so old scans get it too
+            if self.coverage_json:
+                data["coverage"] = json.loads(self.coverage_json)
         return data
 
 

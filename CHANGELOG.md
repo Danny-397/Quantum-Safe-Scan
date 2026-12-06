@@ -5,6 +5,17 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **`--urls FILE`**: check many HTTPS hosts in one run (one per line, `#` comments,
+  up to 200, one handshake each). One combined report (terminal, JSON, HTML)
+  gains a per-host table: key exchange, post-quantum or classical-only, protocol.
+  A host that fails is listed with its error, and the run carries on.
+- **Dashboard: coverage and CNSA 2.0** on saved scans. Website scans and CLI
+  uploads keep their coverage section (new `scans.coverage_json` column, added
+  automatically on startup). Every saved scan, old ones included, gets a CNSA 2.0
+  count worked out from its findings. Both appear as cards on the scan page and in
+  HTML exports.
+
 ## [0.4.1] — 2026-12-06
 
 ### Added

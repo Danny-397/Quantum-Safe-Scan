@@ -65,7 +65,7 @@ def build_report(
     }
     if endpoint:
         report["endpoint"] = endpoint
-    report["cnsa2"] = _cnsa2_section(findings)
+    report["cnsa2"] = cnsa2_section(findings)
     if coverage is not None:
         report["coverage"] = _coverage_section(coverage)
     if secrecy_years is not None:
@@ -123,8 +123,12 @@ CNSA2_NOTE = (
 )
 
 
-def _cnsa2_section(findings: list[Finding]) -> dict:
-    """Which findings fall outside NSA's CNSA 2.0 algorithm suite."""
+def cnsa2_section(findings) -> dict:
+    """Which findings fall outside NSA's CNSA 2.0 algorithm suite.
+
+    Takes anything with ``.family`` and ``.algorithm``: scanner findings or the
+    dashboard's saved Finding rows.
+    """
     out = [f for f in findings if f.family not in _CNSA2_CHECK]
     check = [f for f in findings if f.family in _CNSA2_CHECK]
     return {
@@ -181,6 +185,7 @@ def print_terminal(report: dict) -> None:
     )
 
     _print_endpoint(console, report.get("endpoint"))
+    _print_hosts(console, report.get("hosts"))
 
     if not report["findings"]:
         console.print("[green]No quantum-vulnerable cryptography detected.[/green]")
@@ -208,6 +213,29 @@ def print_terminal(report: dict) -> None:
         console.print(f"\n[bold]{_cnsa2_text(report['cnsa2'])}[/bold]\n[dim]{report['cnsa2']['note']}[/dim]")
     _print_horizon(console, report.get("horizon"))
     _print_coverage(console, report.get("coverage"))
+
+
+def _host_text(h: dict) -> str:
+    if h.get("error"):
+        return f"not checked: {h['error']}"
+    return (f"{h['key_exchange']} ({'post-quantum hybrid' if h['post_quantum'] else 'classical'}), "
+            f"{h.get('protocol') or 'unknown protocol'}")
+
+
+def _hosts_summary(hosts: list[dict]) -> str:
+    ok = [h for h in hosts if not h.get("error")]
+    pq = sum(h["post_quantum"] for h in ok)
+    return (f"{len(hosts)} hosts: {pq} post-quantum, {len(ok) - pq} classical-only"
+            + (f", {len(hosts) - len(ok)} not checked" if len(ok) < len(hosts) else ""))
+
+
+def _print_hosts(console, hosts: list[dict] | None) -> None:
+    if not hosts:
+        return
+    console.print(f"\n[bold]{_hosts_summary(hosts)}[/bold]")
+    for h in hosts:
+        color = "dim" if h.get("error") else "green" if h["post_quantum"] else "red"
+        console.print(f"  [{color}]{h['host']}: {_host_text(h)}[/{color}]", markup=True, highlight=False)
 
 
 def _print_coverage(console, c: dict | None) -> None:
@@ -439,6 +467,10 @@ def _print_plain(report: dict) -> None:
     for f in report["findings"]:
         print(f"{f['risk_level']:<6} {_location(f)}:{f['line_number']}  "
               f"{f['algorithm']} -> {f['recommendation']}")
+    if report.get("hosts"):
+        print(_hosts_summary(report["hosts"]))
+        for h in report["hosts"]:
+            print(f"  {h['host']}: {_host_text(h)}")
     if report["findings"] and report.get("cnsa2"):
         print(_cnsa2_text(report["cnsa2"]))
     c = report.get("coverage")
@@ -704,6 +736,15 @@ def to_html(report: dict) -> str:
     n = report.get("cnsa2")
     cnsa2_html = (f'<p>{e(_cnsa2_text(n))}<br><span class="muted">{e(n["note"])}</span></p>'
                   if n and report["findings"] else "")
+    hosts = report.get("hosts")
+    hosts_html = ""
+    if hosts:
+        items = "".join(f"<tr><td class=\"mono\">{e(h['host'])}</td><td>{e(_host_text(h))}</td></tr>" for h in hosts)
+        hosts_html = f"""
+  <div class="card">
+    <h2>{e(_hosts_summary(hosts))}</h2>
+    <table><thead><tr><th>Host</th><th>Key exchange</th></tr></thead><tbody>{items}</tbody></table>
+  </div>"""
     c = report.get("coverage")
     coverage_html = ""
     if c:
@@ -766,7 +807,7 @@ def to_html(report: dict) -> str:
       </thead>
       <tbody>{rows_html}</tbody>
     </table>{cnsa2_html}
-  </div>{coverage_html}
+  </div>{hosts_html}{coverage_html}
   <div class="footer">
     Based on NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205).
     This report is for awareness and is not a substitute for a professional cryptographic audit.
