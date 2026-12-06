@@ -68,6 +68,10 @@
         looked up on mempool.space, which could link them together. The check walks the receive and change
         addresses until 20 unused in a row (up to 200 each), one at a time so the free explorer isn't
         overloaded: expect a minute or two.</p>
+      <p class="muted addr-note"><strong>Move to safety:</strong> the transaction is built in your browser from
+        the xpub, your wallet's master fingerprint (which can't spend or reveal anything) and the coins
+        mempool.space reports. It is <strong>unsigned</strong>: it can't move anything until you sign it in your
+        own wallet, which is also where you check it. Test it with a small amount first.</p>
     </section>
 
     <h2>How exposure works</h2>
@@ -146,7 +150,9 @@
     <ul>
       <li>Check every address and wallet you use, above.</li>
       <li>Move balances off addresses that have spent, and off Taproot (<code>bc1p…</code>), to a fresh
-        <code>bc1q…</code> address that has never spent.</li>
+        <code>bc1q…</code> address that has never spent. After a wallet check, <em>Move the exposed coins to
+        safety</em> builds that transaction for you to check and sign in your own wallet.</li>
+      <li>Before sending anywhere, check the destination above: it tells you whether it's a safe place for coins.</li>
       <li>Never reuse an address; let the wallet send change to a new one each time.</li>
       <li>Keep long-term savings in addresses (or Ethereum accounts) that only receive.</li>
       <li>Follow BIP-360 and your wallet's release notes: when a post-quantum address type ships, move to it.</li>

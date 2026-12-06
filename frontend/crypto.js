@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const BTC_API = "https://mempool.space/api/address/";
+  const BTC_API = "https://mempool.space/api/";
   const ETH_RPC = "https://ethereum-rpc.publicnode.com";
 
   // Mainnet address / extended-key type from its prefix and length. null = unknown.
@@ -60,17 +60,22 @@
   };
   const XPUB_SCRIPT = { ypub: "p2sh-p2wpkh", zpub: "p2wpkh" }; // xpub: user picks p2pkh or p2tr
 
+  // The output (address, script, and redeemScript / tapInternalKey) a key pays to.
+  function payment(btc, script, pub) {
+    if (script === "p2wpkh") return btc.p2wpkh(pub);
+    if (script === "p2sh-p2wpkh") return btc.p2sh(btc.p2wpkh(pub));
+    if (script === "p2tr") return btc.p2tr(pub.slice(1));
+    return btc.p2pkh(pub);
+  }
+
   // (chain, index) -> address, from an account-level extended public key.
+  // derive.account / derive.pub expose the keys for building a move transaction.
   function makeDeriver(btc, xpub, script) {
     const account = btc.HDKey.fromExtendedKey(xpub.trim(), XPUB_VERSIONS[xpub.trim().slice(0, 4)]);
     const chains = [account.deriveChild(0), account.deriveChild(1)];
-    return (chain, i) => {
-      const pub = chains[chain].deriveChild(i).publicKey;
-      if (script === "p2wpkh") return btc.p2wpkh(pub).address;
-      if (script === "p2sh-p2wpkh") return btc.p2sh(btc.p2wpkh(pub)).address;
-      if (script === "p2tr") return btc.p2tr(pub.slice(1)).address;
-      return btc.p2pkh(pub).address;
-    };
+    const pub = (chain, i) => chains[chain].deriveChild(i).publicKey;
+    const derive = (chain, i) => payment(btc, script, pub(chain, i)).address;
+    return Object.assign(derive, { account, pub });
   }
 
   // Walk the receive (0) and change (1) chains until `gap` unused addresses in a
@@ -78,7 +83,7 @@
   // One request at a time: the free explorer rate-limits bursts.
   async function scanWallet(derive, type, fetchStats, onProgress, gap = 20, max = 200) {
     const used = [];
-    let checked = 0;
+    let checked = 0, nextReceive = 0; // first receive index after the last used one: checked and unused
     for (const chain of [0, 1]) {
       let idle = 0;
       for (let i = 0; i < max && idle < gap; i++) {
@@ -86,13 +91,88 @@
         const r = classifyBtc(type, await fetchStats(address));
         checked++;
         if (r.verdict === "unused") idle++;
-        else { idle = 0; used.push({ address, chain, ...r }); }
+        else { idle = 0; used.push({ address, chain, index: i, ...r }); if (chain === 0) nextReceive = i + 1; }
         if (onProgress) onProgress(checked);
       }
     }
     const exposed = used.filter((u) => u.verdict.startsWith("exposed"));
     const sum = (list) => Math.round(list.reduce((s, u) => s + u.balance, 0) * 1e8) / 1e8;
-    return { checked, used, exposed, balance: sum(used), exposedBalance: sum(exposed) };
+    return { checked, used, exposed, nextReceive, balance: sum(used), exposedBalance: sum(exposed) };
+  }
+
+  // ---- Is this a safe place to move coins to? ----
+  // ok: true / false, or null when the question doesn't apply (contracts).
+  function destinationCheck(type, verdict) {
+    if (verdict === "contract") return null;
+    if (type === "p2tr") return { ok: false, text: "Not a safe place to move coins: Taproot addresses show their public key as soon as they're funded." };
+    if (verdict.startsWith("exposed")) return { ok: false, text: "Not a safe place to move coins: its public key is already on-chain." };
+    if (verdict === "hidden") return { ok: true, text: "Safe to move coins to: its key is still hidden. A brand-new address is better still, so the coins aren't linked." };
+    return { ok: true, text: "Safe to move coins to: it has never been used, so its key is hidden." };
+  }
+
+  // ---- Move to safety: an UNSIGNED transaction the user signs in their own wallet ----
+  const PURPOSE = { p2pkh: 44, "p2sh-p2wpkh": 49, p2wpkh: 84, p2tr: 86 };
+  const HARD = 0x80000000;
+
+  function parseFingerprint(s) {
+    return /^[0-9a-fA-F]{8}$/.test((s || "").trim()) ? parseInt(s.trim(), 16) >>> 0 : null;
+  }
+
+  // m/purpose'/0'/account' for a standard depth-3 account key, else null: without
+  // the path a wallet can't tell which of its keys signs each input.
+  function accountPath(account, script) {
+    if (account.depth !== 3 || account.index < HARD) return null;
+    return [PURPOSE[script] + HARD, HARD, account.index];
+  }
+
+  const hexToBytes = (h) => Uint8Array.from(h.match(/../g) || [], (b) => parseInt(b, 16));
+  const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+  // coins: [{ chain, index, txid, vout, value, prevHex }] -> one output to `dest`, every
+  // input spent. Checks what the explorer said against the transaction it builds.
+  function buildSweep(btc, { derive, script, coins, dest, feeRate, fingerprint }) {
+    const path = accountPath(derive.account, script);
+    if (addressType(dest) === "p2tr") throw new Error("Don't move coins to a Taproot address: it shows its public key as soon as it's funded.");
+    if (!path) throw new Error("This key isn't a standard wallet account key, so the transaction couldn't tell your wallet which keys sign. Use your wallet's own send screen.");
+    if (fingerprint == null) throw new Error("Enter your wallet's master fingerprint: 8 characters, 0-9 and a-f.");
+    if (!Number.isInteger(feeRate) || feeRate < 1 || feeRate > 500) throw new Error("Pick a fee rate between 1 and 500 sat/vB.");
+    if (!coins.length) throw new Error("No confirmed coins on exposed addresses to move.");
+    if (coins.length > 500) throw new Error("Over 500 coins to move: do it in parts from your wallet.");
+    let destScript;
+    try { destScript = btc.OutScript.encode(btc.Address().decode(dest)); } catch (e) { throw new Error("The destination isn't a valid Bitcoin address."); }
+    let total = 0n;
+    const inputs = coins.map((c) => {
+      const pub = derive.pub(c.chain, c.index);
+      const pay = payment(btc, script, pub);
+      const amount = BigInt(c.value);
+      total += amount;
+      const der = { fingerprint, path: [...path, c.chain, c.index] };
+      const input = { ...pay, txid: c.txid, index: c.vout, witnessUtxo: { script: pay.script, amount } };
+      delete input.type; delete input.address;
+      if (script === "p2tr") {
+        input.tapBip32Derivation = [[pub.slice(1), { hashes: [], der }]];
+      } else {
+        // Hardware wallets want the whole previous transaction; check it is the one claimed.
+        const prev = btc.Transaction.fromRaw(hexToBytes(c.prevHex), { allowUnknownOutputs: true });
+        const out = prev.getOutput(c.vout);
+        if (prev.id !== c.txid || !out || out.amount !== amount || !sameBytes(out.script, pay.script))
+          throw new Error("The explorer's data for a coin didn't check out. Nothing was built; try again later.");
+        input.nonWitnessUtxo = hexToBytes(c.prevHex);
+        input.bip32Derivation = [[pub, der]];
+      }
+      return input;
+    });
+    const r = btc.selectUTXO(inputs, [], "all", {
+      feePerByte: BigInt(feeRate), changeAddress: dest, createTx: true, bip69: false,
+      allowLegacyWitnessUtxo: true,
+    });
+    if (!r || !r.tx) throw new Error("These coins are too small to cover the fee at this rate.");
+    const tx = r.tx;
+    const out = tx.outputsLength === 1 ? tx.getOutput(0) : null;
+    if (!out || !sameBytes(out.script, destScript) || out.amount + r.fee !== total)
+      throw new Error("The transaction didn't come out as expected. Nothing was built.");
+    if (r.fee * 10n > total) throw new Error("Fees would take over 10% of these coins. Try a lower fee rate or wait for cheaper fees.");
+    return { psbt: tx.toPSBT(), fee: r.fee, amount: out.amount, total, vsize: Math.ceil(r.weight / 4), inputs: coins.length };
   }
 
   // ---- Many addresses / xpubs at once ----
@@ -171,11 +251,11 @@
 
   // A rate-limited reply has no CORS header, so the browser reports a network
   // error instead of 429: back off and retry before giving up.
-  async function btcStats(address) {
+  async function mempoolGet(path, asText) {
     let r;
     for (let attempt = 0; ; attempt++) {
       try {
-        r = await fetch(BTC_API + encodeURIComponent(address));
+        r = await fetch(BTC_API + path);
         if (r.status !== 429) break;
       } catch (e) {
         if (attempt >= 3) throw e;
@@ -185,8 +265,9 @@
     }
     if (r.status === 400) throw new Error("The explorer does not recognise that address. Check it for typos.");
     if (!r.ok) throw new Error("The explorer answered " + r.status + ". Try again in a minute.");
-    return r.json();
+    return asText ? r.text() : r.json();
   }
+  const btcStats = (address) => mempoolGet("address/" + encodeURIComponent(address));
 
   async function lookup(address, type) {
     if (type === "eth") {
@@ -207,7 +288,7 @@
   const fmt = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 8 });
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  function renderAddress(out, res) {
+  function renderAddress(out, res, type) {
     const [title, tone, why] = TEXT[res.verdict];
     const p2 = el("p"); p2.innerHTML = "<strong>What to do:</strong> ";
     p2.append((res.unit === "ETH" && ETH_ADVICE[res.verdict]) || ADVICE[res.verdict]);
@@ -215,7 +296,10 @@
       el("h3", "addr-verdict addr-" + tone, title),
       el("p", "mono", "Balance: " + fmt(res.balance) + " " + res.unit
         + (res.verdict.startsWith("exposed") && res.balance > 0 ? "  (at risk)" : "")),
-      el("p", null, why), p2, todoLink());
+      el("p", null, why), p2);
+    const dest = destinationCheck(type, res.verdict);
+    if (dest) out.append(el("p", dest.ok ? "addr-safe" : "addr-danger", dest.text));
+    out.append(todoLink());
     if (TEXT[res.verdict] && res.verdict !== "unused" && res.verdict !== "contract") {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(res.verdict); out.append(tl);
     }
@@ -276,10 +360,103 @@
     advice.append(w.exposedBalance > 0
       ? "Move the exposed balances to fresh addresses in this wallet that have never spent, and let the wallet send change to new addresses."
       : "Keep spending from it the usual way: a modern wallet sends change to a new address each time, so balances stay behind hidden keys.");
-    out.append(advice, todoLink());
+    out.append(advice);
+    if (w.exposedBalance > 0 && w.ctx) out.append(moveSection(w));
+    out.append(todoLink());
     if (w.used.length) {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(w.exposedBalance > 0 ? "exposed-spent" : "hidden"); out.append(tl);
     }
+  }
+
+  // Builds the unsigned sweep in the browser; the user signs it in their own wallet.
+  function moveSection(w) {
+    const { btc, derive, script } = w.ctx;
+    const box = el("details", "move");
+    const fresh = script === "p2tr" ? "" : derive(0, w.nextReceive);
+    box.innerHTML = `<summary>Move the exposed coins to safety</summary>
+      <p>This builds an <strong>unsigned</strong> transaction that moves every confirmed coin on this
+        wallet's exposed addresses to one address whose key is still hidden. Nothing moves until you open
+        it in your own wallet, check it there and sign it. Never paste a seed phrase or private key here.</p>
+      <label for="mv-fp">Master fingerprint (8 characters; Sparrow: Settings, under the keystore; Electrum: Wallet → Information)</label>
+      <input id="mv-fp" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="e.g. 73c5da0a" />
+      <label for="mv-dest">Move to ${script === "p2tr"
+        ? "(Taproot addresses always show their key, so use a bc1q… address from a non-Taproot wallet)"
+        : "(the next unused receive address in this wallet)"}</label>
+      <input id="mv-dest" type="text" autocomplete="off" spellcheck="false" />
+      <label for="mv-fee">Fee rate, sat/vB (mempool.space's 30-minute estimate)</label>
+      <input id="mv-fee" type="number" min="1" max="500" step="1" />
+      <button class="btn btn-primary" id="mv-run" type="button">Build transaction</button>
+      <div id="mv-msg" class="msg" role="alert"></div>
+      <div id="mv-out"></div>`;
+    const q = (id) => box.querySelector("#" + id);
+    q("mv-dest").value = fresh;
+    mempoolGet("v1/fees/recommended").then((f) => { if (!q("mv-fee").value) q("mv-fee").value = f.halfHourFee; }).catch(() => {});
+    q("mv-run").addEventListener("click", async () => {
+      const run = q("mv-run"), msg = q("mv-msg"), outEl = q("mv-out");
+      msg.className = "msg"; msg.textContent = ""; outEl.innerHTML = "";
+      run.disabled = true; run.textContent = "Building…";
+      try {
+        const fingerprint = parseFingerprint(q("mv-fp").value);
+        if (fingerprint == null) throw new Error("Enter your wallet's master fingerprint: 8 characters, 0-9 and a-f.");
+        const dest = q("mv-dest").value.trim();
+        const dt = addressType(dest);
+        if (!dt || dt === "eth" || XPUB_VERSIONS[dt]) throw new Error("Move to a single Bitcoin address (1…, 3… or bc1q…).");
+        if (w.exposed.some((u) => u.address === dest)) throw new Error("That is one of the exposed addresses.");
+        const check = destinationCheck(dt, classifyBtc(dt, await btcStats(dest)).verdict);
+        if (!check.ok) throw new Error(check.text);
+        const coins = [];
+        let pending = 0;
+        for (const u of w.exposed.filter((x) => x.balance > 0)) {
+          await sleep(250);
+          for (const x of await mempoolGet("address/" + u.address + "/utxo")) {
+            if (!x.status || !x.status.confirmed) { pending++; continue; } // an unconfirmed parent can still change
+            coins.push({ chain: u.chain, index: u.index, txid: x.txid, vout: x.vout, value: x.value });
+          }
+        }
+        if (script !== "p2tr") {
+          const raw = {};
+          for (const c of coins) {
+            if (!raw[c.txid]) { await sleep(250); raw[c.txid] = (await mempoolGet("tx/" + c.txid + "/hex", true)).trim(); }
+            c.prevHex = raw[c.txid];
+          }
+        }
+        renderPsbt(outEl, buildSweep(btc, { derive, script, coins, dest, feeRate: Number(q("mv-fee").value), fingerprint }), dest, pending);
+      } catch (e) {
+        msg.className = "msg error";
+        msg.textContent = e.message && !/fetch/i.test(e.message) ? e.message : "Couldn't reach the blockchain explorer. Try again in a minute.";
+      } finally {
+        run.disabled = false; run.textContent = "Build transaction";
+      }
+    });
+    return box;
+  }
+
+  function renderPsbt(box, r, dest, pending) {
+    let bin = "";
+    for (const b of r.psbt) bin += String.fromCharCode(b);
+    const b64 = btoa(bin);
+    const btcAmt = (sats) => fmt(Number(sats) / 1e8) + " BTC";
+    const dl = el("a", "btn btn-primary", "Download .psbt");
+    dl.href = URL.createObjectURL(new Blob([r.psbt], { type: "application/octet-stream" }));
+    dl.download = "move-to-safety.psbt";
+    const copy = el("button", "btn", "Copy as text");
+    copy.type = "button";
+    copy.addEventListener("click", () => navigator.clipboard.writeText(b64).then(() => { copy.textContent = "Copied"; }));
+    const ta = el("textarea", "mono"); ta.readOnly = true; ta.rows = 3; ta.value = b64;
+    ta.setAttribute("aria-label", "The unsigned transaction (PSBT, base64)");
+    const steps = el("ol");
+    steps.innerHTML = `<li>Open it in your wallet: Sparrow (File → Open Transaction) or Electrum (Tools → Load transaction).
+        A hardware wallet signs through either.</li>
+      <li><strong>Check the destination</strong> on your wallet's screen, and on the device if you have one. It must be exactly
+        <span class="mono"></span>, and your wallet should show it as one of its own addresses. If it doesn't match, don't sign.</li>
+      <li>Check the amount and fee, then sign and broadcast from your wallet.</li>`;
+    steps.querySelector("span").textContent = dest;
+    const row = el("div", "move-actions"); row.append(dl, copy);
+    box.append(
+      el("h4", "tl-h", "Ready to sign in your wallet"),
+      el("p", "mono", `${r.inputs} coin${r.inputs === 1 ? "" : "s"} · ${btcAmt(r.total)} in · fee ${btcAmt(r.fee)} (${r.vsize} vB) · ${btcAmt(r.amount)} arrives`),
+      row, ta, steps);
+    if (pending) box.append(el("p", "muted", `${pending} unconfirmed coin${pending === 1 ? " was" : "s were"} left out; move ${pending === 1 ? "it" : "them"} once confirmed.`));
   }
 
   function init() {
@@ -306,7 +483,9 @@
     async function checkWallet(address, type, onProgress) {
       btc = btc || await import("./vendor/btc.js");
       const script = XPUB_SCRIPT[type] || (xtype && xtype.value) || "p2pkh";
-      return scanWallet(makeDeriver(btc, address, script), script === "p2tr" ? "p2tr" : script, paced, onProgress);
+      const derive = makeDeriver(btc, address, script);
+      const w = await scanWallet(derive, script === "p2tr" ? "p2tr" : script, paced, onProgress);
+      return Object.assign(w, { ctx: { btc, derive, script } });
     }
 
     async function runBatch() {
@@ -359,7 +538,7 @@
         if (XPUB_VERSIONS[type]) {
           renderWallet(out, await checkWallet(address, type, (n) => { btn.textContent = "Checked " + n + "…"; }));
         } else {
-          renderAddress(out, await lookup(address, type));
+          renderAddress(out, await lookup(address, type), type);
         }
         out.hidden = false;
       } catch (e) {
@@ -376,6 +555,6 @@
       c.addEventListener("click", () => { input.value = c.dataset.addr; run(); }));
   }
 
-  if (typeof module !== "undefined") module.exports = { addressType, batchSummary, classifyBtc, classifyEth, makeDeriver, scanWallet, timelineHtml };
+  if (typeof module !== "undefined") module.exports = { addressType, accountPath, batchSummary, buildSweep, classifyBtc, classifyEth, destinationCheck, makeDeriver, parseFingerprint, scanWallet, timelineHtml };
   else document.addEventListener("DOMContentLoaded", init);
 })();

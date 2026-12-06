@@ -1043,3 +1043,12 @@ table.tl td:first-child { width: 90px; white-space: nowrap; }
 .batch textarea { display: block; width: 100%; box-sizing: border-box; background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 10px 12px; font-family: var(--mono, ui-monospace, monospace); font-size: 13px; resize: vertical; margin-bottom: 10px; }
 .move-tbl td:first-child { white-space: nowrap; font-weight: 600; }
 .move-tbl td:last-child { white-space: nowrap; }
+.move { margin: 18px 0 6px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); }
+.move summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.move label { display: block; margin: 12px 0 6px; font-size: 13.5px; color: var(--muted); }
+.move input, .move textarea { display: block; width: 100%; box-sizing: border-box; background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 10px 12px; font-family: var(--mono); font-size: 13px; }
+.move > .btn { margin-top: 14px; }
+.move textarea { margin: 12px 0; resize: vertical; word-break: break-all; }
+.move-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.move ol { padding-left: 22px; margin: 8px 0 0; }
+.move ol .mono { word-break: break-all; }

@@ -85,3 +85,70 @@ test("batch summary totals exposed share per coin", () => {
   assert.deepEqual(s.ETH, { total: 2, exposed: 2, pct: 100 });
   assert.deepEqual(batchSummary([{ unit: "BTC", balance: 0, exposed: 0 }]).BTC.pct, 0);
 });
+
+// Move to safety: build the unsigned sweep, then sign it the way a wallet does,
+// finding each key from the PSBT's fingerprint + derivation path alone.
+test("move-to-safety PSBT is signable by the wallet that owns the keys", async () => {
+  const btc = await import("../../frontend/vendor/btc.js");
+  const { buildSweep, makeDeriver } = require("../../frontend/crypto.js");
+  const master = btc.HDKey.fromMasterSeed(new Uint8Array(32).fill(7));
+  const hex = (b) => Buffer.from(b).toString("hex");
+  for (const [script, purpose] of [["p2pkh", 44], ["p2sh-p2wpkh", 49], ["p2wpkh", 84], ["p2tr", 86]]) {
+    const acc = master.derive(`m/${purpose}'/0'/0'`);
+    const derive = makeDeriver(btc, acc.publicExtendedKey, script);
+    const coins = [[0, 0, 60000n], [1, 3, 40000n]].map(([chain, index, value], n) => {
+      const prev = new btc.Transaction();
+      prev.addInput({ txid: new Uint8Array(32).fill(n + 1), index: 0 });
+      prev.addOutputAddress(derive(chain, index), value);
+      return { chain, index, txid: prev.id, vout: 0, value: Number(value), prevHex: hex(prev.unsignedTx) };
+    });
+    const dest = btc.p2wpkh(master.derive("m/84'/0'/1'/0/0").publicKey).address;
+    const r = buildSweep(btc, { derive, script, coins, dest, feeRate: 5, fingerprint: master.fingerprint });
+    assert.equal(r.amount + r.fee, 100000n, script);
+    assert.ok(r.fee > 0n && r.fee < 5000n, script);
+
+    const tx = btc.Transaction.fromPSBT(r.psbt, { allowLegacyWitnessUtxo: true });
+    for (let i = 0; i < tx.inputsLength; i++) {
+      const inp = tx.getInput(i);
+      const [, d] = inp.bip32Derivation ? inp.bip32Derivation[0] : [null, inp.tapBip32Derivation[0][1].der];
+      assert.equal(d.fingerprint, master.fingerprint, script);
+      const key = d.path.reduce((k, c) => k.deriveChild(c), master);
+      assert.ok(tx.signIdx(key.privateKey, i), script);
+    }
+    tx.finalize();
+    assert.ok(tx.extract().length > 0, script);
+    assert.equal(btc.Address().encode(btc.OutScript.decode(tx.getOutput(0).script)), dest);
+  }
+});
+
+test("move-to-safety refuses bad data instead of building", async () => {
+  const btc = await import("../../frontend/vendor/btc.js");
+  const { buildSweep, makeDeriver, parseFingerprint } = require("../../frontend/crypto.js");
+  const master = btc.HDKey.fromMasterSeed(new Uint8Array(32).fill(7));
+  const acc = master.derive("m/84'/0'/0'");
+  const derive = makeDeriver(btc, acc.publicExtendedKey, "p2wpkh");
+  const prev = new btc.Transaction();
+  prev.addInput({ txid: new Uint8Array(32).fill(1), index: 0 });
+  prev.addOutputAddress(derive(0, 0), 50000n);
+  const coin = { chain: 0, index: 0, txid: prev.id, vout: 0, value: 50000, prevHex: Buffer.from(prev.unsignedTx).toString("hex") };
+  const base = { derive, script: "p2wpkh", coins: [coin], dest: derive(0, 1), feeRate: 5, fingerprint: master.fingerprint };
+  assert.ok(buildSweep(btc, base).psbt.length > 0);
+  assert.throws(() => buildSweep(btc, { ...base, coins: [{ ...coin, value: 60000 }] }), /didn't check out/); // explorer lies about the amount
+  assert.throws(() => buildSweep(btc, { ...base, feeRate: 100 }), /over 10%/);
+  assert.throws(() => buildSweep(btc, { ...base, feeRate: 0 }), /fee rate/);
+  assert.throws(() => buildSweep(btc, { ...base, fingerprint: null }), /fingerprint/);
+  assert.throws(() => buildSweep(btc, { ...base, dest: "bc1qnotanaddress" }), /valid Bitcoin address/);
+  const deep = makeDeriver(btc, acc.deriveChild(0).publicExtendedKey, "p2wpkh"); // not an account key
+  assert.throws(() => buildSweep(btc, { ...base, derive: deep }), /standard wallet account key/);
+  assert.equal(parseFingerprint("73C5DA0A"), 0x73c5da0a);
+  assert.equal(parseFingerprint("73c5da0"), null);
+});
+
+test("destination check", () => {
+  const { destinationCheck } = require("../../frontend/crypto.js");
+  assert.equal(destinationCheck("p2wpkh", "unused").ok, true);
+  assert.equal(destinationCheck("p2wpkh", "hidden").ok, true);
+  assert.equal(destinationCheck("p2wpkh", "exposed-spent").ok, false);
+  assert.equal(destinationCheck("p2tr", "unused").ok, false);
+  assert.equal(destinationCheck("eth", "contract"), null);
+});
