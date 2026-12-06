@@ -5,6 +5,12 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **Coverage section** in path and repo scan reports (JSON, terminal, HTML):
+  files scanned per language, files skipped and why, which optional passes ran,
+  what static scanning cannot see, and a note that no findings does not mean
+  quantum-safe.
+
 ## [0.3.3] — 2026-11-21
 
 ### Changed

@@ -87,6 +87,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     scan_deps = not args.no_deps
     reachability = not args.no_rank
     endpoint = None
+    coverage = None
     try:
         if args.url:
             from .tlsscan import scan_url
@@ -99,12 +100,16 @@ def cmd_scan(args: argparse.Namespace) -> int:
                 endpoint["third_party"] = origin_summary
         elif args.repo:
             target = args.repo
+            coverage = {}
             findings = scan_repo(args.repo, exclude=exclude, taint=args.taint,
-                                 scan_deps=scan_deps, reachability=reachability)
+                                 scan_deps=scan_deps, reachability=reachability,
+                                 coverage=coverage)
         else:
             target = os.path.abspath(args.path)
+            coverage = {}
             findings = scan_path(args.path, exclude=exclude, taint=args.taint,
-                                 scan_deps=scan_deps, reachability=reachability)
+                                 scan_deps=scan_deps, reachability=reachability,
+                                 coverage=coverage)
     except (FileNotFoundError, ValueError, RuntimeError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -114,6 +119,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
         endpoint=endpoint,
         secrecy_years=getattr(args, "secrecy_years", None),
         crqc_years=getattr(args, "crqc_years", None),
+        coverage=coverage,
     )
 
     if args.output:
