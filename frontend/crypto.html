@@ -32,11 +32,18 @@
       key</strong>. Many addresses keep it hidden until they spend; some never do.</p>
 
     <section class="card addr-card" aria-labelledby="addr-h">
-      <h2 id="addr-h">Check an address</h2>
+      <h2 id="addr-h">Check an address or a whole wallet</h2>
       <div class="home-scan-row">
-        <input id="addr-input" type="text" placeholder="bc1… / 1… / 3… / 0x…"
-               aria-label="Bitcoin or Ethereum address" autocomplete="off" spellcheck="false" />
-        <button class="btn btn-primary" id="addr-run">Check address</button>
+        <input id="addr-input" type="text" placeholder="Address (bc1… 1… 3… 0x…) or wallet xpub / ypub / zpub"
+               aria-label="Bitcoin or Ethereum address, or a Bitcoin wallet's extended public key" autocomplete="off" spellcheck="false" />
+        <button class="btn btn-primary" id="addr-run">Check</button>
+      </div>
+      <div id="xpub-row" class="xpub-row" hidden>
+        <label for="xpub-type" class="muted">This xpub's addresses start with</label>
+        <select id="xpub-type">
+          <option value="p2pkh">1… (legacy)</option>
+          <option value="p2tr">bc1p… (Taproot)</option>
+        </select>
       </div>
       <div class="scan-examples">
         <span class="muted">Or try:</span>
@@ -49,6 +56,12 @@
         here or anywhere else. Your browser asks mempool.space (Bitcoin) or PublicNode
         (Ethereum) directly; QuantumSafe never sees the address. This checks one address: the
         same key can be exposed through another address or an old pay-to-public-key output.</p>
+      <p class="muted addr-note"><strong>Wallet check:</strong> an xpub, ypub or zpub (your wallet's
+        account public key) can't spend anything, but it reveals every address in the wallet. Addresses
+        are worked out in your browser and the key itself is never sent anywhere; each address is then
+        looked up on mempool.space, which could link them together. The check walks the receive and change
+        addresses until 20 unused in a row (up to 200 each), one at a time so the free explorer isn't
+        overloaded: expect a minute or two.</p>
     </section>
 
     <h2>How exposure works</h2>
@@ -60,7 +73,13 @@
         behind afterwards sit behind a revealed key.</li>
       <li><strong>Ethereum:</strong> every transaction an account sends reveals its key, so any
         account that has ever sent is exposed.</li>
+      <li><strong>While spending:</strong> a spend shows the key for the minutes it waits to be
+        confirmed. Google Quantum AI (2026) found that a fast quantum computer could break a key in
+        that window, so hidden keys buy time but are not a permanent fix.</li>
     </ul>
+
+    <h2>When could it happen?</h2>
+    <div id="timeline"></div>
 
     <h2>How much bitcoin is exposed?</h2>
     <p>About <strong>7.19 million BTC, 35.7% of all bitcoin</strong>, sat behind a visible public

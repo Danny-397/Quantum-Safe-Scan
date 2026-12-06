@@ -39,3 +39,37 @@ test("ethereum exposure rules", () => {
   // EIP-7702 delegated account: still an ordinary key, already exposed.
   assert.equal(classifyEth("0x1757", "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b", "0x0").verdict, "exposed-spent");
 });
+
+const { makeDeriver, scanWallet, timelineHtml } = require("../../frontend/crypto.js");
+const ZPUB = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+const XPUB86 = "xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ";
+
+test("xpub derivation matches the BIP84 and BIP86 test vectors", async () => {
+  const btc = await import("../../frontend/vendor/btc.js");
+  assert.equal(addressType(ZPUB), "zpub");
+  const z = makeDeriver(btc, ZPUB, "p2wpkh");
+  assert.equal(z(0, 0), "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu");
+  assert.equal(z(0, 1), "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g");
+  assert.equal(z(1, 0), "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el");
+  const t = makeDeriver(btc, XPUB86, "p2tr");
+  assert.equal(t(0, 0), "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr");
+});
+
+test("wallet scan stops after 20 unused in a row and sums exposed balances", async () => {
+  // Receive: index 0 spent (exposed, 1 BTC left), index 3 received only (2 BTC). Change: index 0 spent, empty.
+  const activity = { "0/0": stats(2, 1, 3e8, 2e8), "0/3": stats(1, 0, 2e8, 0), "1/0": stats(1, 1, 1e8, 1e8) };
+  const unused = stats(0, 0, 0, 0);
+  const derive = (chain, i) => `${chain}/${i}`;
+  const w = await scanWallet(derive, "p2wpkh", async (a) => activity[a] || unused);
+  assert.equal(w.balance, 3);
+  assert.equal(w.exposedBalance, 1);
+  assert.equal(w.exposed.length, 2);
+  assert.equal(w.used.length, 3);
+  assert.equal(w.checked, 24 + 21); // 20 unused in a row after the last used index on each chain
+});
+
+test("timeline cites the survey years and figures", () => {
+  const h = timelineHtml("exposed-spent");
+  for (const s of ["By 2035", "28–49%", "51–70%", "at least 69%", "already public"]) assert.ok(h.includes(s), s);
+  assert.ok(timelineHtml("hidden").includes("minutes a transaction waits"));
+});

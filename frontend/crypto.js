@@ -1,15 +1,16 @@
-// Crypto address checker: is this address's public key already on-chain?
-// Runs in the browser against public explorers; no backend, no keys.
+// Crypto address checker: is this address's (or wallet's) public key already on-chain?
+// Runs in the browser against public explorers; no backend, no private keys.
 (function () {
   "use strict";
 
   const BTC_API = "https://mempool.space/api/address/";
   const ETH_RPC = "https://ethereum-rpc.publicnode.com";
 
-  // Mainnet address type from its prefix and length. null = not an address we know.
+  // Mainnet address / extended-key type from its prefix and length. null = unknown.
   function addressType(raw) {
     const a = raw.trim();
     if (/^0x[0-9a-fA-F]{40}$/.test(a)) return "eth";
+    if (/^[xyz]pub[1-9A-HJ-NP-Za-km-z]{100,112}$/.test(a)) return a.slice(0, 4);
     if (/^1[a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2pkh";
     if (/^3[a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "p2sh";
     const b = a.toLowerCase();
@@ -49,6 +50,82 @@
     return { verdict, balance, unit: "ETH" };
   }
 
+  // ---- Whole wallet (xpub / ypub / zpub) ----
+
+  // SLIP-132 version bytes; xpub also covers Taproot (BIP86), which has no prefix of its own.
+  const XPUB_VERSIONS = {
+    xpub: { private: 0x0488ade4, public: 0x0488b21e },
+    ypub: { private: 0x049d7878, public: 0x049d7cb2 },
+    zpub: { private: 0x04b2430c, public: 0x04b24746 },
+  };
+  const XPUB_SCRIPT = { ypub: "p2sh-p2wpkh", zpub: "p2wpkh" }; // xpub: user picks p2pkh or p2tr
+
+  // (chain, index) -> address, from an account-level extended public key.
+  function makeDeriver(btc, xpub, script) {
+    const account = btc.HDKey.fromExtendedKey(xpub.trim(), XPUB_VERSIONS[xpub.trim().slice(0, 4)]);
+    const chains = [account.deriveChild(0), account.deriveChild(1)];
+    return (chain, i) => {
+      const pub = chains[chain].deriveChild(i).publicKey;
+      if (script === "p2wpkh") return btc.p2wpkh(pub).address;
+      if (script === "p2sh-p2wpkh") return btc.p2sh(btc.p2wpkh(pub)).address;
+      if (script === "p2tr") return btc.p2tr(pub.slice(1)).address;
+      return btc.p2pkh(pub).address;
+    };
+  }
+
+  // Walk the receive (0) and change (1) chains until `gap` unused addresses in a
+  // row (the BIP44 gap limit), capped at `max` per chain to bound the requests.
+  // One request at a time: the free explorer rate-limits bursts.
+  async function scanWallet(derive, type, fetchStats, onProgress, gap = 20, max = 200) {
+    const used = [];
+    let checked = 0;
+    for (const chain of [0, 1]) {
+      let idle = 0;
+      for (let i = 0; i < max && idle < gap; i++) {
+        const address = derive(chain, i);
+        const r = classifyBtc(type, await fetchStats(address));
+        checked++;
+        if (r.verdict === "unused") idle++;
+        else { idle = 0; used.push({ address, chain, ...r }); }
+        if (onProgress) onProgress(checked);
+      }
+    }
+    const exposed = used.filter((u) => u.verdict.startsWith("exposed"));
+    const sum = (list) => Math.round(list.reduce((s, u) => s + u.balance, 0) * 1e8) / 1e8;
+    return { checked, used, exposed, balance: sum(used), exposedBalance: sum(exposed) };
+  }
+
+  // ---- When could a key break? ----
+  // Quantum Threat Timeline Report 2025 (GRI / evolutionQ, March 2026), averaged
+  // expert likelihood of a CRQC, pessimistic-optimistic interpretation of the bins.
+  const TIMELINE = [
+    { year: 2030, text: "Low: most of 26 experts put it under 5%; 8 put it at 5% or more" },
+    { year: 2035, lo: 28, hi: 49 },
+    { year: 2040, lo: 51, hi: 70 },
+    { year: 2045, lo: 69, text: "at least 69%" },
+  ];
+
+  function timelineHtml(verdict) {
+    const lead = {
+      "exposed-structural": "This key is already public, so the balance is at risk from the day a large enough quantum computer exists.",
+      "exposed-spent": "This key is already public, so the balance is at risk from the day a large enough quantum computer exists.",
+      "hidden": "A hidden key is safe at rest. The risk starts when it spends: Google Quantum AI (2026) found a fast quantum computer could break a key in the minutes a transaction waits to confirm (about 10 on Bitcoin).",
+    }[verdict] || "";
+    const rows = TIMELINE.map((t) => {
+      const label = t.text || `${t.lo}–${t.hi}%`;
+      const bar = t.lo == null ? "" : `<span class="tl-bar"><span style="left:${t.lo}%;width:${(t.hi || 100) - t.lo}%"${t.hi ? "" : ' class="tl-open"'}></span></span>`;
+      return `<tr><td class="mono">By ${t.year}</td><td>${bar}<span class="tl-label">${label}</span></td></tr>`;
+    }).join("");
+    return `<h4 class="tl-h">When could a quantum computer break it?</h4>`
+      + (lead ? `<p>${lead}</p>` : "")
+      + `<table class="tbl tl"><tbody>${rows}</tbody></table>`
+      + `<p class="muted tl-note">Chance that a quantum computer able to break RSA-2048 within 24 hours exists, averaged over 26 experts
+         (<a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Quantum Threat Timeline Report 2025</a>).
+         A Bitcoin key needs fewer resources than RSA-2048: about 1,200–1,450 logical qubits and under half a million physical qubits,
+         running in minutes (<a href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf">Google Quantum AI, 2026</a>),
+         so for Bitcoin these odds are, if anything, low. Nobody can give odds for one address: they are the same for every exposed key.</p>`;
+  }
+
   const TEXT = {
     "exposed-structural": ["Public key exposed", "danger",
       "Taproot addresses put the public key on-chain the moment they receive coins. A large enough quantum computer could derive the private key from it."],
@@ -68,6 +145,32 @@
     "unused": "Nothing to do.",
     "contract": "Look up who can move the contract's funds and check their addresses here.",
   };
+  // Ethereum accounts have no change outputs: an account that has sent stays exposed.
+  const ETH_ADVICE = {
+    "exposed-spent": "Ethereum can't hide a key again once the account has sent. Keep long-term savings in an account that has never sent a transaction; there is no post-quantum account type on Ethereum yet.",
+    "hidden": "Keep it receive-only for savings: the first transaction it sends exposes its key for good.",
+  };
+
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+  // A rate-limited reply has no CORS header, so the browser reports a network
+  // error instead of 429: back off and retry before giving up.
+  async function btcStats(address) {
+    let r;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        r = await fetch(BTC_API + encodeURIComponent(address));
+        if (r.status !== 429) break;
+      } catch (e) {
+        if (attempt >= 3) throw e;
+      }
+      if (attempt >= 3) break;
+      await sleep(2000 * 2 ** attempt);
+    }
+    if (r.status === 400) throw new Error("The explorer does not recognise that address. Check it for typos.");
+    if (!r.ok) throw new Error("The explorer answered " + r.status + ". Try again in a minute.");
+    return r.json();
+  }
 
   async function lookup(address, type) {
     if (type === "eth") {
@@ -82,10 +185,57 @@
       ]);
       return classifyEth(nonce, code, bal);
     }
-    const r = await fetch(BTC_API + encodeURIComponent(address));
-    if (r.status === 400) throw new Error("The explorer does not recognise that address. Check it for typos.");
-    if (!r.ok) throw new Error("The explorer answered " + r.status + ". Try again in a minute.");
-    return classifyBtc(type, await r.json());
+    return classifyBtc(type, await btcStats(address));
+  }
+
+  const fmt = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 8 });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function renderAddress(out, res) {
+    const [title, tone, why] = TEXT[res.verdict];
+    const p2 = el("p"); p2.innerHTML = "<strong>What to do:</strong> ";
+    p2.append((res.unit === "ETH" && ETH_ADVICE[res.verdict]) || ADVICE[res.verdict]);
+    out.append(
+      el("h3", "addr-verdict addr-" + tone, title),
+      el("p", "mono", "Balance: " + fmt(res.balance) + " " + res.unit
+        + (res.verdict.startsWith("exposed") && res.balance > 0 ? "  (at risk)" : "")),
+      el("p", null, why), p2);
+    if (TEXT[res.verdict] && res.verdict !== "unused" && res.verdict !== "contract") {
+      const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(res.verdict); out.append(tl);
+    }
+  }
+
+  function renderWallet(out, w) {
+    const tone = w.exposedBalance > 0 ? "danger" : "safe";
+    const title = w.exposedBalance > 0 ? fmt(w.exposedBalance) + " BTC behind exposed keys"
+      : w.used.length ? "No funds behind exposed keys" : "No activity found";
+    out.append(
+      el("h3", "addr-verdict addr-" + tone, title),
+      el("p", "mono", `Wallet balance: ${fmt(w.balance)} BTC · ${w.used.length} used addresses, ${w.exposed.length} exposed · ${w.checked} checked`));
+    const rows = w.used.filter((u) => u.balance > 0 || u.verdict.startsWith("exposed"))
+      .sort((a, b) => b.balance - a.balance).slice(0, 50);
+    if (rows.length) {
+      const wrap = el("div", "table-wrap");
+      const t = el("table", "tbl wallet-tbl");
+      t.innerHTML = "<thead><tr><th>Address</th><th>Status</th><th>Balance (BTC)</th></tr></thead>";
+      const tb = el("tbody");
+      for (const u of rows) {
+        const tr = el("tr");
+        tr.append(el("td", "mono", u.address.slice(0, 10) + "…" + u.address.slice(-6) + (u.chain ? " (change)" : "")),
+          el("td", u.verdict.startsWith("exposed") ? "addr-danger" : "addr-safe", u.verdict.startsWith("exposed") ? "Exposed" : "Hidden"),
+          el("td", "mono", fmt(u.balance)));
+        tb.append(tr);
+      }
+      t.append(tb); wrap.append(t); out.append(wrap);
+    }
+    const advice = el("p"); advice.innerHTML = "<strong>What to do:</strong> ";
+    advice.append(w.exposedBalance > 0
+      ? "Move the exposed balances to fresh addresses in this wallet that have never spent, and let the wallet send change to new addresses."
+      : "Keep spending from it the usual way: a modern wallet sends change to a new address each time, so balances stay behind hidden keys.");
+    out.append(advice);
+    if (w.used.length) {
+      const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(w.exposedBalance > 0 ? "exposed-spent" : "hidden"); out.append(tl);
+    }
   }
 
   function init() {
@@ -93,40 +243,46 @@
     const btn = document.getElementById("addr-run");
     const msg = document.getElementById("addr-msg");
     const out = document.getElementById("addr-result");
+    const xrow = document.getElementById("xpub-row");
+    const xtype = document.getElementById("xpub-type");
+    const page = document.getElementById("timeline");
+    if (page) page.innerHTML = timelineHtml("");
     if (!input || !btn) return;
+
+    const syncXpubRow = () => { if (xrow) xrow.hidden = addressType(input.value) !== "xpub"; };
+    input.addEventListener("input", syncXpubRow);
 
     async function run() {
       const address = input.value.trim();
       const type = addressType(address);
+      syncXpubRow();
       msg.className = "msg"; out.hidden = true;
       if (!type) {
         msg.className = "msg error";
-        msg.textContent = "That doesn't look like a Bitcoin (1…, 3…, bc1…) or Ethereum (0x…) mainnet address.";
+        msg.textContent = "That doesn't look like a Bitcoin address (1…, 3…, bc1…), a wallet's xpub / ypub / zpub, or an Ethereum address (0x…).";
         return;
       }
       btn.disabled = true; btn.textContent = "Checking…";
       try {
-        const res = await lookup(address, type);
-        const [title, tone, why] = TEXT[res.verdict];
         out.innerHTML = "";
-        const h = document.createElement("h3");
-        h.className = "addr-verdict addr-" + tone;
-        h.textContent = title;
-        const bal = document.createElement("p");
-        bal.className = "mono";
-        bal.textContent = "Balance: " + res.balance.toLocaleString(undefined, { maximumFractionDigits: 8 }) + " " + res.unit
-          + (res.verdict.startsWith("exposed") && res.balance > 0 ? "  (at risk)" : "");
-        const p1 = document.createElement("p"); p1.textContent = why;
-        const p2 = document.createElement("p"); p2.innerHTML = "<strong>What to do:</strong> ";
-        p2.append(ADVICE[res.verdict]);
-        out.append(h, bal, p1, p2);
+        if (XPUB_VERSIONS[type]) {
+          const btc = await import("./vendor/btc.js");
+          const script = XPUB_SCRIPT[type] || (xtype && xtype.value) || "p2pkh";
+          const derive = makeDeriver(btc, address, script);
+          const paced = async (a) => { await sleep(250); return btcStats(a); };
+          const w = await scanWallet(derive, script === "p2tr" ? "p2tr" : script, paced,
+            (n) => { btn.textContent = "Checked " + n + "…"; });
+          renderWallet(out, w);
+        } else {
+          renderAddress(out, await lookup(address, type));
+        }
         out.hidden = false;
       } catch (e) {
         msg.className = "msg error";
         msg.textContent = e.message && !/fetch/i.test(e.message) ? e.message
           : "Couldn't reach the blockchain explorer. Check your connection and try again.";
       } finally {
-        btn.disabled = false; btn.textContent = "Check address";
+        btn.disabled = false; btn.textContent = "Check";
       }
     }
     btn.addEventListener("click", run);
@@ -135,6 +291,6 @@
       c.addEventListener("click", () => { input.value = c.dataset.addr; run(); }));
   }
 
-  if (typeof module !== "undefined") module.exports = { addressType, classifyBtc, classifyEth };
+  if (typeof module !== "undefined") module.exports = { addressType, classifyBtc, classifyEth, makeDeriver, scanWallet, timelineHtml };
   else document.addEventListener("DOMContentLoaded", init);
 })();
