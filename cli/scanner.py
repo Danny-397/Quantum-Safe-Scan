@@ -153,6 +153,16 @@ RULES: list[Rule] = [
        # import_x25519_private_key, ssh-ed25519. Not preceded by a letter or
        # digit, so an underscore-joined name still counts.
        r"|(?<![a-z0-9])(?:x|ed)(?:25519|448)(?![0-9])|\bEC(?:Private|Public)Key"),
+    # Bitcoin / Ethereum wallet keys (secp256k1). Library identifiers, since a
+    # wallet rarely names the curve: coincurve, eth_account, bitcoinlib,
+    # python-bitcoinlib, bitcoinjs ECPair, ethers / web3 accounts, noble, btcec.
+    _r("wallet", "secp256k1 (wallet keys)", RISK_HIGH,
+       "Bitcoin and Ethereum keys are secp256k1 elliptic-curve keys; Shor's algorithm "
+       "recovers the private key from a public key that has appeared on-chain.",
+       r"\bcoincurve\b|\beth_account\b|\beth_keys\b|\bbitcoinlib\b|\bbitcoin\.(?:wallet|core\.key)\b"
+       r"|\bECPair(?:Factory)?\b|\bethers\.Wallet\b|\bWallet\.(?:createRandom|fromMnemonic|fromPhrase)\b"
+       r"|\bweb3\.eth\.accounts?\.(?:create|sign\w*|privateKeyToAccount)\b|\bAccount\.(?:create|from_key|sign_\w+)\b"
+       r"|\bprivateKeyToAccount\b|\bsecp\.(?:getPublicKey|sign|utils)\b|\bbtcec\b|go-ethereum/crypto"),
     _r("dsa", "DSA", RISK_HIGH,
        "DSA signatures are broken by Shor's algorithm.",
        r"\bDSA\b|dsa\.generate_private_key|crypto/dsa|\bDSA(?:Private|Public)?Key|\bDSSKey\b"),
@@ -541,6 +551,8 @@ _ALGO_INFO: dict[str, tuple[str, str, str]] = {
     "rsa": ("RSA", RISK_HIGH, "RSA public-key cryptography is broken by Shor's algorithm."),
     "ecc": ("ECC", RISK_HIGH, "Elliptic-curve cryptography is broken by Shor's algorithm."),
     "dsa": ("DSA", RISK_HIGH, "DSA signatures are broken by Shor's algorithm."),
+    "wallet": ("secp256k1 (wallet keys)", RISK_HIGH,
+               "Bitcoin and Ethereum keys are secp256k1 elliptic-curve keys, broken by Shor's algorithm."),
     "dh": ("Diffie-Hellman", RISK_HIGH, "Classic Diffie-Hellman key exchange is broken by Shor's algorithm."),
     "md5": ("MD5", RISK_HIGH, "MD5 is collision-broken and weakened by Grover's algorithm."),
     "sha1": ("SHA-1", RISK_HIGH, "SHA-1 is collision-broken and weakened by Grover's algorithm."),

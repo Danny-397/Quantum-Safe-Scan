@@ -1014,3 +1014,14 @@ main > .section .section-head .eyebrow::before {
 }
 /* Phones: results table headers at 12px, not 11. */
 @media (max-width: 640px) { table.tbl th, .why-label { font-size: 12px; } }
+
+/* ---- crypto address checker (crypto.html) ---- */
+.addr-card { margin: 24px 0 8px; }
+.addr-card h2 { margin-top: 0; }
+.addr-card .msg { margin: 12px 0 0; }
+.addr-verdict { font-size: 18px; margin: 18px 0 6px; }
+.addr-danger { color: var(--danger); }
+.addr-safe { color: var(--safe); }
+.addr-muted { color: var(--muted); }
+.addr-note { font-size: 13px; margin: 14px 0 0; }
+.legal .table-wrap { margin-bottom: 16px; }
