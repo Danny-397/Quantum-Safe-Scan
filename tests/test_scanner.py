@@ -406,6 +406,21 @@ def test_coverage_counts_scanned_and_skipped(tmp_path):
     assert "coverage" not in build_report(findings, "t")  # opt-in, API unchanged
 
 
+def test_cnsa2_section_counts_disallowed_algorithms(tmp_path):
+    from cli.reporter import build_report, to_html
+    from cli.scanner import scan_path
+    (tmp_path / "a.py").write_text("from cryptography.hazmat.primitives.asymmetric import rsa\n"
+                                   "import hashlib; hashlib.md5(b'')\n")
+    findings = scan_path(str(tmp_path))
+    n = build_report(findings, "t")["cnsa2"]
+    assert n["not_allowed"] == len(findings) > 0
+    assert any("RSA" in a for a in n["algorithms"]) and "MD5" in n["algorithms"]
+    assert n["check_parameters"] == 0
+    assert "ML-KEM-1024" in n["note"]
+    assert "CNSA 2.0:" in to_html(build_report(findings, "t"))
+    assert build_report([], "t")["cnsa2"]["not_allowed"] == 0
+
+
 def test_wallet_libraries_are_flagged(tmp_path):
     from cli.scanner import scan_path
     (tmp_path / "w.py").write_text("from coincurve import PrivateKey\nfrom eth_account import Account\nacct = Account.create()\n")

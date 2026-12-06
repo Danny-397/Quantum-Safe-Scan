@@ -95,6 +95,22 @@
     return { checked, used, exposed, balance: sum(used), exposedBalance: sum(exposed) };
   }
 
+  // ---- Many addresses / xpubs at once ----
+  // rows: [{ unit, balance, exposed }] -> per unit { total, exposed, pct }.
+  function batchSummary(rows) {
+    const out = {};
+    for (const r of rows) {
+      const t = out[r.unit] || (out[r.unit] = { total: 0, exposed: 0 });
+      t.total += r.balance; t.exposed += r.exposed;
+    }
+    for (const t of Object.values(out)) {
+      t.total = Math.round(t.total * 1e8) / 1e8;
+      t.exposed = Math.round(t.exposed * 1e8) / 1e8;
+      t.pct = t.total > 0 ? Math.round((t.exposed / t.total) * 1000) / 10 : 0;
+    }
+    return out;
+  }
+
   // ---- When could a key break? ----
   // Quantum Threat Timeline Report 2025 (GRI / evolutionQ, March 2026), averaged
   // expert likelihood of a CRQC, pessimistic-optimistic interpretation of the bins.
@@ -199,10 +215,38 @@
       el("h3", "addr-verdict addr-" + tone, title),
       el("p", "mono", "Balance: " + fmt(res.balance) + " " + res.unit
         + (res.verdict.startsWith("exposed") && res.balance > 0 ? "  (at risk)" : "")),
-      el("p", null, why), p2);
+      el("p", null, why), p2, todoLink());
     if (TEXT[res.verdict] && res.verdict !== "unused" && res.verdict !== "contract") {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(res.verdict); out.append(tl);
     }
+  }
+
+  function todoLink() {
+    const p = el("p"); const a = el("a", null, "Full checklist: what to do now ↓"); a.href = "#todo"; p.append(a); return p;
+  }
+
+  function renderBatch(out, rows) {
+    const sum = batchSummary(rows.filter((r) => !r.error));
+    const units = Object.entries(sum);
+    const anyExposed = units.some(([, t]) => t.exposed > 0);
+    out.append(el("h3", "addr-verdict addr-" + (anyExposed ? "danger" : "safe"),
+      units.length ? units.map(([u, t]) => `${fmt(t.exposed)} of ${fmt(t.total)} ${u} behind exposed keys (${t.pct}%)`).join(" · ")
+        : "Nothing could be checked"));
+    const wrap = el("div", "table-wrap");
+    const t = el("table", "tbl wallet-tbl");
+    t.innerHTML = "<thead><tr><th>Address / xpub</th><th>Status</th><th>Balance</th><th>Exposed</th></tr></thead>";
+    const tb = el("tbody");
+    for (const r of rows) {
+      const tr = el("tr");
+      const status = r.error ? r.error : r.exposed > 0 || r.verdict.startsWith("exposed") ? "Exposed"
+        : (TEXT[r.verdict] ? TEXT[r.verdict][0] : r.verdict);
+      tr.append(el("td", "mono", r.item.length > 20 ? r.item.slice(0, 10) + "…" + r.item.slice(-6) : r.item),
+        el("td", r.error ? "addr-muted" : status === "Exposed" ? "addr-danger" : "addr-safe", status),
+        el("td", "mono", r.error ? "" : fmt(r.balance) + " " + r.unit),
+        el("td", "mono", r.error ? "" : fmt(r.exposed)));
+      tb.append(tr);
+    }
+    t.append(tb); wrap.append(t); out.append(wrap, todoLink());
   }
 
   function renderWallet(out, w) {
@@ -232,7 +276,7 @@
     advice.append(w.exposedBalance > 0
       ? "Move the exposed balances to fresh addresses in this wallet that have never spent, and let the wallet send change to new addresses."
       : "Keep spending from it the usual way: a modern wallet sends change to a new address each time, so balances stay behind hidden keys.");
-    out.append(advice);
+    out.append(advice, todoLink());
     if (w.used.length) {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(w.exposedBalance > 0 ? "exposed-spent" : "hidden"); out.append(tl);
     }
@@ -249,8 +293,55 @@
     if (page) page.innerHTML = timelineHtml("");
     if (!input || !btn) return;
 
-    const syncXpubRow = () => { if (xrow) xrow.hidden = addressType(input.value) !== "xpub"; };
+    const binput = document.getElementById("batch-input");
+    const bbtn = document.getElementById("batch-run");
+    const lines = () => (binput ? binput.value.split(/[\s,]+/).filter(Boolean) : []);
+    const syncXpubRow = () => {
+      if (xrow) xrow.hidden = addressType(input.value) !== "xpub" && !lines().some((l) => addressType(l) === "xpub");
+    };
     input.addEventListener("input", syncXpubRow);
+    if (binput) binput.addEventListener("input", syncXpubRow);
+    const paced = async (a) => { await sleep(250); return btcStats(a); };
+    let btc = null; // vendor bundle, loaded on first xpub
+    async function checkWallet(address, type, onProgress) {
+      btc = btc || await import("./vendor/btc.js");
+      const script = XPUB_SCRIPT[type] || (xtype && xtype.value) || "p2pkh";
+      return scanWallet(makeDeriver(btc, address, script), script === "p2tr" ? "p2tr" : script, paced, onProgress);
+    }
+
+    async function runBatch() {
+      const items = [...new Set(lines())];
+      msg.className = "msg"; out.hidden = true;
+      if (!items.length) { msg.className = "msg error"; msg.textContent = "Paste at least one address or xpub."; return; }
+      if (items.length > 50) { msg.className = "msg error"; msg.textContent = "Up to 50 at a time, so the free explorers aren't overloaded."; return; }
+      bbtn.disabled = true;
+      const rows = [];
+      try {
+        for (const [i, item] of items.entries()) {
+          bbtn.textContent = `Checking ${i + 1} of ${items.length}…`;
+          const type = addressType(item);
+          try {
+            if (!type) throw new Error("Not an address or xpub");
+            if (XPUB_VERSIONS[type]) {
+              const w = await checkWallet(item, type);
+              rows.push({ item, unit: "BTC", verdict: w.exposedBalance > 0 ? "exposed-spent" : w.used.length ? "hidden" : "unused",
+                balance: w.balance, exposed: w.exposedBalance });
+            } else {
+              if (type !== "eth") await sleep(250);
+              const r = await lookup(item, type);
+              rows.push({ item, unit: r.unit, verdict: r.verdict, balance: r.balance,
+                exposed: r.verdict.startsWith("exposed") ? r.balance : 0 });
+            }
+          } catch (e) {
+            rows.push({ item, error: e.message && !/fetch/i.test(e.message) ? e.message : "Explorer unreachable" });
+          }
+        }
+        out.innerHTML = ""; renderBatch(out, rows); out.hidden = false;
+      } finally {
+        bbtn.disabled = false; bbtn.textContent = "Check all";
+      }
+    }
+    if (bbtn) bbtn.addEventListener("click", runBatch);
 
     async function run() {
       const address = input.value.trim();
@@ -266,13 +357,7 @@
       try {
         out.innerHTML = "";
         if (XPUB_VERSIONS[type]) {
-          const btc = await import("./vendor/btc.js");
-          const script = XPUB_SCRIPT[type] || (xtype && xtype.value) || "p2pkh";
-          const derive = makeDeriver(btc, address, script);
-          const paced = async (a) => { await sleep(250); return btcStats(a); };
-          const w = await scanWallet(derive, script === "p2tr" ? "p2tr" : script, paced,
-            (n) => { btn.textContent = "Checked " + n + "…"; });
-          renderWallet(out, w);
+          renderWallet(out, await checkWallet(address, type, (n) => { btn.textContent = "Checked " + n + "…"; }));
         } else {
           renderAddress(out, await lookup(address, type));
         }
@@ -291,6 +376,6 @@
       c.addEventListener("click", () => { input.value = c.dataset.addr; run(); }));
   }
 
-  if (typeof module !== "undefined") module.exports = { addressType, classifyBtc, classifyEth, makeDeriver, scanWallet, timelineHtml };
+  if (typeof module !== "undefined") module.exports = { addressType, batchSummary, classifyBtc, classifyEth, makeDeriver, scanWallet, timelineHtml };
   else document.addEventListener("DOMContentLoaded", init);
 })();

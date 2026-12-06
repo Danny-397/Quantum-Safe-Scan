@@ -50,6 +50,12 @@
         <button type="button" class="url-chip addr-chip" data-addr="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">vitalik.eth</button>
         <button type="button" class="url-chip addr-chip" data-addr="bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97">An exchange cold wallet</button>
       </div>
+      <details class="batch">
+        <summary>Check many (exchange, custodian or treasury)</summary>
+        <label for="batch-input" class="muted">Addresses or xpubs, one per line (up to 50). An xpub uses the address type picked above.</label>
+        <textarea id="batch-input" rows="5" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn btn-primary" id="batch-run" type="button">Check all</button>
+      </details>
       <div id="addr-msg" class="msg" role="alert"></div>
       <div id="addr-result" aria-live="polite" hidden></div>
       <p class="muted addr-note">Public addresses only. Never enter a private key or seed phrase,
@@ -110,11 +116,48 @@
 
     <h2>Where the fix stands</h2>
     <p>A wallet can't switch Bitcoin to post-quantum signatures by itself; the protocol has to
-      change. <strong>BIP-360</strong> (Pay-to-Merkle-Root, <code>bc1z…</code>) proposes the
-      first step: an output type that hides keys again. It is a <strong>draft</strong> in the BIP
-      repository, not active on Bitcoin, and no post-quantum signature scheme has been chosen.
-      Ethereum has research proposals but no scheduled change. Until then, the protection is
-      not reusing addresses that have spent.</p>
+      change. Until it does, the protection is not reusing addresses that have spent.
+      Who is moving, as of 6 December 2026:</p>
+    <div class="table-wrap">
+      <table class="tbl move-tbl">
+        <thead><tr><th>Who</th><th>Where it stands</th><th>Dates</th></tr></thead>
+        <tbody>
+          <tr><td>Bitcoin</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP-360</a>
+            (Pay-to-Merkle-Root, <code>bc1z…</code>) proposes an output type that hides keys again. It is a
+            <strong>draft</strong>, not active, and no post-quantum signature scheme has been chosen.</td><td>None set</td></tr>
+          <tr><td>Ethereum</td><td>The Ethereum Foundation's
+            <a href="https://ethereum.org/roadmap/security/quantum-resistance/">Lean Ethereum plan</a> moves
+            validators to hash-based signatures and lets accounts change signature type (EIP-8141, considered
+            for the Hegotá upgrade). The Foundation calls these planning milestones, not commitments.</td><td>Core work about 2029</td></tr>
+          <tr><td>US national security systems</td><td>An NSA advisory on 1 December 2026
+            (<a href="https://cyberscoop.com/nsa-post-quantum-cryptography-advisory/">CyberScoop</a>) urged a faster move to
+            the CNSA 2.0 post-quantum suite: inventory public-key crypto, modernize PKI, move TLS to 1.3.</td><td>New purchases from 1 Jan 2027</td></tr>
+          <tr><td>NIST</td><td><a href="https://csrc.nist.gov/pubs/ir/8547/ipd">NIST IR 8547</a> (draft) plans to retire
+            ECDSA and the other quantum-vulnerable algorithms.</td><td>Deprecated 2030, disallowed 2035</td></tr>
+          <tr><td>Coinbase</td><td>Declared an internal "Code Red" on 3 December 2026 to speed up post-quantum
+            custody work, and says most bitcoin it holds sits on addresses with undisclosed keys
+            (<a href="https://finance.yahoo.com/markets/crypto/articles/code-red-coinbase-ceo-orders-211602531.html">report</a>).</td><td>Priority to 31 Dec 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="todo">What to do now</h2>
+    <p><strong>If you hold coins:</strong></p>
+    <ul>
+      <li>Check every address and wallet you use, above.</li>
+      <li>Move balances off addresses that have spent, and off Taproot (<code>bc1p…</code>), to a fresh
+        <code>bc1q…</code> address that has never spent.</li>
+      <li>Never reuse an address; let the wallet send change to a new one each time.</li>
+      <li>Keep long-term savings in addresses (or Ethereum accounts) that only receive.</li>
+      <li>Follow BIP-360 and your wallet's release notes: when a post-quantum address type ships, move to it.</li>
+    </ul>
+    <p><strong>If you run an exchange, custodian or company treasury:</strong></p>
+    <ul>
+      <li>Total your exposure with the <em>Check many</em> box above: list every cold, hot and treasury address or xpub.</li>
+      <li>Rotate cold storage to unused addresses and stop address reuse in deposit and withdrawal flows.</li>
+      <li>Keep an inventory of where your systems use secp256k1, ECDSA and RSA: the scanner below lists it from code.</li>
+      <li>Build signing and key management so the signature algorithm can be swapped without a rewrite.</li>
+    </ul>
 
     <h2>Scan wallet code</h2>
     <p>The <a href="index.html#scan">QuantumSafe scanner</a> flags wallet code: secp256k1 key

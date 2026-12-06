@@ -1037,3 +1037,9 @@ table.tl td:first-child { width: 90px; white-space: nowrap; }
 .xpub-row[hidden] { display: none; }
 .table-wrap table.tbl.wallet-tbl { min-width: 0; }
 .wallet-tbl td, .wallet-tbl th { padding: 8px 6px; font-size: 13px; }
+.batch { margin-top: 14px; font-size: 13.5px; }
+.batch summary { cursor: pointer; color: var(--accent); }
+.batch label { display: block; margin: 10px 0 6px; }
+.batch textarea { display: block; width: 100%; box-sizing: border-box; background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 10px 12px; font-family: var(--mono, ui-monospace, monospace); font-size: 13px; resize: vertical; margin-bottom: 10px; }
+.move-tbl td:first-child { white-space: nowrap; font-weight: 600; }
+.move-tbl td:last-child { white-space: nowrap; }

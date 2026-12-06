@@ -73,3 +73,15 @@ test("timeline cites the survey years and figures", () => {
   for (const s of ["By 2035", "28–49%", "51–70%", "at least 69%", "already public"]) assert.ok(h.includes(s), s);
   assert.ok(timelineHtml("hidden").includes("minutes a transaction waits"));
 });
+
+test("batch summary totals exposed share per coin", () => {
+  const { batchSummary } = require("../../frontend/crypto.js");
+  const s = batchSummary([
+    { unit: "BTC", balance: 3, exposed: 1 },
+    { unit: "BTC", balance: 1, exposed: 0 },
+    { unit: "ETH", balance: 2, exposed: 2 },
+  ]);
+  assert.deepEqual(s.BTC, { total: 4, exposed: 1, pct: 25 });
+  assert.deepEqual(s.ETH, { total: 2, exposed: 2, pct: 100 });
+  assert.deepEqual(batchSummary([{ unit: "BTC", balance: 0, exposed: 0 }]).BTC.pct, 0);
+});
