@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-06
+
 ### Added
 - **`--fail-on-cnsa2`** (CLI) and **`fail-on-cnsa2`** (GitHub Action): exit non-zero
   when any finding uses an algorithm outside NSA's CNSA 2.0 suite, a CI gate for
@@ -303,7 +305,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.3.1...v0.3.2
