@@ -16,7 +16,7 @@ test("address types", () => {
   assert.equal(addressType("bc1p2uftyhglpzj4evcf8asktq8sewazkaqaw3yaqnvdl665xpehvqpsdmn200"), "p2tr");
   assert.equal(addressType("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"), "eth");
   assert.equal(addressType("bc1qNwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004"), null); // mixed case
-  assert.equal(addressType("tb1qnwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004"), null); // testnet
+  assert.equal(addressType("tb1qnwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004"), "p2wpkh"); // testnet
   assert.equal(addressType("hello"), null);
 });
 
@@ -151,4 +151,40 @@ test("destination check", () => {
   assert.equal(destinationCheck("p2wpkh", "exposed-spent").ok, false);
   assert.equal(destinationCheck("p2tr", "unused").ok, false);
   assert.equal(destinationCheck("eth", "contract"), null);
+});
+
+test("testnet: addresses, derivation path and a signable PSBT", async () => {
+  const btc = await import("../../frontend/vendor/btc.js");
+  const { addressType, isTestnet, buildSweep, makeDeriver } = require("../../frontend/crypto.js");
+  assert.equal(addressType("mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"), "p2pkh");
+  assert.equal(addressType("2MzQwSSnBHWHqSAqtTVQ6v47XtaisrJa1Vc"), "p2sh");
+  assert.equal(isTestnet("tb1qnwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004"), true);
+  assert.equal(isTestnet("bc1qnwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004"), false);
+  const V = { private: 0x045f18bc, public: 0x045f1cf6 };
+  const master = btc.HDKey.fromMasterSeed(new Uint8Array(32).fill(9), V);
+  const vpub = master.derive("m/84'/1'/0'").publicExtendedKey;
+  assert.equal(addressType(vpub), "vpub");
+  const derive = makeDeriver(btc, vpub, "p2wpkh");
+  assert.ok(derive(0, 0).startsWith("tb1q"));
+  const prev = new btc.Transaction();
+  prev.addInput({ txid: new Uint8Array(32).fill(3), index: 0 });
+  prev.addOutputAddress(derive(0, 0), 80000n, btc.TEST_NETWORK);
+  const coin = { chain: 0, index: 0, txid: prev.id, vout: 0, value: 80000, prevHex: Buffer.from(prev.unsignedTx).toString("hex") };
+  const base = { derive, script: "p2wpkh", coins: [coin], dest: derive(0, 1), feeRate: 2, fingerprint: master.fingerprint };
+  const tx = btc.Transaction.fromPSBT(buildSweep(btc, base).psbt);
+  const [, d] = tx.getInput(0).bip32Derivation[0];
+  assert.equal(d.path[1], 0x80000001); // coin type 1'
+  tx.signIdx(d.path.reduce((k, c) => k.deriveChild(c), master).privateKey, 0);
+  tx.finalize();
+  assert.throws(() => buildSweep(btc, { ...base, dest: "bc1qnwyrwzsqk703kd2kvrazc6vquu9rs43tfnv004" }), /testnet address/);
+});
+
+test("animated QR (BC-UR crypto-psbt) decodes back to the same PSBT", async () => {
+  const { psbtEncoder, URDecoder } = await import("../../frontend/vendor/ur.js");
+  const psbt = Uint8Array.from({ length: 1800 }, (_, i) => (i * 31) & 255);
+  const enc = psbtEncoder(psbt), dec = new URDecoder();
+  for (let n = 0; !dec.isComplete() && n < 100; n++) dec.receivePart(enc.nextPart().toUpperCase());
+  const ur = dec.resultUR();
+  assert.equal(ur.type, "crypto-psbt");
+  assert.deepEqual(Uint8Array.from(ur.decodeCBOR()), psbt);
 });

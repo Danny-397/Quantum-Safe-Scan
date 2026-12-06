@@ -22,6 +22,10 @@ inputs:
     description: "Fail the job if any HIGH-risk finding is present."
     required: false
     default: "false"
+  fail-on-cnsa2:
+    description: "Fail the job if any finding uses an algorithm outside NSA's CNSA 2.0 suite (needs quantumsafe-scan 0.4.1+)."
+    required: false
+    default: "false"
   baseline:
     description: >-
       Path to a committed JSON report to compare this scan against. Prints
@@ -76,12 +80,16 @@ runs:
         QS_OUTPUT: ${{ inputs.output }}
         QS_EXCLUDE: ${{ inputs.exclude }}
         QS_FAIL_ON_HIGH: ${{ inputs.fail-on-high }}
+        QS_FAIL_ON_CNSA2: ${{ inputs.fail-on-cnsa2 }}
         QS_BASELINE: ${{ inputs.baseline }}
         QS_FAIL_ON_NEW: ${{ inputs.fail-on-new }}
       run: |
         args=(scan --path "$QS_PATH" --output "$QS_OUTPUT")
         if [ "$QS_FAIL_ON_HIGH" = "true" ]; then
           args+=(--fail-on-high)
+        fi
+        if [ "$QS_FAIL_ON_CNSA2" = "true" ]; then
+          args+=(--fail-on-cnsa2)
         fi
         if [ -n "$QS_BASELINE" ]; then
           if [ -f "$QS_BASELINE" ]; then
