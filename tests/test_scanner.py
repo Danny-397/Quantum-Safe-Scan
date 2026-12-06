@@ -385,3 +385,22 @@ def test_test_names_are_not_findings(tmp_path):
                               "def test_sign_ed25519_key():\n    pass\n"
                               "class TestMD5Digest:\n    pass\n")
     assert not lines
+
+
+def test_coverage_counts_scanned_and_skipped(tmp_path):
+    from cli.reporter import build_report, to_html
+    from cli.scanner import scan_path
+    (tmp_path / "a.py").write_text("from cryptography.hazmat.primitives.asymmetric import rsa\n")
+    (tmp_path / "b.js").write_text("const x = 1;\n")
+    (tmp_path / "notes.txt").write_text("RSA\n")
+    (tmp_path / "skip.py").write_text("import hashlib\n")
+    cov = {}
+    findings = scan_path(str(tmp_path), exclude=["skip.py"], coverage=cov)
+    c = build_report(findings, "t", coverage=cov)["coverage"]
+    assert c["files_scanned"] == 2
+    assert c["languages"] == {"python": 1, "javascript": 1}
+    assert c["skipped"] == {"unsupported_type": 1, "excluded": 1}
+    assert any("Dependencies" in i for i in c["not_inspected"])  # deps off by default
+    assert "does not mean quantum-safe" in c["note"]
+    assert "Coverage" in to_html(build_report(findings, "t", coverage=cov))
+    assert "coverage" not in build_report(findings, "t")  # opt-in, API unchanged

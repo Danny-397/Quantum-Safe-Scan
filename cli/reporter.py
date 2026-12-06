@@ -27,6 +27,7 @@ def build_report(
     endpoint: dict | None = None,
     secrecy_years: float | None = None,
     crqc_years: float | None = None,
+    coverage: dict | None = None,
 ) -> dict:
     """Assemble the canonical report structure from real findings.
 
@@ -64,10 +65,54 @@ def build_report(
     }
     if endpoint:
         report["endpoint"] = endpoint
+    if coverage is not None:
+        report["coverage"] = _coverage_section(coverage)
     if secrecy_years is not None:
         from .horizon import assess
         report["horizon"] = assess(findings, secrecy_years, crqc_years).to_dict()
     return report
+
+
+_NO_FINDINGS_NOTE = (
+    "No findings does not mean quantum-safe. Static scanning sees the code in "
+    "this target, not the services it talks to or crypto chosen at runtime."
+)
+
+
+def _coverage_section(cov: dict) -> dict:
+    """What the scan inspected, what it skipped, and what it cannot see.
+
+    A clean report is easy to misread as "certified quantum-safe"; this states
+    the limits beside the result, built from what the scan actually did.
+    """
+    passes = cov.get("passes", {})
+    not_inspected = [
+        "Compiled binaries, and files in languages the scanner does not support",
+        "Crypto chosen at runtime (config-selected algorithms, plugins, reflection)",
+        "Live services: the TLS, SSH and VPN settings actually negotiated "
+        "(run --url for a live TLS check)",
+        "Key management: cloud KMS, HSMs, TPMs and stored keys",
+    ]
+    if passes.get("dependencies"):
+        not_inspected.append("Indirect dependencies that no lockfile pins")
+    else:
+        not_inspected.append("Dependencies (dependency scanning was off)")
+    if not passes.get("taint"):
+        not_inspected.append("Crypto reached through wrapper functions "
+                             "(--taint, Python only, was off)")
+    languages = cov.get("languages", {})
+    return {
+        "files_scanned": sum(languages.values()),
+        "languages": dict(sorted(languages.items(), key=lambda kv: -kv[1])),
+        "skipped": cov.get("skipped", {}),
+        "passes": passes,
+        "not_inspected": not_inspected,
+        "note": _NO_FINDINGS_NOTE,
+    }
+
+
+def _skipped_text(skipped: dict) -> str:
+    return ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in skipped.items()) or "none"
 
 
 # --------------------------------------------------------------------------- #
@@ -107,6 +152,7 @@ def print_terminal(report: dict) -> None:
 
     if not report["findings"]:
         console.print("[green]No quantum-vulnerable cryptography detected.[/green]")
+        _print_coverage(console, report.get("coverage"))
         return
 
     table = Table(show_lines=False, header_style="bold")
@@ -127,6 +173,19 @@ def print_terminal(report: dict) -> None:
         )
     console.print(table)
     _print_horizon(console, report.get("horizon"))
+    _print_coverage(console, report.get("coverage"))
+
+
+def _print_coverage(console, c: dict | None) -> None:
+    if not c:
+        return
+    langs = ", ".join(f"{k} {n}" for k, n in c["languages"].items()) or "none"
+    console.print(f"\n[bold]Coverage[/bold]: {c['files_scanned']} files scanned ({langs}); "
+                  f"skipped: {_skipped_text(c['skipped'])}")
+    console.print("Not inspected:")
+    for item in c["not_inspected"]:
+        console.print(f"  - {item}")
+    console.print(f"[dim]{c['note']}[/dim]")
 
 
 def _sarif_location(f: dict) -> dict:
@@ -346,6 +405,12 @@ def _print_plain(report: dict) -> None:
     for f in report["findings"]:
         print(f"{f['risk_level']:<6} {_location(f)}:{f['line_number']}  "
               f"{f['algorithm']} -> {f['recommendation']}")
+    c = report.get("coverage")
+    if c:
+        print(f"Coverage: {c['files_scanned']} files scanned; skipped: {_skipped_text(c['skipped'])}")
+        for item in c["not_inspected"]:
+            print(f"  not inspected: {item}")
+        print(c["note"])
 
 
 # --------------------------------------------------------------------------- #
@@ -600,6 +665,19 @@ def to_html(report: dict) -> str:
     rows_html = "".join(rows) or '<tr><td colspan="6" class="muted">No quantum-vulnerable cryptography detected.</td></tr>'
 
     s = report["summary"]
+    c = report.get("coverage")
+    coverage_html = ""
+    if c:
+        langs = ", ".join(f"{e(k)} {n}" for k, n in c["languages"].items()) or "none"
+        items = "".join(f"<li>{e(i)}</li>" for i in c["not_inspected"])
+        coverage_html = f"""
+  <div class="card">
+    <h2>Coverage</h2>
+    <p>{c['files_scanned']} files scanned ({langs}). Skipped: {e(_skipped_text(c['skipped']))}.</p>
+    <p class="muted">Not inspected:</p>
+    <ul>{items}</ul>
+    <p class="muted">{e(c['note'])}</p>
+  </div>"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -613,6 +691,7 @@ def to_html(report: dict) -> str:
   .num {{ text-align:right; }}
   .muted {{ color:#7a7a8c; font-size:12px; }}
   h1 {{ font-size:20px; margin:0 0 4px; }}
+  h2 {{ font-size:16px; margin:0 0 8px; }}
   .score {{ font-size:56px; font-weight:700; color:{accent}; font-family:"SFMono-Regular",ui-monospace,Consolas,monospace; }}
   .card {{ background:#12121a; border:1px solid #23232f; border-radius:10px; padding:24px; margin-bottom:24px; }}
   .pills span {{ display:inline-block; margin-right:16px; font-family:ui-monospace,monospace; }}
@@ -648,7 +727,7 @@ def to_html(report: dict) -> str:
       </thead>
       <tbody>{rows_html}</tbody>
     </table>
-  </div>
+  </div>{coverage_html}
   <div class="footer">
     Based on NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205).
     This report is for awareness and is not a substitute for a professional cryptographic audit.

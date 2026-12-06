@@ -772,23 +772,36 @@ def _dedupe(findings: list[Finding]) -> list[Finding]:
 # --------------------------------------------------------------------------- #
 
 
+def _count(stats: dict | None, group: str, key: str) -> None:
+    if stats is not None:
+        bucket = stats.setdefault(group, {})
+        bucket[key] = bucket.get(key, 0) + 1
+
+
 def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
-              taint: bool = False) -> list[Finding]:
+              taint: bool = False, stats: dict | None = None) -> list[Finding]:
+    """Scan one file. ``stats``, when given, records whether the file was
+    scanned (per language) or skipped (per reason) for the report's coverage."""
     ext = os.path.splitext(abs_path)[1].lower()
     lang = EXT_TO_LANG.get(ext)
     if lang is None:
+        _count(stats, "skipped", "unsupported_type")
         return []
     try:
         if os.path.getsize(abs_path) > _MAX_FILE_BYTES:
+            _count(stats, "skipped", "too_large")
             return []
         with open(abs_path, "r", encoding="utf-8", errors="ignore") as fh:
             source = fh.read()
     except (OSError, UnicodeError):
+        _count(stats, "skipped", "unreadable")
         return []
 
     lines = source.splitlines()
     if _looks_minified(os.path.basename(abs_path), lines):
+        _count(stats, "skipped", "minified")
         return []
+    _count(stats, "languages", lang)
 
     # Usage-awareness: mask string/comment *content* so the regex engine ignores
     # crypto keywords that live in prose. Python uses precise tokenizer masking
@@ -862,7 +875,8 @@ def _is_excluded(rel_path: str, patterns: list[str] | None) -> bool:
 
 def scan_path(path: str, exclude: list[str] | None = None,
               mask_strings: bool = True, taint: bool = False,
-              scan_deps: bool = False, reachability: bool = False) -> list[Finding]:
+              scan_deps: bool = False, reachability: bool = False,
+              coverage: dict | None = None) -> list[Finding]:
     """Recursively scan a local directory (or single file) for vulnerabilities.
 
     ``exclude`` is an optional list of glob patterns (matched against the path
@@ -876,15 +890,19 @@ def scan_path(path: str, exclude: list[str] | None = None,
     quantum-vulnerable crypto libraries, producing dependency-origin findings for
     the CBOM. ``reachability`` (default off) labels each source finding as
     ``reachable`` / ``test/example`` / ``unreferenced`` so reports can rank
-    exploitable findings above noise.
+    exploitable findings above noise. ``coverage``, when given, is filled with
+    what was scanned, skipped and run (see ``reporter.build_report``).
     """
     path = os.path.abspath(path)
+    if coverage is not None:
+        coverage.update(languages={}, skipped={}, passes={
+            "dependencies": scan_deps, "taint": taint, "reachability": reachability})
     if not os.path.exists(path):
         raise FileNotFoundError(f"Path does not exist: {path}")
 
     findings: list[Finding] = []
     if os.path.isfile(path):
-        findings = scan_file(path, os.path.basename(path), mask_strings, taint)
+        findings = scan_file(path, os.path.basename(path), mask_strings, taint, coverage)
     else:
         for root, dirs, files in os.walk(path):
             dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
@@ -892,8 +910,9 @@ def scan_path(path: str, exclude: list[str] | None = None,
                 abs_path = os.path.join(root, name)
                 rel_path = os.path.relpath(abs_path, path).replace(os.sep, "/")
                 if _is_excluded(rel_path, exclude):
+                    _count(coverage, "skipped", "excluded")
                     continue
-                findings.extend(scan_file(abs_path, rel_path, mask_strings, taint))
+                findings.extend(scan_file(abs_path, rel_path, mask_strings, taint, coverage))
 
     if taint and os.path.isdir(path):
         # Whole-program pass: crypto reached through a wrapper in *another* file.
@@ -931,7 +950,8 @@ def _validate_repo_url(url: str) -> str:
 
 
 def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
-              scan_deps: bool = False, reachability: bool = False) -> list[Finding]:
+              scan_deps: bool = False, reachability: bool = False,
+              coverage: dict | None = None) -> list[Finding]:
     """Shallow-clone a public GitHub repo to a temp dir, scan it, then clean up."""
     url = _validate_repo_url(url)
     if shutil.which("git") is None:
@@ -946,6 +966,6 @@ def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
         if result.returncode != 0:
             raise RuntimeError(f"Failed to clone repository: {result.stderr.strip()}")
         return scan_path(tmp, exclude=exclude, taint=taint, scan_deps=scan_deps,
-                         reachability=reachability)
+                         reachability=reachability, coverage=coverage)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
