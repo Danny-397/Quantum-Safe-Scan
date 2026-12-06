@@ -14,6 +14,16 @@ All notable changes to QuantumSafe are documented here. This project follows
   has already revealed its public key (runs in the browser against mempool.space
   and PublicNode; no backend), how much bitcoin is exposed by address type
   (Bitview data via Bitcoin Years, cited), and where BIP-360 stands.
+- **Whole-wallet check:** paste an xpub / ypub / zpub (legacy or Taproot for xpub)
+  and the Crypto page derives the wallet's receive and change addresses in the
+  browser (bundled @scure/bip32 + @scure/btc-signer, checked against the BIP84 and
+  BIP86 test vectors), looks each up one at a time, and totals the balance behind
+  exposed keys. The xpub never leaves the browser.
+- **Break timeline:** each result shows the expert-estimated chance of a
+  cryptographically relevant quantum computer by 2030 / 2035 / 2040 / 2045
+  (Quantum Threat Timeline Report 2025: 28–49% by 2035, 51–70% by 2040) and
+  Google Quantum AI's 2026 secp256k1 resource estimate, including the risk to
+  hidden keys while a spend waits to confirm.
 - **Wallet code detection:** new `wallet` family flags secp256k1 key handling
   through coincurve, eth_account, bitcoinlib, python-bitcoinlib, bitcoinjs ECPair,
   ethers / web3 accounts, noble and btcec, plus those libraries in dependency

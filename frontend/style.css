@@ -1025,3 +1025,15 @@ main > .section .section-head .eyebrow::before {
 .addr-muted { color: var(--muted); }
 .addr-note { font-size: 13px; margin: 14px 0 0; }
 .legal .table-wrap { margin-bottom: 16px; }
+.xpub-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13.5px; }
+.xpub-row select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 8px 10px; font: inherit; min-height: 40px; }
+.tl-h { font-size: 15px; margin: 22px 0 8px; }
+table.tl td:first-child { width: 90px; white-space: nowrap; }
+.tl-bar { position: relative; display: block; height: 6px; background: var(--panel-2); border-radius: 3px; margin: 6px 0 6px; max-width: 320px; }
+.tl-bar span { position: absolute; top: 0; bottom: 0; background: var(--danger); border-radius: 3px; opacity: .8; }
+.tl-bar span.tl-open { opacity: .45; }
+.tl-label { font-size: 14px; }
+.tl-note { font-size: 13px; }
+.xpub-row[hidden] { display: none; }
+.table-wrap table.tbl.wallet-tbl { min-width: 0; }
+.wallet-tbl td, .wallet-tbl th { padding: 8px 6px; font-size: 13px; }
