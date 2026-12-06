@@ -428,7 +428,7 @@ def to_json(report: dict) -> str:
 
 
 _CBOM_PRIMITIVE = {
-    "rsa": "pke", "ecc": "signature", "dsa": "signature", "dh": "key-agree",
+    "rsa": "pke", "ecc": "signature", "wallet": "signature", "dsa": "signature", "dh": "key-agree",
     "md5": "hash", "sha1": "hash", "sha256": "hash",
     "3des": "block-cipher", "rc4": "stream-cipher", "aes128": "block-cipher",
     "tls_old": "other", "tls12": "other",

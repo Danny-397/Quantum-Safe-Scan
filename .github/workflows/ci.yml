@@ -32,6 +32,9 @@ jobs:
       - name: Run test suite
         run: pytest -q
 
+      - name: Run frontend tests (crypto address checker)
+        run: node --test tests/js/*.test.cjs
+
       # Every "N tests" in the README and the technical report is a claim a
       # reader can check by cloning and running pytest, so a stale one is a
       # published inaccuracy rather than a cosmetic slip. Keeping them current

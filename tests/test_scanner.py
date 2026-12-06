@@ -404,3 +404,19 @@ def test_coverage_counts_scanned_and_skipped(tmp_path):
     assert "does not mean quantum-safe" in c["note"]
     assert "Coverage" in to_html(build_report(findings, "t", coverage=cov))
     assert "coverage" not in build_report(findings, "t")  # opt-in, API unchanged
+
+
+def test_wallet_libraries_are_flagged(tmp_path):
+    from cli.scanner import scan_path
+    (tmp_path / "w.py").write_text("from coincurve import PrivateKey\nfrom eth_account import Account\nacct = Account.create()\n")
+    (tmp_path / "w.js").write_text("const { ECPairFactory } = require('ecpair');\nconst w = ethers.Wallet.createRandom();\n")
+    (tmp_path / "plain.py").write_text("wallet = {'balance': 0}\naccount = load()\n")
+    found = {(f.file_path, f.line_number) for f in scan_path(str(tmp_path)) if f.family == "wallet"}
+    assert found == {("w.py", 1), ("w.py", 2), ("w.py", 3), ("w.js", 1), ("w.js", 2)}
+
+
+def test_wallet_dependencies_are_flagged(tmp_path):
+    from cli.scanner import scan_path
+    (tmp_path / "package.json").write_text('{"dependencies": {"bitcoinjs-lib": "^6.1.0", "left-pad": "1.0.0"}}')
+    deps = [f for f in scan_path(str(tmp_path), scan_deps=True) if f.origin == "dependency"]
+    assert [(f.component, f.family) for f in deps] == [("bitcoinjs-lib", "wallet")]

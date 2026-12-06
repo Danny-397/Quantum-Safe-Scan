@@ -20,7 +20,9 @@ from quantumsafe.remediation import Fix, remediate
 # Families with no like-for-like replacement: these need a PQC migration.
 ASYMMETRIC = {"rsa", "ecc", "dsa", "dh"}
 # Families where a direct swap exists.
-DROP_IN = set(RECOMMENDATIONS) - ASYMMETRIC
+# Wallet keys can't migrate in code: the protocol fixes the signature scheme.
+PROTOCOL_BOUND = {"wallet"}
+DROP_IN = set(RECOMMENDATIONS) - ASYMMETRIC - PROTOCOL_BOUND
 
 LANGUAGES = ["python", "javascript", "java", "go", "", "cobol"]
 
@@ -147,3 +149,9 @@ def test_to_dict_round_trips_every_field():
     assert set(d) == {"action", "drop_in", "before", "after", "guidance", "library"}
     assert d["drop_in"] is False
     assert d["action"] == fix.action
+
+
+def test_wallet_fix_is_not_drop_in_and_names_the_protocol():
+    fix = remediate("wallet", "javascript")
+    assert fix.drop_in is False
+    assert "protocol" in fix.guidance and "BIP-360" in fix.guidance

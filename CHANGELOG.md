@@ -10,6 +10,15 @@ All notable changes to QuantumSafe are documented here. This project follows
   files scanned per language, files skipped and why, which optional passes ran,
   what static scanning cannot see, and a note that no findings does not mean
   quantum-safe.
+- **Crypto section** (`crypto.html`): check whether a Bitcoin or Ethereum address
+  has already revealed its public key (runs in the browser against mempool.space
+  and PublicNode; no backend), how much bitcoin is exposed by address type
+  (Bitview data via Bitcoin Years, cited), and where BIP-360 stands.
+- **Wallet code detection:** new `wallet` family flags secp256k1 key handling
+  through coincurve, eth_account, bitcoinlib, python-bitcoinlib, bitcoinjs ECPair,
+  ethers / web3 accounts, noble and btcec, plus those libraries in dependency
+  files. Its fix explains that the protocol fixes the signature scheme, so the
+  wallet-side protection is not reusing addresses.
 
 ## [0.3.3] — 2026-11-21
 

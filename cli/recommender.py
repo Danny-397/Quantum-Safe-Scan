@@ -42,6 +42,17 @@ RECOMMENDATIONS: dict[str, Recommendation] = {
             "signatures with ML-DSA (Dilithium)."
         ),
     ),
+    "wallet": Recommendation(
+        replacement="A post-quantum output type once Bitcoin / Ethereum adopt one (BIP-360 is a draft); until then, never reuse an address",
+        nist_reference="FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA): candidates, not yet in either protocol",
+        complexity="High",
+        detail=(
+            "Wallet keys are secp256k1 elliptic-curve keys, which Shor's algorithm "
+            "breaks once the public key is visible: on-chain after the first spend "
+            "(Taproot and pay-to-public-key show it immediately). The signature "
+            "scheme is fixed by the protocol, so a wallet cannot switch on its own."
+        ),
+    ),
     "dsa": Recommendation(
         replacement="CRYSTALS-Dilithium (ML-DSA)",
         nist_reference="FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+)",

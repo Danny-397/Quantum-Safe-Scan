@@ -168,6 +168,16 @@ def remediate(family: str, language: str = "", snippet: str = "") -> Fix:
             guidance="ML-DSA (FIPS 204) is not broken by Shor's algorithm, so "
                      "the signature cannot be forged by a quantum attacker.",
         )
+    if family == "wallet":
+        return Fix(
+            action="Keep public keys off-chain: a fresh address for every receive, "
+                   "change to a new address, never reuse one that has spent.",
+            drop_in=False,
+            guidance="The signature scheme is set by the Bitcoin / Ethereum protocol, "
+                     "so wallet code cannot swap in ML-DSA by itself. Track BIP-360 "
+                     "(post-quantum Bitcoin outputs, draft) and move funds once a "
+                     "post-quantum output type is active.",
+        )
     if family in _ASYM:
         target, role = _ASYM[family]
         return Fix(
