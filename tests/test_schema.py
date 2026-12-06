@@ -44,3 +44,13 @@ def test_self_heal_is_idempotent(app):
     with app.app_context():
         _ensure_user_columns()
         _ensure_user_columns()
+
+
+def test_self_heal_adds_scans_coverage_column(app):
+    if tuple(map(int, sqlite3.sqlite_version.split("."))) < (3, 35, 0):
+        pytest.skip("SQLite < 3.35 cannot DROP COLUMN")
+    with app.app_context():
+        db.session.execute(text("ALTER TABLE scans DROP COLUMN coverage_json"))
+        db.session.commit()
+        _ensure_user_columns()
+        assert "coverage_json" in {c["name"] for c in inspect(db.engine).get_columns("scans")}

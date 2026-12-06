@@ -137,6 +137,25 @@ def _sanitize_report(report: dict) -> dict:
             "low": int(summary.get("low", 0) or 0),
         },
         "findings": findings,
+        **({"coverage": cov} if (cov := _sanitize_coverage(report.get("coverage"))) else {}),
+    }
+
+
+def _sanitize_coverage(c) -> dict | None:
+    """Keep a CLI report's coverage section in its known shape, with sizes capped."""
+    if not isinstance(c, dict):
+        return None
+    counts = lambda d: {str(k)[:40]: int(v) for k, v in list(d.items())[:50]
+                        if isinstance(v, int)} if isinstance(d, dict) else {}
+    lst = c.get("not_inspected")
+    return {
+        "files_scanned": int(c.get("files_scanned", 0) or 0),
+        "languages": counts(c.get("languages")),
+        "skipped": counts(c.get("skipped")),
+        "passes": {str(k)[:40]: bool(v) for k, v in list((c.get("passes") or {}).items())[:20]}
+                  if isinstance(c.get("passes"), dict) else {},
+        "not_inspected": [str(i)[:300] for i in lst[:20]] if isinstance(lst, list) else [],
+        "note": str(c.get("note", ""))[:500],
     }
 
 
@@ -320,6 +339,8 @@ def export_scan(scan_id: int):
         "risk_message": "", "summary": scan.to_dict()["summary"],
         "findings": [f.to_dict() for f in scan.findings],
     }
+    saved = scan.to_dict(include_findings=True)
+    report.update({k: saved[k] for k in ("cnsa2", "coverage") if k in saved})
     resp = _render_export(report, fmt, f"scan_{scan_id}")
     if resp is None:
         return jsonify({"error": "format must be json, csv, html, sarif, cbom, or svg."}), 400

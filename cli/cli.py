@@ -66,9 +66,9 @@ def cmd_auth(args: argparse.Namespace) -> int:
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
-    chosen = [n for n in ("path", "repo", "url") if getattr(args, n, None)]
+    chosen = [n for n in ("path", "repo", "url", "urls") if getattr(args, n, None)]
     if len(chosen) != 1:
-        print("Error: provide exactly one of --path, --repo or --url.",
+        print("Error: provide exactly one of --path, --repo, --url or --urls.",
               file=sys.stderr)
         return 2
     # Z on its own says nothing: the inequality needs X. Fail rather than
@@ -88,8 +88,24 @@ def cmd_scan(args: argparse.Namespace) -> int:
     reachability = not args.no_rank
     endpoint = None
     coverage = None
+    hosts = None
     try:
-        if args.url:
+        if args.urls:
+            from .tlsscan import scan_url
+            targets = _read_hosts(args.urls)
+            target = f"{len(targets)} hosts from {os.path.basename(args.urls)}"
+            findings, hosts = [], []
+            for h in targets:  # one at a time: one handshake per host, like a browser
+                try:
+                    found, ep = scan_url(h)
+                except (ValueError, RuntimeError, OSError) as exc:
+                    hosts.append({"host": h, "error": str(exc)})
+                    continue
+                findings += found
+                hosts.append({"host": h, "key_exchange": ep["key_exchange"],
+                              "post_quantum": bool(ep["key_exchange_post_quantum"]),
+                              "protocol": ep.get("protocol")})
+        elif args.url:
             from .tlsscan import scan_url
             target = args.url
             findings, endpoint = scan_url(args.url)
@@ -121,6 +137,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
         crqc_years=getattr(args, "crqc_years", None),
         coverage=coverage,
     )
+    if hosts is not None:
+        report["hosts"] = hosts
 
     if args.output:
         name = args.output.lower()
@@ -176,6 +194,21 @@ def cmd_scan(args: argparse.Namespace) -> int:
     if args.fail_on_cnsa2 and report["cnsa2"]["not_allowed"] > 0:
         return 1
     return 1 if report["summary"]["high"] > 0 and args.fail_on_high else 0
+
+
+_MAX_HOSTS = 200
+
+
+def _read_hosts(path: str) -> list[str]:
+    """Hosts from a file, one per line; blank lines and # comments skipped, duplicates dropped."""
+    with open(path, encoding="utf-8") as fh:
+        hosts = [ln.split("#", 1)[0].strip() for ln in fh]
+    hosts = list(dict.fromkeys(h for h in hosts if h))
+    if not hosts:
+        raise ValueError(f"{path} lists no hosts.")
+    if len(hosts) > _MAX_HOSTS:
+        raise ValueError(f"{path} lists {len(hosts)} hosts; the limit is {_MAX_HOSTS} per run.")
+    return hosts
 
 
 def _maybe_sync(report: dict, no_sync: bool) -> None:
@@ -247,6 +280,11 @@ def build_parser() -> argparse.ArgumentParser:
                              "protocol version and cipher. One handshake, which "
                              "is what any browser does; no port or vulnerability "
                              "scanning.")
+    p_scan.add_argument("--urls", metavar="FILE",
+                        help="File of HTTPS hosts, one per line (# comments allowed). "
+                             "Runs the --url check on each, one at a time, and writes "
+                             "one combined report with a per-host key-exchange table. "
+                             "Up to 200 hosts.")
     p_scan.add_argument("--output",
                         help="Write report to this file: .json, .cbom.json (CycloneDX CBOM), "
                              ".html, .sarif, or .svg (risk badge).")

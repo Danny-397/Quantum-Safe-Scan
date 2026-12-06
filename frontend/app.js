@@ -1406,6 +1406,7 @@ function pausedUntil() {
         renderScanDetail({
           risk_score: scan.risk_score, risk_band: scan.risk_band, target: scan.repo_url,
           created_at: scan.created_at, summary: scan.summary, findings: scan.findings,
+          cnsa2: scan.cnsa2, coverage: scan.coverage,
         });
         $$("[data-export]").forEach((b) =>
           b.addEventListener("click", () => downloadExport(b.dataset.export, { id })));
@@ -1433,10 +1434,35 @@ function pausedUntil() {
       risk_score: report.risk_score, risk_band: report.risk_band,
       target: report.target || held.target, created_at: report.generated_at,
       summary: report.summary, findings: report.findings,
+      cnsa2: report.cnsa2, coverage: report.coverage,
     });
     $$("[data-export]").forEach((b) =>
       b.addEventListener("click", () => downloadExport(b.dataset.export, { report })));
     wireSaveBanner(report);
+  }
+
+  // CNSA 2.0 count and the coverage limits. Text only: coverage can come from a CLI upload.
+  function renderAssurance(cnsa2, coverage) {
+    const c = $("#sd-cnsa2"), v = $("#sd-coverage");
+    if (c) c.hidden = !cnsa2;
+    if (c && cnsa2) {
+      const n = cnsa2.not_allowed;
+      $("#sd-cnsa2-line").textContent = n
+        ? `${n} finding${n === 1 ? " uses" : "s use"} algorithms CNSA 2.0 does not allow: ${cnsa2.algorithms.join(", ")}.`
+        : "No findings use algorithms outside CNSA 2.0.";
+      $("#sd-cnsa2-line").className = n ? "high" : "low";
+      $("#sd-cnsa2-note").textContent = cnsa2.note
+        + (cnsa2.check_parameters ? ` ${cnsa2.check_parameters} post-quantum finding(s) pass only at ML-KEM-1024 / ML-DSA-87.` : "");
+    }
+    if (v) v.hidden = !coverage;
+    if (v && coverage) {
+      const langs = Object.entries(coverage.languages || {}).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
+      const skipped = Object.entries(coverage.skipped || {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
+      $("#sd-coverage-line").textContent = `${coverage.files_scanned} files scanned (${langs}). Skipped: ${skipped}.`;
+      const ul = $("#sd-coverage-gaps"); ul.innerHTML = "";
+      (coverage.not_inspected || []).forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.append(li); });
+      $("#sd-coverage-note").textContent = coverage.note || "";
+    }
   }
 
   function renderScanDetail(scan) {
@@ -1447,6 +1473,7 @@ function pausedUntil() {
     $("#sd-high").textContent = scan.summary.high;
     $("#sd-med").textContent = scan.summary.medium;
     $("#sd-low").textContent = scan.summary.low;
+    renderAssurance(scan.cnsa2, scan.coverage);
     sdCache = scan.findings || [];
     sdAlgo = null;
     initHorizon(sdCache);

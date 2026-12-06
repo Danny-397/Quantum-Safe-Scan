@@ -120,6 +120,7 @@ def _ensure_user_columns() -> None:
         "terms_accepted_at": ts,
     }
     obsolete = ("plan", "stripe_customer_id")  # removed from the model
+    wanted_scans = {"coverage_json": "TEXT"}
 
     # 1) Add missing columns.
     try:
@@ -130,6 +131,12 @@ def _ensure_user_columns() -> None:
         missing = {c: ddl for c, ddl in wanted.items() if c not in existing}
         for col, ddl in missing.items():
             db.session.execute(text(f"ALTER TABLE users ADD COLUMN {col} {ddl}"))
+        if "scans" in insp.get_table_names():
+            have = {c["name"] for c in insp.get_columns("scans")}
+            for col, ddl in wanted_scans.items():
+                if col not in have:
+                    db.session.execute(text(f"ALTER TABLE scans ADD COLUMN {col} {ddl}"))
+                    missing[col] = ddl
         if missing:
             db.session.commit()
             log.info("Schema self-heal added columns: %s", ", ".join(missing))
