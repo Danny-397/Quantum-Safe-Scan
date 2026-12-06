@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-06
+
 ### Added
 - **`--urls FILE`**: check many HTTPS hosts in one run (one per line, `#` comments,
   up to 200, one handshake each). One combined report (terminal, JSON, HTML)
@@ -316,7 +318,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.3.2...v0.3.3
