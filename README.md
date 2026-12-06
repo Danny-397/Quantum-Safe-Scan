@@ -58,7 +58,7 @@ solution:
 | Layer | Module | What it does |
 |-------|--------|--------------|
 | **1. Attack** | [`quantum/`](quantum/) | Shor's and Grover's algorithms in **Qiskit**, run on a quantum simulator. At simulator scale Shor factors a small number and reconstructs a toy RSA key — an educational demonstration of *why* RSA/ECC are rated HIGH (not a break of real key sizes). |
-| **2. Detection** | [`cli/`](cli/) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](benchmark/)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.3.2** (0.3.1 scored 93% on an earlier sample), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand** — see [methodology](benchmark/RESULTS.md), [real-code precision](benchmark/RESULTS-precision-current.md) and [real-code recall](benchmark/README.md#recall-on-real-code-recall_samplepy). |
+| **2. Detection** | [`cli/`](cli/) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](benchmark/)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.4.2** (0.3.2 also scored 95% and 0.3.1 93% on earlier samples), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand**, unchanged on 0.4.2 — see [methodology](benchmark/RESULTS.md), [real-code precision](benchmark/RESULTS-precision-v04.md) and [real-code recall](benchmark/README.md#recall-on-real-code-recall_samplepy). |
 | **3. Fix** | [`pqc/`](pqc/) | A from-scratch **lattice (LWE) key-encapsulation mechanism** — the math behind CRYSTALS-Kyber / ML-KEM — so the recommended fix is runnable and provable. |
 
 The detection layer ships through three surfaces that share **one** engine:
@@ -448,7 +448,7 @@ that must not be. Latest run: **100% recall, 100% mutation precision**
 write, so recall is also measured on **real code**: random files from 37 pinned
 PyPI packages, every quantum-vulnerable usage labeled by hand before scanning. The
 first sample found 68%, and its misses drove the fixes; a held-out sample labeled
-afterwards finds **88% (95% CI 71–96%)**
+afterwards finds **88% (95% CI 71–96%)**, unchanged when re-scored with 0.4.2
 ([how, and every miss](benchmark/README.md#recall-on-real-code-recall_samplepy)).
 Honest limits are documented in
 [benchmark/README.md](benchmark/README.md) — these are regression benchmarks, not

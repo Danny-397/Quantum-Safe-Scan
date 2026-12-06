@@ -56,6 +56,7 @@ one is labeled by reading its source, with the reason recorded in
 |---|---|--:|--:|--:|--:|
 | First, seed 2026, 100 of 5,679 findings | 0.3.1 | 93 | 7 | **93%** | 86% to 97% |
 | Fresh, seed 2028, 100 of 8,909 findings | 0.3.2 | 95 | 5 | **95%** | 89% to 98% |
+| Fresh, seed 2029, 100 of 8,910 findings | 0.4.2 | 95 | 5 | **95%** | 89% to 98% |
 
 Four of the seven false positives were the same defect: the TLS 1.0 rule matched
 `SSLv3` / `TLSv1` inside **disable** flags (`OP_NO_SSLv3`, `OP_NO_TLSv1`), which
@@ -77,10 +78,19 @@ sample stays a measurement. Labels and reasons:
 [`precision_current_labels.json`](precision_current_labels.json); full table:
 [RESULTS-precision-current.md](RESULTS-precision-current.md).
 
+The third row is a **fresh draw for 0.4.2**, which added only the wallet rule
+(secp256k1 libraries) since 0.3.2: one more finding in the pool, not drawn.
+Precision held at 95%. Two of the five false positives are lines that test for an
+algorithm in order to refuse or skip it; counted the other way it is 97%, and
+counting one hybrid's classical half as false gives 94%. Labels:
+[`precision_v04_labels.json`](precision_v04_labels.json); full table:
+[RESULTS-precision-v04.md](RESULTS-precision-v04.md).
+
 ```bash
 python benchmark/precision_sample.py           # rescan, redraw (same seed, pinned versions)
 python benchmark/precision_sample.py --score   # score the committed labels
 python benchmark/precision_sample.py --current --score   # the fresh 0.3.2 sample
+python benchmark/precision_sample.py --v04 --score       # the fresh 0.4.2 sample
 ```
 
 ## Recall on real code (`recall_sample.py`)
@@ -96,6 +106,10 @@ when the scanner reports that family on one of its lines.
 |---|---|--:|--:|--:|--:|
 | First, seed 2026, 40 files | 0.3.1, blind | 28 | 19 | **68%** | 49% to 82% |
 | Held-out, seed 2027, 40 other files | after the fixes below, blind | 26 | 23 | **88%** | 71% to 96% |
+
+Re-scored with **0.4.2** (whose only detection change is the wallet rule), the
+held-out sample gives the same result, 23 of 26 with the same three misses. Its
+misses never drove a fix, so the re-score is still a fair measurement.
 
 The first sample's nine misses were patterns the scanner had no rule for:
 algorithm names inside identifiers (`RSAKey`, `ECDSAKey`, `X25519PrivateKey`;
