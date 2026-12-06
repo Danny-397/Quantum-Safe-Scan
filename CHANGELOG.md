@@ -5,6 +5,19 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **Move to safety** (Crypto page): after a wallet check, build an *unsigned*
+  transaction (PSBT) that moves every confirmed coin on the wallet's exposed
+  addresses to its next unused receive address (or an address you give). It
+  carries the derivation paths and previous transactions that Sparrow, Electrum
+  and hardware wallets need to sign. It checks the explorer's data against the
+  previous transactions, refuses Taproot and exposed destinations, and refuses
+  fees over 10%. It never touches a private key. Tests sign the PSBT for all four
+  address types the way a wallet does; a separate cross-check with bitcoinjs-lib
+  also passed.
+- **Destination check:** a single-address check now says whether it is a safe
+  place to move coins to.
+
 ## [0.4.0] — 2026-12-06
 
 ### Added
