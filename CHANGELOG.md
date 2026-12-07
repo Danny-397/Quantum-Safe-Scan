@@ -5,6 +5,14 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **`--ssh HOST`**: check a live SSH server's quantum readiness. Reads the
+  algorithm lists the server announces before login (one connection, like
+  `ssh-keyscan`; no login, no keys sent). Classical-only key exchange is HIGH;
+  an offered ML-KEM or sntrup761 hybrid is LOW. Each classical host-key family
+  is HIGH (impersonation, not retroactive). Public addresses only, ports 22 and
+  2222. SARIF locations use `ssh://`.
+
 ## [0.4.2] — 2026-12-06
 
 ### Added

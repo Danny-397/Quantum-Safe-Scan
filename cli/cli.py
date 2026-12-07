@@ -66,9 +66,9 @@ def cmd_auth(args: argparse.Namespace) -> int:
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
-    chosen = [n for n in ("path", "repo", "url", "urls") if getattr(args, n, None)]
+    chosen = [n for n in ("path", "repo", "url", "urls", "ssh") if getattr(args, n, None)]
     if len(chosen) != 1:
-        print("Error: provide exactly one of --path, --repo, --url or --urls.",
+        print("Error: provide exactly one of --path, --repo, --url, --urls or --ssh.",
               file=sys.stderr)
         return 2
     # Z on its own says nothing: the inequality needs X. Fail rather than
@@ -89,8 +89,13 @@ def cmd_scan(args: argparse.Namespace) -> int:
     endpoint = None
     coverage = None
     hosts = None
+    ssh = None
     try:
-        if args.urls:
+        if args.ssh:
+            from .sshscan import scan_ssh
+            target = f"ssh://{args.ssh}"
+            findings, ssh = scan_ssh(args.ssh)
+        elif args.urls:
             from .tlsscan import scan_url
             targets = _read_hosts(args.urls)
             target = f"{len(targets)} hosts from {os.path.basename(args.urls)}"
@@ -139,6 +144,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
     )
     if hosts is not None:
         report["hosts"] = hosts
+    if ssh is not None:
+        report["ssh"] = ssh
 
     if args.output:
         name = args.output.lower()
@@ -285,6 +292,11 @@ def build_parser() -> argparse.ArgumentParser:
                              "Runs the --url check on each, one at a time, and writes "
                              "one combined report with a per-host key-exchange table. "
                              "Up to 200 hosts.")
+    p_scan.add_argument("--ssh", metavar="HOST",
+                        help="Live SSH server to check (host or host:port; ports 22, 2222). "
+                             "Reads the algorithm lists the server announces before login, "
+                             "like ssh-keyscan, and reports whether it offers a "
+                             "post-quantum key exchange. No login, no keys sent.")
     p_scan.add_argument("--output",
                         help="Write report to this file: .json, .cbom.json (CycloneDX CBOM), "
                              ".html, .sarif, or .svg (risk badge).")
