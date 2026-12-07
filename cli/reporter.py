@@ -275,7 +275,8 @@ def _sarif_location(f: dict) -> dict:
     raw = f.get("file_path") or ""
     host, _, bracket = raw.partition(" [")
     location = {
-        "physicalLocation": {"artifactLocation": {"uri": f"https://{host}"}},
+        "physicalLocation": {"artifactLocation": {
+            "uri": f"{'ssh' if bracket == 'ssh]' else 'https'}://{host}"}},
     }
     if bracket:
         location["logicalLocations"] = [{

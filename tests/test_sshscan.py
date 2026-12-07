@@ -1,0 +1,107 @@
+"""Live SSH check: KEXINIT parsing, findings, target guard, and the CLI flag."""
+
+import json
+import socket
+import struct
+import threading
+
+import pytest
+
+from cli import sshscan
+from cli.tlsscan import UnsafeTarget
+
+OLD = {"kex": ["curve25519-sha256", "diffie-hellman-group14-sha256", "ext-info-s"],
+       "host_key": ["rsa-sha2-512", "ssh-ed25519"], "ciphers": ["aes256-gcm@openssh.com"]}
+NEW = {"kex": ["mlkem768x25519-sha256", "curve25519-sha256", "kex-strict-s-v00@openssh.com"],
+       "host_key": ["ssh-ed25519"], "ciphers": ["chacha20-poly1305@openssh.com"]}
+
+
+def _kexinit(lists: dict) -> bytes:
+    body = bytes([20]) + b"\x00" * 16
+    for name in ("kex", "host_key", "ciphers", "ciphers"):
+        s = ",".join(lists[name]).encode()
+        body += struct.pack(">I", len(s)) + s
+    for _ in range(6):  # mac x2, compression x2, languages x2
+        body += struct.pack(">I", 0)
+    body += b"\x00" + b"\x00" * 4  # first_kex_packet_follows + reserved
+    pad = 8 - (len(body) + 5) % 8 + 8
+    packet = bytes([pad]) + body + b"\x00" * pad
+    return struct.pack(">I", len(packet)) + packet
+
+
+def test_parse_kexinit_reads_the_lists():
+    raw = _kexinit(OLD)
+    assert sshscan.parse_kexinit(raw[5:-raw[4]]) == OLD
+
+
+def test_parse_kexinit_rejects_truncation():
+    with pytest.raises(RuntimeError):
+        sshscan.parse_kexinit(bytes([20]) + b"\x00" * 16 + struct.pack(">I", 999) + b"abc")
+
+
+def test_classical_server_is_high_and_pq_server_is_low():
+    old = sshscan.findings_for("old.example", OLD)
+    kex = old[0]
+    assert kex.risk_level == "HIGH" and kex.algorithm == "curve25519-sha256 key exchange"
+    assert "ext-info" not in kex.snippet
+    assert {f.family for f in old[1:]} == {"rsa", "ecc"}  # one per host-key family
+
+    new = sshscan.findings_for("new.example", NEW)
+    assert new[0].risk_level == "LOW" and new[0].family == "pqc_hybrid"
+    assert new[0].file_path == "new.example [ssh]"
+
+
+@pytest.mark.parametrize("bad", ["", "root@example.com", "example.com:2200",
+                                 "https://example.com", "ssh://:22"])
+def test_ssh_target_guard(bad):
+    with pytest.raises(UnsafeTarget):
+        sshscan.parse_ssh_target(bad)
+
+
+def test_ssh_target_accepts_host_and_port():
+    assert sshscan.parse_ssh_target("example.com") == ("example.com", 22)
+    assert sshscan.parse_ssh_target("ssh://example.com:2222") == ("example.com", 2222)
+
+
+def test_private_address_is_refused(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo",
+                        lambda *a, **k: [(0, 0, 0, "", ("169.254.169.254", 22))])
+    with pytest.raises(UnsafeTarget):
+        sshscan.scan_ssh("metadata.example")
+
+
+def test_server_kexinit_over_a_real_socket():
+    srv = socket.create_server(("127.0.0.1", 0))
+    port = srv.getsockname()[1]
+    got = {}
+
+    def serve():
+        conn, _ = srv.accept()
+        with conn:
+            conn.sendall(b"a pre-banner line\r\nSSH-2.0-OpenSSH_9.9\r\n")
+            got["client"] = conn.recv(64)
+            conn.sendall(_kexinit(NEW))
+    t = threading.Thread(target=serve)
+    t.start()
+    banner, lists = sshscan.server_kexinit("127.0.0.1", port, timeout=5)
+    t.join()
+    srv.close()
+    assert banner == "SSH-2.0-OpenSSH_9.9"
+    assert got["client"].startswith(b"SSH-2.0-")
+    assert lists["kex"][0] == "mlkem768x25519-sha256"
+
+
+def test_cli_ssh_flag_writes_report_and_fails_on_high(tmp_path, monkeypatch):
+    from cli.cli import main
+
+    monkeypatch.setattr(sshscan, "scan_ssh",
+                        lambda h: (sshscan.findings_for(h, OLD), {"host": h, "kex": OLD["kex"]}))
+    out = tmp_path / "r.json"
+    assert main(["scan", "--no-sync", "--ssh", "old.example", "--output", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert r["ssh"]["host"] == "old.example" and r["summary"]["high"] >= 1
+    assert main(["scan", "--no-sync", "--ssh", "old.example", "--fail-on-high"]) == 1
+    sarif = tmp_path / "r.sarif"
+    main(["scan", "--no-sync", "--ssh", "old.example", "--output", str(sarif)])
+    loc = json.loads(sarif.read_text())["runs"][0]["results"][0]["locations"][0]
+    assert loc["physicalLocation"]["artifactLocation"]["uri"] == "ssh://old.example"
