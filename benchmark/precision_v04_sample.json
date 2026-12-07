@@ -1,0 +1,1842 @@
+{
+ "seed": 2029,
+ "pool_size": 8910,
+ "versions": {
+  "requests": "2.34.2",
+  "urllib3": "2.8.0",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.9",
+  "django": "6.1.2",
+  "aiohttp": "3.14.5",
+  "paramiko": "5.1.0",
+  "pyjwt": "2.15.1",
+  "oauthlib": "4.0.0",
+  "requests-oauthlib": "2.0.0",
+  "pyopenssl": "26.4.0",
+  "cryptography": "50.0.2",
+  "pycryptodome": "4.2.0",
+  "rsa": "4.9.1",
+  "ecdsa": "0.19.2",
+  "passlib": "1.7.4",
+  "bcrypt": "5.0.0",
+  "itsdangerous": "2.2.0",
+  "boto3": "1.43.120",
+  "botocore": "1.43.120",
+  "sqlalchemy": "2.1.6",
+  "redis": "8.1.0",
+  "pymongo": "4.19.0",
+  "elasticsearch": "9.5.1",
+  "celery": "5.6.3",
+  "tornado": "6.6",
+  "scrapy": "2.19.0",
+  "twisted": "26.4.0",
+  "pip": "26.2.2",
+  "setuptools": "84.2.1",
+  "docker": "7.2.0",
+  "kubernetes": "37.0.1",
+  "jinja2": "3.1.6",
+  "certifi": "2026.10.23",
+  "httpx": "0.28.1",
+  "websockets": "17.3",
+  "pyyaml": "6.0.3"
+ },
+ "sample": [
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/paramiko/ecdsakey.py",
+   "line": 254,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  251          return self.signing_key",
+    "  252  ",
+    "  253      @classmethod",
+    "  254>     def generate(cls, curve=ec.SECP256R1(), progress_func=None, bits=None):",
+    "  255          \"\"\"",
+    "  256          Generate a new private ECDSA key.  This factory function can be used to",
+    "  257          generate a new host key or authentication key."
+   ],
+   "id": "paramiko:paramiko-5.1.0/paramiko/ecdsakey.py:254:ecc"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/paramiko/kex_ecdh_nist.py",
+   "line": 71,
+   "algorithm": "ECDH",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   68              self.curve, Q_C_bytes",
+    "   69          )",
+    "   70          K_S = self.transport.get_server_key().asbytes()",
+    "   71>         K = self.P.exchange(ec.ECDH(), self.Q_C)",
+    "   72          K = int(hexlify(K), 16)",
+    "   73          # compute exchange hash",
+    "   74          hm = Message()"
+   ],
+   "id": "paramiko:paramiko-5.1.0/paramiko/kex_ecdh_nist.py:71:ecc"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/paramiko/rsakey.py",
+   "line": 226,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  223              ).private_key(default_backend())",
+    "  224          else:",
+    "  225              self._got_bad_key_format_id(pkformat)",
+    "  226>         assert isinstance(key, rsa.RSAPrivateKey)",
+    "  227          self.key = key"
+   ],
+   "id": "paramiko:paramiko-5.1.0/paramiko/rsakey.py:226:rsa"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/tests/conftest.py",
+   "line": 139,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  136      ],",
+    "  137      [",
+    "  138          \"ed25519\",",
+    "  139>         \"ssh-ed25519\",",
+    "  140          Ed25519Key,",
+    "  141          \"SHA256:J6VESFdD3xSChn8y9PzWzeF+1tl892mOy2TqkMLO4ow\",",
+    "  142          None,"
+   ],
+   "id": "paramiko:paramiko-5.1.0/tests/conftest.py:139:ecc"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/tests/test_client.py",
+   "line": 608,
+   "algorithm": "ECDSA",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  605          self.assertEqual(True, self.ts.is_authenticated())",
+    "  606  ",
+    "  607      def test_host_key_negotiation_1(self):",
+    "  608>         host_key = paramiko.ECDSAKey.generate()",
+    "  609          self._client_host_key_bad(host_key)",
+    "  610  ",
+    "  611      def test_host_key_negotiation_2(self):"
+   ],
+   "id": "paramiko:paramiko-5.1.0/tests/test_client.py:608:ecc"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/tests/test_hostkeys.py",
+   "line": 89,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "   86      def test_add(self):",
+    "   87          hostdict = paramiko.HostKeys(\"hostfile.temp\")",
+    "   88          hh = \"|1|BMsIC6cUIP2zBuXR3t2LRcJYjzM=|hpkJMysjTk/+zzUUzxQEa2ieq6c=\"",
+    "   89>         key = paramiko.RSAKey(data=decodebytes(keyblob))",
+    "   90          hostdict.add(hh, \"ssh-rsa\", key)",
+    "   91          assert len(hostdict) == 5",
+    "   92          x = hostdict[\"foo.example.com\"]"
+   ],
+   "id": "paramiko:paramiko-5.1.0/tests/test_hostkeys.py:89:rsa"
+  },
+  {
+   "package": "paramiko",
+   "file": "paramiko-5.1.0/tests/test_kex.py",
+   "line": 148,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  145                  )",
+    "  146              )",
+    "  147              mock_x25519 = Mock()",
+    "  148>             mock_x25519.generate.return_value = static_x25519_key",
+    "  149              patcher = patch(",
+    "  150                  \"paramiko.kex_curve25519.X25519PrivateKey\", mock_x25519",
+    "  151              )"
+   ],
+   "id": "paramiko:paramiko-5.1.0/tests/test_kex.py:148:ecc"
+  },
+  {
+   "package": "pyopenssl",
+   "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+   "line": 80,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   77      dsa.DSAPrivateKey,",
+    "   78      ec.EllipticCurvePrivateKey,",
+    "   79      ed25519.Ed25519PrivateKey,",
+    "   80>     ed448.Ed448PrivateKey,",
+    "   81      rsa.RSAPrivateKey,",
+    "   82  ]",
+    "   83  _PublicKey = Union["
+   ],
+   "id": "pyopenssl:pyopenssl-26.4.0/src/OpenSSL/crypto.py:80:ecc"
+  },
+  {
+   "package": "pyopenssl",
+   "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+   "line": 289,
+   "algorithm": "DSA",
+   "family": "dsa",
+   "risk": "HIGH",
+   "context": [
+    "  286              crypto_key,",
+    "  287              (",
+    "  288                  dsa.DSAPrivateKey,",
+    "  289>                 dsa.DSAPublicKey,",
+    "  290                  ec.EllipticCurvePrivateKey,",
+    "  291                  ec.EllipticCurvePublicKey,",
+    "  292                  ed25519.Ed25519PrivateKey,"
+   ],
+   "id": "pyopenssl:pyopenssl-26.4.0/src/OpenSSL/crypto.py:289:dsa"
+  },
+  {
+   "package": "pyopenssl",
+   "file": "pyopenssl-26.4.0/tests/test_crypto.py",
+   "line": 884,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  881              (dsa_public_key_pem, dsa.DSAPublicKey),",
+    "  882              (ec_public_key_pem, ec.EllipticCurvePublicKey),",
+    "  883              pytest.param(",
+    "  884>                 ed25519_public_key_pem,",
+    "  885                  ed25519.Ed25519PublicKey,",
+    "  886                  marks=pytest.mark.skipif(",
+    "  887                      conftest.is_awslc,"
+   ],
+   "id": "pyopenssl:pyopenssl-26.4.0/tests/test_crypto.py:884:ecc"
+  },
+  {
+   "package": "pyopenssl",
+   "file": "pyopenssl-26.4.0/tests/test_ssl.py",
+   "line": 560,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  557          critical=True,",
+    "  558      )",
+    "  559  ",
+    "  560>     certificate = builder.sign(private_key=key, algorithm=hashes.SHA256())",
+    "  561  ",
+    "  562      ca_file = tmp_path / \"test.pem\"",
+    "  563      ca_file.write_bytes("
+   ],
+   "id": "pyopenssl:pyopenssl-26.4.0/tests/test_ssl.py:560:sha256"
+  },
+  {
+   "package": "pyopenssl",
+   "file": "pyopenssl-26.4.0/tests/test_ssl.py",
+   "line": 1895,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1892              \"SECT571K1\",",
+    " 1893              \"SECT571R1\",",
+    " 1894          }",
+    " 1895>         for name in dir(ec.EllipticCurveOID):",
+    " 1896              if name.startswith(\"_\"):",
+    " 1897                  continue",
+    " 1898              if conftest.is_awslc and name in awslc_unsupported_curves:"
+   ],
+   "id": "pyopenssl:pyopenssl-26.4.0/tests/test_ssl.py:1895:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/docs/development/custom-vectors/arc4/verify_arc4.go",
+   "line": 6,
+   "algorithm": "RC4",
+   "family": "rc4",
+   "risk": "MEDIUM",
+   "context": [
+    "    3  import (",
+    "    4  \t\"bufio\"",
+    "    5  \t\"bytes\"",
+    "    6> \t\"crypto/rc4\"",
+    "    7  \t\"encoding/hex\"",
+    "    8  \t\"fmt\"",
+    "    9  \t\"os\""
+   ],
+   "id": "cryptography:cryptography-50.0.2/docs/development/custom-vectors/arc4/verify_arc4.go:6:rc4"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/docs/development/custom-vectors/rsa-oaep-sha2/generate_rsa_oaep_sha2.py",
+   "line": 114,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  111  ]",
+    "  112  for hashtuple in itertools.product(hashalgs, hashalgs):",
+    "  113      if isinstance(hashtuple[0], hashes.SHA1) and isinstance(",
+    "  114>         hashtuple[1], hashes.SHA1",
+    "  115      ):",
+    "  116          continue",
+    "  117  "
+   ],
+   "id": "cryptography:cryptography-50.0.2/docs/development/custom-vectors/rsa-oaep-sha2/generate_rsa_oaep_sha2.py:114:sha1"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/backends/openssl/backend.py",
+   "line": 243,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  240          if not isinstance(signature_algorithm, ec.ECDSA):",
+    "  241              return False",
+    "  242  ",
+    "  243>         return self.elliptic_curve_supported(curve) and (",
+    "  244              isinstance(signature_algorithm.algorithm, asym_utils.Prehashed)",
+    "  245              or self.hash_supported(signature_algorithm.algorithm)",
+    "  246          )"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/backends/openssl/backend.py:243:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ec.py",
+   "line": 141,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  138  class EllipticCurvePublicKey(metaclass=abc.ABCMeta):",
+    "  139      @property",
+    "  140      @abc.abstractmethod",
+    "  141>     def curve(self) -> EllipticCurve:",
+    "  142          \"\"\"",
+    "  143          The EllipticCurve that this key is on.",
+    "  144          \"\"\""
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ec.py:141:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ed448.py",
+   "line": 17,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   14  ",
+    "   15  class Ed448PublicKey(metaclass=abc.ABCMeta):",
+    "   16      @classmethod",
+    "   17>     def from_public_bytes(cls, data: bytes) -> Ed448PublicKey:",
+    "   18          from cryptography.hazmat.backends.openssl.backend import backend",
+    "   19  ",
+    "   20          if not backend.ed448_supported():"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ed448.py:17:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/rsa.py",
+   "line": 145,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  142          \"\"\"",
+    "  143  ",
+    "  144      @abc.abstractmethod",
+    "  145>     def __copy__(self) -> RSAPublicKey:",
+    "  146          \"\"\"",
+    "  147          Returns a copy.",
+    "  148          \"\"\""
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/rsa.py:145:rsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/types.py",
+   "line": 59,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   56  # the certificate public key types",
+    "   57  CertificateIssuerPrivateKeyTypes = typing.Union[",
+    "   58      ed25519.Ed25519PrivateKey,",
+    "   59>     ed448.Ed448PrivateKey,",
+    "   60      rsa.RSAPrivateKey,",
+    "   61      dsa.DSAPrivateKey,",
+    "   62      ec.EllipticCurvePrivateKey,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/types.py:59:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/x25519.py",
+   "line": 52,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   49          \"\"\"",
+    "   50  ",
+    "   51      @abc.abstractmethod",
+    "   52>     def __copy__(self) -> X25519PublicKey:",
+    "   53          \"\"\"",
+    "   54          Returns a copy.",
+    "   55          \"\"\""
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/x25519.py:52:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/ciphers/modes.py",
+   "line": 69,
+   "algorithm": "AES-128",
+   "family": "aes128",
+   "risk": "LOW",
+   "context": [
+    "   66          return self._tweak",
+    "   67  ",
+    "   68      def validate_for_algorithm(self, algorithm: CipherAlgorithm) -> None:",
+    "   69>         if isinstance(algorithm, (algorithms.AES128, algorithms.AES256)):",
+    "   70              raise TypeError(",
+    "   71                  \"The AES128 and AES256 classes do not support XTS, please use \"",
+    "   72                  \"the standard AES class instead.\""
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/ciphers/modes.py:69:aes128"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/serialization/pkcs7.py",
+   "line": 19,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "   16  from cryptography.exceptions import UnsupportedAlgorithm, _Reasons",
+    "   17  from cryptography.hazmat.bindings._rust import pkcs7 as rust_pkcs7",
+    "   18  from cryptography.hazmat.primitives import hashes, serialization",
+    "   19> from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa",
+    "   20  from cryptography.hazmat.primitives.ciphers import (",
+    "   21      algorithms,",
+    "   22  )"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/serialization/pkcs7.py:19:rsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/rust/src/backend/ec.rs",
+   "line": 409,
+   "algorithm": "ECDSA",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  406          data: CffiBuf<'_>,",
+    "  407          signature_algorithm: pyo3::Bound<'_, pyo3::PyAny>,",
+    "  408      ) -> CryptographyResult<()> {",
+    "  409>         if !signature_algorithm.is_instance(&types::ECDSA.get(py)?)? {",
+    "  410              return Err(CryptographyError::from(",
+    "  411                  exceptions::UnsupportedAlgorithm::new_err((",
+    "  412                      \"Unsupported elliptic curve signature algorithm\","
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/rust/src/backend/ec.rs:409:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/rust/src/backend/x448.rs",
+   "line": 55,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   52  }",
+    "   53  #[pyo3::pyfunction]",
+    "   54  fn from_public_bytes(data: &[u8]) -> pyo3::PyResult<X448PublicKey> {",
+    "   55>     let pkey = openssl::pkey::PKey::public_key_from_raw_bytes(data, openssl::pkey::Id::X448)",
+    "   56          .map_err(|_| {",
+    "   57              pyo3::exceptions::PyValueError::new_err(\"An X448 public key is 32 bytes long\")",
+    "   58          })?;"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/rust/src/backend/x448.rs:55:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/rust/src/backend/x448.rs",
+   "line": 86,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   83          Ok(X448PublicKey {",
+    "   84              pkey: openssl::pkey::PKey::public_key_from_raw_bytes(",
+    "   85                  &raw_bytes,",
+    "   86>                 openssl::pkey::Id::X448,",
+    "   87              )?,",
+    "   88          })",
+    "   89      }"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/rust/src/backend/x448.rs:86:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/rust/src/x509/ocsp.rs",
+   "line": 25,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "   22      h.insert(common::AlgorithmParameters::Sha224(None), \"SHA224\");",
+    "   23      h.insert(common::AlgorithmParameters::Sha224(Some(())), \"SHA224\");",
+    "   24      h.insert(common::AlgorithmParameters::Sha256(None), \"SHA256\");",
+    "   25>     h.insert(common::AlgorithmParameters::Sha256(Some(())), \"SHA256\");",
+    "   26      h.insert(common::AlgorithmParameters::Sha384(None), \"SHA384\");",
+    "   27      h.insert(common::AlgorithmParameters::Sha384(Some(())), \"SHA384\");",
+    "   28      h.insert(common::AlgorithmParameters::Sha512(None), \"SHA512\");"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/rust/src/x509/ocsp.rs:25:sha256"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/src/rust/src/x509/ocsp_resp.rs",
+   "line": 799,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  796      borrowed_cert = responder_cert.borrow();",
+    "  797      let by_key_hash;",
+    "  798      let responder_id = if responder_encoding.is(&types::OCSP_RESPONDER_ENCODING_HASH.get(py)?) {",
+    "  799>         let sha1 = types::SHA1.get(py)?.call0()?;",
+    "  800          by_key_hash = ocsp::hash_data(",
+    "  801              py,",
+    "  802              &sha1,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/src/rust/src/x509/ocsp_resp.rs:799:sha1"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ciphers.py",
+   "line": 28,
+   "algorithm": "RC4",
+   "family": "rc4",
+   "risk": "MEDIUM",
+   "context": [
+    "   25  def test_deprecated_ciphers_import_with_warning():",
+    "   26      with pytest.warns(utils.CryptographyDeprecationWarning):",
+    "   27          from cryptography.hazmat.primitives.ciphers.algorithms import (",
+    "   28>             ARC4,  # noqa: F401",
+    "   29          )",
+    "   30      with pytest.warns(utils.CryptographyDeprecationWarning):",
+    "   31          from cryptography.hazmat.primitives.ciphers.algorithms import ("
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ciphers.py:28:rc4"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_dh.py",
+   "line": 153,
+   "algorithm": "Diffie-Hellman",
+   "family": "dh",
+   "risk": "HIGH",
+   "context": [
+    "  150  ",
+    "  151  ",
+    "  152  def test_dh_public_numbers_equality():",
+    "  153>     params = dh.DHParameterNumbers(P_1536, 2)",
+    "  154      public = dh.DHPublicNumbers(1, params)",
+    "  155  ",
+    "  156      assert public == dh.DHPublicNumbers(1, params)"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_dh.py:153:dh"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_dh.py",
+   "line": 629,
+   "algorithm": "Diffie-Hellman",
+   "family": "dh",
+   "risk": "HIGH",
+   "context": [
+    "  626                  False,",
+    "  627              ),",
+    "  628              (",
+    "  629>                 os.path.join(\"asymmetric\", \"DH\", \"dhkey.der\"),",
+    "  630                  serialization.load_der_private_key,",
+    "  631                  serialization.Encoding.DER,",
+    "  632                  False,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_dh.py:629:dh"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ec.py",
+   "line": 50,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   47  }",
+    "   48  ",
+    "   49  ",
+    "   50> def _skip_ecdsa_vector(backend, curve: ec.EllipticCurve, hash_type):",
+    "   51      if not backend.elliptic_curve_signature_algorithm_supported(",
+    "   52          ec.ECDSA(hash_type()), curve",
+    "   53      ):"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:50:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ec.py",
+   "line": 282,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  279          vectors = itertools.product(",
+    "  280              load_vectors_from_file(",
+    "  281                  os.path.join(",
+    "  282>                     \"asymmetric\", \"ECDSA\", \"FIPS_186-3\", \"KeyPair.rsp\"",
+    "  283                  ),",
+    "  284                  load_fips_ecdsa_key_pair_vectors,",
+    "  285              ),"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:282:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ec.py",
+   "line": 407,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  404          with pytest.raises(ValueError):",
+    "  405              numbers.private_key(backend)",
+    "  406  ",
+    "  407>         numbers = ec.EllipticCurvePrivateNumbers(",
+    "  408              357646505660320080863666618182642070958081774038609089496899025506,",
+    "  409              ec.EllipticCurvePublicNumbers(",
+    "  410                  47250808410327023131573602008345894927686381772325561185532964,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:407:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ec.py",
+   "line": 1114,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1111          (\"curve\", \"file\"),",
+    " 1112          [",
+    " 1113              (ec.SECP256R1, \"secp256r1-explicit-seed.pem\"),",
+    " 1114>             (ec.SECP256R1, \"secp256r1-explicit-no-seed.pem\"),",
+    " 1115              (ec.SECP384R1, \"secp384r1-explicit-seed.pem\"),",
+    " 1116              (ec.SECP384R1, \"secp384r1-explicit-no-seed.pem\"),",
+    " 1117              (ec.SECP521R1, \"secp521r1-explicit-seed.pem\"),"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:1114:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ed448.py",
+   "line": 51,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   48  ",
+    "   49  ",
+    "   50  @pytest.mark.supported(",
+    "   51>     only_if=lambda backend: backend.ed448_supported(),",
+    "   52      skip_message=\"Requires OpenSSL with Ed448 support\",",
+    "   53  )",
+    "   54  class TestEd448Signing:"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ed448.py:51:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_hmac.py",
+   "line": 41,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "   38  ",
+    "   39      def test_hmac_algorithm_instance(self):",
+    "   40          with pytest.raises(TypeError):",
+    "   41>             hmac.HMAC(b\"key\", typing.cast(typing.Any, hashes.SHA1))",
+    "   42  ",
+    "   43      def test_raises_after_finalize(self):",
+    "   44          h = hmac.HMAC(b\"key\", hashes.SHA1())"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_hmac.py:41:sha1"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_kbkdf.py",
+   "line": 129,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  126          assert n == 32",
+    "  127          # Verify the output matches what derive would produce",
+    "  128          kdf2 = KBKDFHMAC(",
+    "  129>             hashes.SHA256(),",
+    "  130              Mode.CounterMode,",
+    "  131              32,",
+    "  132              4,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_kbkdf.py:129:sha256"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_pkcs12.py",
+   "line": 939,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  936              .serial_number(x509.random_serial_number())",
+    "  937              .not_valid_before(now)",
+    "  938              .not_valid_after(now)",
+    "  939>             .sign(key, hashes.SHA256())",
+    "  940          )",
+    "  941          return (key, cert)",
+    "  942  "
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_pkcs12.py:939:sha256"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py",
+   "line": 500,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  497                      signature,",
+    "  498                      binascii.unhexlify(example[\"message\"]),",
+    "  499                      padding.PSS(",
+    "  500>                         mgf=padding.MGF1(algorithm=hashes.SHA1()),",
+    "  501                          salt_length=padding.PSS.MAX_LENGTH,",
+    "  502                      ),",
+    "  503                      hashes.SHA1(),"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:500:sha1"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py",
+   "line": 1453,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    " 1450  class TestRSAPKCS1Verification:",
+    " 1451      test_rsa_pkcs1v15_verify_sha1 = pytest.mark.supported(",
+    " 1452          only_if=lambda backend: (",
+    " 1453>             backend.signature_hash_supported(hashes.SHA1())",
+    " 1454              and backend.rsa_padding_supported(padding.PKCS1v15())",
+    " 1455          ),",
+    " 1456          skip_message=\"Does not support SHA1 and PKCS1v1.5.\","
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:1453:sha1"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py",
+   "line": 2409,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    " 2406              RSA_KEY_2048,",
+    " 2407          ]:",
+    " 2408              with subtests.test():",
+    " 2409>                 p, q = rsa.rsa_recover_prime_factors(",
+    " 2410                      key.public_numbers.n,",
+    " 2411                      key.public_numbers.e,",
+    " 2412                      key.d,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:2409:rsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_serialization.py",
+   "line": 402,
+   "algorithm": "DSA",
+   "family": "dsa",
+   "risk": "HIGH",
+   "context": [
+    "  399              mode=\"rb\",",
+    "  400          )",
+    "  401          assert key",
+    "  402>         assert isinstance(key, dsa.DSAPublicKey)",
+    "  403  ",
+    "  404      def test_load_ec_public_key(self, backend):",
+    "  405          _skip_curve_unsupported(backend, ec.SECP256R1())"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_serialization.py:402:dsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_ssh.py",
+   "line": 682,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  679          ],",
+    "  680      )",
+    "  681      def test_serialize_ssh_private_key_with_password(",
+    "  682>         self, password, kdf_rounds, rsa_key_2048: rsa.RSAPrivateKey",
+    "  683      ):",
+    "  684          for original_key in [",
+    "  685              ec.generate_private_key(ec.SECP256R1()),"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ssh.py:682:rsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_x25519.py",
+   "line": 373,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  370  ",
+    "  371  ",
+    "  372  @pytest.mark.supported(",
+    "  373>     only_if=lambda backend: backend.x25519_supported(),",
+    "  374      skip_message=\"Requires OpenSSL with X25519 support\",",
+    "  375  )",
+    "  376  def test_public_key_copy():"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_x25519.py:373:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/hazmat/primitives/test_x448.py",
+   "line": 78,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   75          public_key = X448PublicKey.from_public_bytes(public)",
+    "   76          for _ in range(1000):",
+    "   77              computed_shared_key = private_key.exchange(public_key)",
+    "   78>             private_key = X448PrivateKey.from_private_bytes(",
+    "   79                  computed_shared_key",
+    "   80              )",
+    "   81              public_key = X448PublicKey.from_public_bytes(old_private)"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_x448.py:78:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509.py",
+   "line": 1871,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1868          skip_message=\"Requires OpenSSL with Ed25519 and X25519 support\",",
+    " 1869      )",
+    " 1870      def test_verify_directly_issued_by_unsupported_key_type(self):",
+    " 1871>         private_key = ed25519.Ed25519PrivateKey.generate()",
+    " 1872          x25519_public = x25519.X25519PrivateKey.generate().public_key()",
+    " 1873          # Generate an ed25519 CA",
+    " 1874          builder = ("
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:1871:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509.py",
+   "line": 5231,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    " 5228          )",
+    " 5229          csr1 = builder.sign(",
+    " 5230              private_key,",
+    " 5231>             hashes.SHA256(),",
+    " 5232              backend,",
+    " 5233              ecdsa_deterministic=True,",
+    " 5234          )"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:5231:sha256"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509.py",
+   "line": 6125,
+   "algorithm": "DSA",
+   "family": "dsa",
+   "risk": "HIGH",
+   "context": [
+    " 6122          )",
+    " 6123          assert request.signature_hash_algorithm is not None",
+    " 6124          public_key = request.public_key()",
+    " 6125>         assert isinstance(public_key, dsa.DSAPublicKey)",
+    " 6126          public_key.verify(",
+    " 6127              request.signature,",
+    " 6128              request.tbs_certrequest_bytes,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:6125:dsa"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509.py",
+   "line": 6386,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 6383          )",
+    " 6384          assert request.signature_hash_algorithm is not None",
+    " 6385          public_key = request.public_key()",
+    " 6386>         assert isinstance(public_key, ec.EllipticCurvePublicKey)",
+    " 6387          public_key.verify(",
+    " 6388              request.signature,",
+    " 6389              request.tbs_certrequest_bytes,"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:6386:ecc"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509.py",
+   "line": 7144,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    " 7141          )",
+    " 7142  ",
+    " 7143          with pytest.raises(TypeError):",
+    " 7144>             builder.sign(issuer_private_key, hashes.SHA256())",
+    " 7145  ",
+    " 7146      def test_csr_signing_check(self):",
+    " 7147          private_key = self.load_key()"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:7144:sha256"
+  },
+  {
+   "package": "cryptography",
+   "file": "cryptography-50.0.2/tests/x509/test_x509_crlbuilder.py",
+   "line": 998,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  995          )",
+    "  996          crl1 = builder.sign(",
+    "  997              private_key,",
+    "  998>             hashes.SHA256(),",
+    "  999              backend,",
+    " 1000              ecdsa_deterministic=True,",
+    " 1001          )"
+   ],
+   "id": "cryptography:cryptography-50.0.2/tests/x509/test_x509_crlbuilder.py:998:sha256"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/PublicKey/DSA.py",
+   "line": 638,
+   "algorithm": "DSA",
+   "family": "dsa",
+   "risk": "HIGH",
+   "context": [
+    "  635      max_iteration_count: Optional[int] = None,",
+    "  636      threads: int = 1,",
+    "  637      max_memory: Optional[int] = None,",
+    "  638> ) -> DsaKey:",
+    "  639      \"\"\"Import a DSA key.",
+    "  640  ",
+    "  641      Args:"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/DSA.py:638:dsa"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/PublicKey/Hybrid.py",
+   "line": 88,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   85  ",
+    "   86      if len(encoded) != cfg.elem_len:",
+    "   87          raise ValueError(\"Incorrect length of the ECDH point\")",
+    "   88>     return import_x25519_public_key(encoded)",
+    "   89  ",
+    "   90  ",
+    "   91  def _element_to_shared_secret(priv: EccKey, pub: EccKey) -> bytes:"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/Hybrid.py:88:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/PublicKey/_edwards.py",
+   "line": 56,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   53          scalar_public = _ed25519_lib.ed25519_scalar_public",
+    "   54  ",
+    "   55      # The parameters of the curve are public",
+    "   56>     ed25519 = _Curve(",
+    "   57          Integer(p, public=True),",
+    "   58          None,",
+    "   59          Integer(order, public=True),"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/_edwards.py:56:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/PublicKey/_montgomery.py",
+   "line": 69,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   66          \"Curve25519\",",
+    "   67          None,",
+    "   68          EcLib,",
+    "   69>         _validate_x25519_point,",
+    "   70      )",
+    "   71  ",
+    "   72      return curve25519"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/_montgomery.py:69:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA1.py",
+   "line": 28,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "   25  ",
+    "   26  from binascii import hexlify",
+    "   27  ",
+    "   28> from Crypto.Hash import SHA1",
+    "   29  from Crypto.SelfTest.Hash.common import make_hash_tests",
+    "   30  from Crypto.SelfTest.loader import load_test_vectors",
+    "   31  "
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA1.py:28:sha1"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA256.py",
+   "line": 56,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "   53      def test_sha_ni_available(self):",
+    "   54          assert _cpu_features.have_sha_ni(), \"SHA-NI not detected on this CPU\"",
+    "   55          assert SHA256._raw_sha256_shani_lib is not None, \"SHA-NI module not built\"",
+    "   56>         assert _default_lib is SHA256._raw_sha256_shani_lib, \"SHA-NI module not selected\"",
+    "   57  ",
+    "   58      def test_all_lengths(self):",
+    "   59          # Every padding case, over one and two blocks"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA256.py:56:sha256"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_HPKE.py",
+   "line": 331,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  328  ",
+    "  329      def test_integer_aead_id(self):",
+    "  330          keyR_hex = \"33d196c830a12f9ac65d6e565a590d80f04ee9b19c83c87f2c170d972a812848\"",
+    "  331>         keyR = DH.import_x25519_private_key(bytes.fromhex(keyR_hex))",
+    "  332  ",
+    "  333          enc_hex = \"e5e8f9bfff6c2f29791fc351d2c25ce1299aa5eaca78a757c0b4fb4bcd830918\"",
+    "  334          enc = bytes.fromhex(enc_hex)"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_HPKE.py:331:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_ecdh.py",
+   "line": 300,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  297  ",
+    "  298      def test_6(self):",
+    "  299          # C(2e, 1s) is not supported",
+    "  300>         kdf = lambda x: SHA256.new(x).digest()",
+    "  301          with pytest.raises(ValueError):",
+    "  302              key_agreement(",
+    "  303                  kdf=kdf,"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_ecdh.py:300:sha256"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_ECC_NIST.py",
+   "line": 96,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   93          assert ECC.import_key(sec1(gx, gy), curve_name=\"P-521\").pointQ == curve.G",
+    "   94          for x, y in ((gx + p, gy), (gx, gy + p), (p, 0)):",
+    "   95              with pytest.raises(ValueError, match=\"does not belong to the curve\"):",
+    "   96>                 ECC.import_key(sec1(x, y), curve_name=\"P-521\")",
+    "   97          prefix = b\"\\x02\" if gy % 2 == 0 else b\"\\x03\"",
+    "   98          assert ECC.import_key(prefix + gx.to_bytes(nbytes, \"big\"), curve_name=\"P-521\").pointQ == curve.G",
+    "   99          with pytest.raises(ValueError, match=\"does not belong to the curve\"):"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_ECC_NIST.py:96:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py",
+   "line": 94,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   91  ",
+    "   92      return (",
+    "   93          ECC.construct(curve=\"P-256\", d=private_key_d),",
+    "   94>         ECC.construct(curve=\"P-256\", point_x=public_key_x, point_y=public_key_y),",
+    "   95      )",
+    "   96  ",
+    "   97  "
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:94:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py",
+   "line": 1112,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1109          /Q==",
+    " 1110          -----END EC PRIVATE KEY-----\"\"\"",
+    " 1111  ",
+    " 1112>         key1 = ECC.import_key(pem1)",
+    " 1113          low16 = int(key1.pointQ.y % 65536)",
+    " 1114          assert low16 == 0x97E6",
+    " 1115  "
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:1112:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py",
+   "line": 1281,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1278  ",
+    " 1279          assert \"ENCRYPTED PRIVATE KEY\" in encoded",
+    " 1280  ",
+    " 1281>         decoded = ECC.import_key(encoded, \"secret\")",
+    " 1282          assert self.ref_private == decoded",
+    " 1283  ",
+    " 1284          # ---"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:1281:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py",
+   "line": 2362,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 2359      def test_import_public_der(self):",
+    " 2360          key_file = load_file(\"ecc_ed25519_public.der\")",
+    " 2361  ",
+    " 2362>         key = ECC._import_subjectPublicKeyInfo(key_file)",
+    " 2363          assert self.ref_public == key",
+    " 2364  ",
+    " 2365          key = ECC._import_der(key_file, None)"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:2362:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py",
+   "line": 2960,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 2957              out1 = key.export_key(format=fmt, randfunc=lambda n: b\"\\x01\" * n, **prot)",
+    " 2958              out2 = key.export_key(format=fmt, randfunc=lambda n: b\"\\x01\" * n, **prot)",
+    " 2959              assert out1 == out2",
+    " 2960>             assert ECC.import_key(out1, \"pw\") == key",
+    " 2961  ",
+    " 2962      def test_public_key_defaults(self, curve):",
+    " 2963          # Private-only parameters with their default values are accepted for a public key"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:2960:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py",
+   "line": 398,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  395          outkey = key.export_key(\"PEM\", \"test\")",
+    "  396          assert outkey.decode(\"latin-1\").find(\"4,ENCRYPTED\") == -1",
+    "  397          assert outkey.decode(\"latin-1\").find(\"BEGIN ENCRYPTED PRIVATE KEY\") != -1",
+    "  398>         assert RSA.import_key(outkey, \"test\") == key",
+    "  399          outkey = key.export_key(\"DER\", \"test\")",
+    "  400          assert RSA.import_key(outkey, \"test\") == key",
+    "  401  "
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py:398:rsa"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py",
+   "line": 668,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  665              return",
+    "  666  ",
+    "  667          key = RSA.import_key(key_file, b\"password\")",
+    "  668>         key_old = RSA.import_key(key_file_old)",
+    "  669          assert key == key_old",
+    "  670  ",
+    "  671      def test_import_pkcs8_private(self):"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py:668:rsa"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/SelfTest/Signature/test_dss.py",
+   "line": 1363,
+   "algorithm": "ECDSA",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1360              assert tv.valid",
+    " 1361              self.warn(tv)",
+    " 1362  ",
+    " 1363>     @pytest.mark.parametrize(\"tv\", load_wycheproof_vectors_ecdsa(), ids=wycheproof_id)",
+    " 1364      def test(self, tv):",
+    " 1365          self.check_verify(tv)"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Signature/test_dss.py:1363:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/Signature/DSS.py",
+   "line": 278,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  275  ",
+    "  276          # SHS: SHA-2, SHA-3, truncated SHA-512",
+    "  277          sha224 = (\"2.16.840.1.101.3.4.2.4\", \"2.16.840.1.101.3.4.2.7\", \"2.16.840.1.101.3.4.2.5\")",
+    "  278>         sha256 = (\"2.16.840.1.101.3.4.2.1\", \"2.16.840.1.101.3.4.2.8\", \"2.16.840.1.101.3.4.2.6\")",
+    "  279          sha384 = (\"2.16.840.1.101.3.4.2.2\", \"2.16.840.1.101.3.4.2.9\")",
+    "  280          sha512 = (\"2.16.840.1.101.3.4.2.3\", \"2.16.840.1.101.3.4.2.10\")",
+    "  281          shs = sha224 + sha256 + sha384 + sha512"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/Signature/DSS.py:278:sha256"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/lib/Crypto/Signature/eddsa.py",
+   "line": 274,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  271          if point1 != point2:",
+    "  272              raise ValueError(\"The signature is not authentic\")",
+    "  273  ",
+    "  274>     def _verify_ed448(self, msg_or_hash, signature, ph):",
+    "  275          if len(signature) != 114:",
+    "  276              raise ValueError(\"The signature is not authentic (length)\")",
+    "  277  "
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/lib/Crypto/Signature/eddsa.py:274:ecc"
+  },
+  {
+   "package": "pycryptodome",
+   "file": "pycryptodome-4.2.0/src/ed448.c",
+   "line": 360,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  357          goto cleanup;",
+    "  358  ",
+    "  359      /* y must be smaller than p */",
+    "  360>     for (i=0; i<ED448_BYTES; i++)",
+    "  361          yb[i] = encoded[ED448_BYTES - 1 - i];",
+    "  362      res = fe_from_bytes(y, &ws, yb, ED448_BYTES, 0);",
+    "  363      if (res) {"
+   ],
+   "id": "pycryptodome:pycryptodome-4.2.0/src/ed448.c:360:ecc"
+  },
+  {
+   "package": "rsa",
+   "file": "rsa-4.9.1/rsa/cli.py",
+   "line": 280,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  277          if hash_method not in HASH_METHODS:",
+    "  278              raise SystemExit(\"Invalid hash method, choose one of %s\" % \", \".join(HASH_METHODS))",
+    "  279  ",
+    "  280>         return rsa.sign(indata, priv_key, hash_method)",
+    "  281  ",
+    "  282  ",
+    "  283  class VerifyOperation(CryptoOperation):"
+   ],
+   "id": "rsa:rsa-4.9.1/rsa/cli.py:280:rsa"
+  },
+  {
+   "package": "ecdsa",
+   "file": "ecdsa-0.19.2/src/ecdsa/test_eddsa.py",
+   "line": 149,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  146  ",
+    "  147  ",
+    "  148  def test_ed25519_eq_against_non_Edwards_point():",
+    "  149>     assert generator_ed25519 != generator_256",
+    "  150  ",
+    "  151  ",
+    "  152  def test_ed25519_eq_against_negated_point():"
+   ],
+   "id": "ecdsa:ecdsa-0.19.2/src/ecdsa/test_eddsa.py:149:ecc"
+  },
+  {
+   "package": "ecdsa",
+   "file": "ecdsa-0.19.2/src/ecdsa/test_pyecdsa.py",
+   "line": 1762,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1759  ",
+    " 1760      @pytest.mark.slow",
+    " 1761      @pytest.mark.skipif(",
+    " 1762>         \"ed448\" not in OPENSSL_SUPPORTED_TYPES,",
+    " 1763          reason=\"system openssl does not support signing with Ed448\",",
+    " 1764      )",
+    " 1765      def test_from_openssl_ed448(self):"
+   ],
+   "id": "ecdsa:ecdsa-0.19.2/src/ecdsa/test_pyecdsa.py:1762:ecc"
+  },
+  {
+   "package": "passlib",
+   "file": "passlib-1.7.4/passlib/handlers/sha2_crypt.py",
+   "line": 117,
+   "algorithm": "SHA-256",
+   "family": "sha256",
+   "risk": "LOW",
+   "context": [
+    "  114          hash_const = hashlib.sha512",
+    "  115          transpose_map = _512_transpose_map",
+    "  116      else:",
+    "  117>         hash_const = hashlib.sha256",
+    "  118          transpose_map = _256_transpose_map",
+    "  119  ",
+    "  120      #==================================================================="
+   ],
+   "id": "passlib:passlib-1.7.4/passlib/handlers/sha2_crypt.py:117:sha256"
+  },
+  {
+   "package": "passlib",
+   "file": "passlib-1.7.4/passlib/tests/test_handlers_pbkdf2.py",
+   "line": 394,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "  391  ",
+    "  392          # test hash output",
+    "  393          h1 = subcls.hash(\"dummy\")",
+    "  394>         self.assertEqual(handler.extract_digest_algs(h1), [\"md5\", \"sha-1\"])",
+    "  395  ",
+    "  396      def test_94_using_w_algs(self):",
+    "  397          \"\"\"using() -- 'algs' parameter\"\"\""
+   ],
+   "id": "passlib:passlib-1.7.4/passlib/tests/test_handlers_pbkdf2.py:394:md5"
+  },
+  {
+   "package": "passlib",
+   "file": "passlib-1.7.4/passlib/tests/test_totp.py",
+   "line": 436,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  433          if \"key\" not in kwds:",
+    "  434              kwds['new'] = True",
+    "  435          kwds.setdefault(\"digits\", rng.randint(6, 10))",
+    "  436>         kwds.setdefault(\"alg\", rng.choice([\"sha1\", \"sha256\", \"sha512\"]))",
+    "  437          kwds.setdefault(\"period\", rng.randint(10, 120))",
+    "  438          return (cls or TOTP)(**kwds)",
+    "  439  "
+   ],
+   "id": "passlib:passlib-1.7.4/passlib/tests/test_totp.py:436:sha1"
+  },
+  {
+   "package": "botocore",
+   "file": "botocore-1.43.120/botocore/credentials.py",
+   "line": 2523,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 2520  ",
+    " 2521      header = {",
+    " 2522          \"typ\": \"dpop+jwt\",",
+    " 2523>         \"alg\": \"ES256\",",
+    " 2524          \"jwk\": jwk,",
+    " 2525      }",
+    " 2526  "
+   ],
+   "id": "botocore:botocore-1.43.120/botocore/credentials.py:2523:ecc"
+  },
+  {
+   "package": "botocore",
+   "file": "botocore-1.43.120/tests/unit/test_compat.py",
+   "line": 97,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   94          md5 = mock.Mock()",
+    "   95          with mock.patch('botocore.compat.MD5_AVAILABLE', True):",
+    "   96              with mock.patch('hashlib.md5', mock.Mock(return_value=md5)):",
+    "   97>                 self.assertEqual(get_md5(), md5)",
+    "   98  ",
+    "   99      def test_unavailable_raises_error(self):",
+    "  100          with mock.patch('botocore.compat.MD5_AVAILABLE', False):"
+   ],
+   "id": "botocore:botocore-1.43.120/tests/unit/test_compat.py:97:md5"
+  },
+  {
+   "package": "redis",
+   "file": "redis-8.1.0/redis/ocsp.py",
+   "line": 139,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  136  ",
+    "  137      sha1 = Hash(SHA1(), backend=backends.default_backend())",
+    "  138      sha1.update(h)",
+    "  139>     return sha1.finalize()",
+    "  140  ",
+    "  141  ",
+    "  142  def ocsp_staple_verifier(con, ocsp_bytes, expected=None):"
+   ],
+   "id": "redis:redis-8.1.0/redis/ocsp.py:139:sha1"
+  },
+  {
+   "package": "pymongo",
+   "file": "pymongo-4.19.0/pymongo/ocsp_support.py",
+   "line": 47,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "   44  from cryptography.hazmat.primitives.asymmetric.x25519 import (",
+    "   45      X25519PublicKey as _X25519PublicKey,",
+    "   46  )",
+    "   47> from cryptography.hazmat.primitives.hashes import SHA1 as _SHA1",
+    "   48  from cryptography.hazmat.primitives.hashes import Hash as _Hash",
+    "   49  from cryptography.hazmat.primitives.serialization import Encoding as _Encoding",
+    "   50  from cryptography.hazmat.primitives.serialization import PublicFormat as _PublicFormat"
+   ],
+   "id": "pymongo:pymongo-4.19.0/pymongo/ocsp_support.py:47:sha1"
+  },
+  {
+   "package": "pymongo",
+   "file": "pymongo-4.19.0/test/asynchronous/test_gridfs.py",
+   "line": 544,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "  541  ",
+    "  542          _id = await self.fs.put(b\"still no md5 sum\")",
+    "  543          gout = await self.fs.get(_id)",
+    "  544>         self.assertIsNone(gout.md5)",
+    "  545  ",
+    "  546  ",
+    "  547  class TestGridfsReplicaSet(AsyncIntegrationTest):"
+   ],
+   "id": "pymongo:pymongo-4.19.0/test/asynchronous/test_gridfs.py:544:md5"
+  },
+  {
+   "package": "pymongo",
+   "file": "pymongo-4.19.0/test/test_auth.py",
+   "line": 536,
+   "algorithm": "SHA-1",
+   "family": "sha1",
+   "risk": "HIGH",
+   "context": [
+    "  533  ",
+    "  534          # Step 3: verify auth failure conditions",
+    "  535          client = self.rs_or_single_client_noauth(",
+    "  536>             username=\"sha1\", password=\"pwd\", authSource=\"testscram\", authMechanism=\"SCRAM-SHA-256\"",
+    "  537          )",
+    "  538          with self.assertRaises(OperationFailure):",
+    "  539              client.testscram.command(\"dbstats\")"
+   ],
+   "id": "pymongo:pymongo-4.19.0/test/test_auth.py:536:sha1"
+  },
+  {
+   "package": "pymongo",
+   "file": "pymongo-4.19.0/test/test_ocsp_cache.py",
+   "line": 53,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   50          self.cache = _OCSPCache()",
+    "   51  ",
+    "   52      def _create_mock_request(self):",
+    "   53>         hash_algorithm = self.MockHashAlgorithm(random.choice([\"sha1\", \"md5\", \"sha256\"]))",
+    "   54          issuer_name_hash = urandom(8)",
+    "   55          issuer_key_hash = urandom(8)",
+    "   56          serial_number = random.randint(0, 10**10)"
+   ],
+   "id": "pymongo:pymongo-4.19.0/test/test_ocsp_cache.py:53:md5"
+  },
+  {
+   "package": "scrapy",
+   "file": "scrapy-2.19.0/tests/utils/bases/download_handlers_http.py",
+   "line": 1523,
+   "algorithm": "Diffie-Hellman",
+   "family": "dh",
+   "risk": "HIGH",
+   "context": [
+    " 1520          crawler.spider = crawler._create_spider()",
+    " 1521          dh = build_from_crawler(self.download_handler_cls, crawler)",
+    " 1522          try:",
+    " 1523>             yield dh",
+    " 1524          finally:",
+    " 1525              await dh.close()",
+    " 1526  "
+   ],
+   "id": "scrapy:scrapy-2.19.0/tests/utils/bases/download_handlers_http.py:1523:dh"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/docs/web/examples/webguard.py",
+   "line": 56,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   53      checkers = [InMemoryUsernamePasswordDatabaseDontUse(joe=b\"blow\")]",
+    "   54      wrapper = guard.HTTPAuthSessionWrapper(",
+    "   55          Portal(SimpleRealm(), checkers),",
+    "   56>         [guard.DigestCredentialFactory(\"md5\", b\"example.com\")],",
+    "   57      )",
+    "   58      reactor.listenTCP(8889, server.Site(resource=wrapper))",
+    "   59      reactor.run()"
+   ],
+   "id": "twisted:twisted-26.4.0/docs/web/examples/webguard.py:56:md5"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/ssh/keys.py",
+   "line": 15,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   12  import unicodedata",
+    "   13  import warnings",
+    "   14  from base64 import b64encode, decodebytes, encodebytes",
+    "   15> from hashlib import md5, sha256",
+    "   16  from typing import Any, Literal",
+    "   17  ",
+    "   18  import bcrypt"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:15:md5"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/ssh/keys.py",
+   "line": 58,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   55  ",
+    "   56  _secToNist = {",
+    "   57      b\"secp256r1\": b\"nistp256\",",
+    "   58>     b\"secp384r1\": b\"nistp384\",",
+    "   59      b\"secp521r1\": b\"nistp521\",",
+    "   60  }",
+    "   61  "
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:58:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/ssh/keys.py",
+   "line": 1779,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1776              # Make sure they are padded out to 160 bits (20 bytes each)",
+    " 1777              ret = common.NS(int_to_bytes(r, 20) + int_to_bytes(s, 20))",
+    " 1778  ",
+    " 1779>         elif keyType == \"EC\":  # Pragma: no branch",
+    " 1780              signature = self._keyObject.sign(data, ec.ECDSA(hashAlgorithm))",
+    " 1781              (r, s) = decode_dss_signature(signature)",
+    " 1782  "
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:1779:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_ckeygen.py",
+   "line": 102,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "   99      def test_keygeneration(self) -> None:",
+    "  100          self._testrun(\"ecdsa\", \"384\")",
+    "  101          self._testrun(\"ecdsa\", \"384\", privateKeySubtype=\"v1\")",
+    "  102>         self._testrun(\"ecdsa\")",
+    "  103          self._testrun(\"ecdsa\", privateKeySubtype=\"v1\")",
+    "  104          self._testrun(\"ed25519\")",
+    "  105          self._testrun(\"dsa\", \"2048\")"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_ckeygen.py:102:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_default.py",
+   "line": 311,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "  308          opts.opt_macs(b\"hmac-sha2-512\")",
+    "  309          self.assertEqual(opts[\"macs\"], [b\"hmac-sha2-512\"])",
+    "  310          opts.opt_macs(\"hmac-sha2-256,hmac-sha1,hmac-md5\")",
+    "  311>         self.assertEqual(opts[\"macs\"], [b\"hmac-sha2-256\", b\"hmac-sha1\", b\"hmac-md5\"])",
+    "  312  ",
+    "  313      def test_host_key_algorithms(self):",
+    "  314          \"\"\""
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_default.py:311:md5"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_endpoints.py",
+   "line": 1517,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    " 1514          L{KnownHostsFile} created by L{_NewConnectionHelper} when none is",
+    " 1515          supplied to it.",
+    " 1516          \"\"\"",
+    " 1517>         key = CommandFactory().publicKeys[b\"ssh-rsa\"]",
+    " 1518          path = FilePath(self.mktemp())",
+    " 1519          knownHosts = KnownHostsFile(path)",
+    " 1520          knownHosts.addHostKey(b\"127.0.0.1\", key)"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_endpoints.py:1517:rsa"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_keys.py",
+   "line": 328,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    "  325                  keydata.publicEd25519_openssh,",
+    "  326                  keydata.privateEd25519_openssh_new,",
+    "  327                  \"Ed25519\",",
+    "  328>                 keydata.Ed25519Data,",
+    "  329              )",
+    "  330  ",
+    "  331      def test_fromOpenSSHErrors(self):"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_keys.py:328:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_keys.py",
+   "line": 1081,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1078          ed25519Key = keys.Key._fromString_PRIVATE_BLOB(ed25519Blob)",
+    " 1079  ",
+    " 1080          self.assertFalse(ed25519Key.isPublic())",
+    " 1081>         self.assertEqual(keydata.Ed25519Data, ed25519Key.data())",
+    " 1082          self.assertEqual(",
+    " 1083              ed25519Key, keys.Key._fromString_PRIVATE_BLOB(ed25519Key.privateBlob())",
+    " 1084          )"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_keys.py:1081:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_ssh.py",
+   "line": 909,
+   "algorithm": "RSA",
+   "family": "rsa",
+   "risk": "HIGH",
+   "context": [
+    "  906              b\"ssh-dss\": keys.Key.fromString(publicDSA_openssh),",
+    "  907          }",
+    "  908          f.getPrivateKeys = lambda: {",
+    "  909>             b\"ssh-rsa\": keys.Key.fromString(privateRSA_openssh),",
+    "  910              b\"ssh-dss\": keys.Key.fromString(privateDSA_openssh),",
+    "  911          }",
+    "  912          f.startFactory()"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_ssh.py:909:rsa"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/conch/test/test_transport.py",
+   "line": 1844,
+   "algorithm": "ECC",
+   "family": "ecc",
+   "risk": "HIGH",
+   "context": [
+    " 1841          \"\"\"",
+    " 1842          Test that _keySetup sets up the next encryption keys.",
+    " 1843          \"\"\"",
+    " 1844>         self.proto.kexAlg = b\"ecdh-sha2-nistp256\"",
+    " 1845          self.proto.nextEncryptions = MockCipher()",
+    " 1846          self.simulateKeyExchange(b\"AB\", b\"CD\")",
+    " 1847          self.assertEqual(self.proto.sessionID, b\"CD\")"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/conch/test/test_transport.py:1844:ecc"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/cred/test/test_cramauth.py",
+   "line": 61,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   58          c = CramMD5Credentials()",
+    "   59          chal = c.getChallenge()",
+    "   60          c.response = hexlify(",
+    "   61>             HMAC(b\"thewrongsecret\", chal, digestmod=hashlib.md5).digest()",
+    "   62          )",
+    "   63          self.assertFalse(c.checkPassword(b\"secret\"))",
+    "   64  "
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/cred/test/test_cramauth.py:61:md5"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/cred/test/test_digestauth.py",
+   "line": 103,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "  100          a1 = self.username + b\":\" + self.realm + b\":\" + self.password",
+    "  101          ha1 = hexlify(md5(a1).digest())",
+    "  102          a1 = ha1 + b\":\" + nonce + b\":\" + self.cnonce",
+    "  103>         expected = hexlify(md5(a1).digest())",
+    "  104          self.assertEqual(hashA1, expected)",
+    "  105  ",
+    "  106      def test_SHAHashA1(self):"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/cred/test/test_digestauth.py:103:md5"
+  },
+  {
+   "package": "twisted",
+   "file": "twisted-26.4.0/src/twisted/cred/test/test_digestauth.py",
+   "line": 679,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "  676              self.assertRaises(",
+    "  677                  TypeError,",
+    "  678                  calcHA1,",
+    "  679>                 b\"md5\",",
+    "  680                  pszUsername,",
+    "  681                  pszRealm,",
+    "  682                  pszPassword,"
+   ],
+   "id": "twisted:twisted-26.4.0/src/twisted/cred/test/test_digestauth.py:679:md5"
+  },
+  {
+   "package": "kubernetes",
+   "file": "kubernetes-37.0.1/kubernetes/dynamic/discovery.py",
+   "line": 50,
+   "algorithm": "MD5",
+   "family": "md5",
+   "risk": "HIGH",
+   "context": [
+    "   47              default_cachefile_name = 'osrcp-{0}.json'.format(hashlib.md5(default_cache_id, usedforsecurity=False).hexdigest())",
+    "   48          except TypeError:",
+    "   49              # usedforsecurity is only supported in 3.9+",
+    "   50>             default_cachefile_name = 'osrcp-{0}.json'.format(hashlib.md5(default_cache_id).hexdigest())",
+    "   51          self.__cache_file = cache_file or os.path.join(tempfile.gettempdir(), default_cachefile_name)",
+    "   52          self.__init_cache()",
+    "   53  "
+   ],
+   "id": "kubernetes:kubernetes-37.0.1/kubernetes/dynamic/discovery.py:50:md5"
+  }
+ ]
+}

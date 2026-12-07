@@ -1,0 +1,402 @@
+{
+ "paramiko:paramiko-5.1.0/paramiko/ecdsakey.py:254:ecc": {
+  "label": "tp",
+  "reason": "Default curve argument (SECP256R1) selects the curve for ECDSA key generation."
+ },
+ "paramiko:paramiko-5.1.0/paramiko/kex_ecdh_nist.py:71:ecc": {
+  "label": "tp",
+  "reason": "ECDH key exchange call in the NIST-curve kex implementation."
+ },
+ "paramiko:paramiko-5.1.0/paramiko/rsakey.py:226:rsa": {
+  "label": "tp",
+  "reason": "Type check on an RSA private key; code acting on it."
+ },
+ "paramiko:paramiko-5.1.0/tests/conftest.py:139:ecc": {
+  "label": "tp",
+  "reason": "\"ssh-ed25519\" key type in the test parameter table that builds Ed25519 keys."
+ },
+ "paramiko:paramiko-5.1.0/tests/test_client.py:608:ecc": {
+  "label": "tp",
+  "reason": "Generates an ECDSA host key for the test."
+ },
+ "paramiko:paramiko-5.1.0/tests/test_hostkeys.py:89:rsa": {
+  "label": "tp",
+  "reason": "Constructs an RSA key from a key blob."
+ },
+ "paramiko:paramiko-5.1.0/tests/test_kex.py:148:ecc": {
+  "label": "tp",
+  "reason": "Mocks X25519 key generation to return a fixed X25519 key; the test configures X25519."
+ },
+ "pyopenssl:pyopenssl-26.4.0/src/OpenSSL/crypto.py:80:ecc": {
+  "label": "tp",
+  "reason": "Ed448 private key class in the union of key types the code accepts."
+ },
+ "pyopenssl:pyopenssl-26.4.0/src/OpenSSL/crypto.py:289:dsa": {
+  "label": "tp",
+  "reason": "DSA public key class in the isinstance tuple; code acting on it."
+ },
+ "pyopenssl:pyopenssl-26.4.0/tests/test_crypto.py:884:ecc": {
+  "label": "tp",
+  "reason": "Ed25519 public-key test vector loaded and checked against its class."
+ },
+ "pyopenssl:pyopenssl-26.4.0/tests/test_ssl.py:560:sha256": {
+  "label": "tp",
+  "reason": "Signs a certificate with SHA-256."
+ },
+ "pyopenssl:pyopenssl-26.4.0/tests/test_ssl.py:1895:ecc": {
+  "label": "tp",
+  "reason": "Iterates the elliptic curve OIDs to test each curve."
+ },
+ "cryptography:cryptography-50.0.2/docs/development/custom-vectors/arc4/verify_arc4.go:6:rc4": {
+  "label": "tp",
+  "reason": "Go test-vector program imports crypto/rc4 and uses it to verify vectors."
+ },
+ "cryptography:cryptography-50.0.2/docs/development/custom-vectors/rsa-oaep-sha2/generate_rsa_oaep_sha2.py:114:sha1": {
+  "label": "fp",
+  "reason": "The line excludes the SHA1/SHA1 pairing from the generated vectors: it turns that combination off (a finding implies exposure)."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/backends/openssl/backend.py:243:ecc": {
+  "label": "tp",
+  "reason": "Checks the curve is supported for ECDSA signing; implements EC support."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ec.py:141:ecc": {
+  "label": "tp",
+  "reason": "EllipticCurvePublicKey interface property; implements the algorithm's API."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/ed448.py:17:ecc": {
+  "label": "tp",
+  "reason": "Ed448 public key constructor; implements Ed448."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/rsa.py:145:rsa": {
+  "label": "tp",
+  "reason": "Method of the RSAPublicKey interface; implements the algorithm's API."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/types.py:59:ecc": {
+  "label": "tp",
+  "reason": "Ed448 private key in the union of certificate issuer key types."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/asymmetric/x25519.py:52:ecc": {
+  "label": "tp",
+  "reason": "Method of the X25519PublicKey interface; implements the algorithm's API."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/ciphers/modes.py:69:aes128": {
+  "label": "fp",
+  "reason": "Rejects AES128 for XTS mode (raises TypeError): the line refuses the algorithm, not uses it."
+ },
+ "cryptography:cryptography-50.0.2/src/cryptography/hazmat/primitives/serialization/pkcs7.py:19:rsa": {
+  "label": "tp",
+  "reason": "Imports the rsa module, used for RSA signing in PKCS7."
+ },
+ "cryptography:cryptography-50.0.2/src/rust/src/backend/ec.rs:409:ecc": {
+  "label": "tp",
+  "reason": "Checks the signature algorithm is ECDSA before verifying; implements ECDSA."
+ },
+ "cryptography:cryptography-50.0.2/src/rust/src/backend/x448.rs:55:ecc": {
+  "label": "tp",
+  "reason": "Loads an X448 public key from raw bytes."
+ },
+ "cryptography:cryptography-50.0.2/src/rust/src/backend/x448.rs:86:ecc": {
+  "label": "tp",
+  "reason": "Loads an X448 public key from raw bytes."
+ },
+ "cryptography:cryptography-50.0.2/src/rust/src/x509/ocsp.rs:25:sha256": {
+  "label": "tp",
+  "reason": "Table entry mapping SHA-256 algorithm parameters to a name; the OCSP code acts on it."
+ },
+ "cryptography:cryptography-50.0.2/src/rust/src/x509/ocsp_resp.rs:799:sha1": {
+  "label": "tp",
+  "reason": "Instantiates SHA1 to hash the responder key for an OCSP responder ID."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ciphers.py:28:rc4": {
+  "label": "tp",
+  "reason": "Imports ARC4 (RC4) to test its deprecation warning; an import of the algorithm."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_dh.py:153:dh": {
+  "label": "tp",
+  "reason": "Constructs DH parameter numbers."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_dh.py:629:dh": {
+  "label": "tp",
+  "reason": "\"DH\" test-vector directory in a line that loads a DH private key."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:50:ecc": {
+  "label": "tp",
+  "reason": "ECDSA vector helper taking an EC curve; checks ECDSA support for it."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:282:ecc": {
+  "label": "tp",
+  "reason": "\"ECDSA\" test-vector path in a line that loads ECDSA key-pair vectors."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:407:ecc": {
+  "label": "tp",
+  "reason": "Constructs EC private numbers."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ec.py:1114:ecc": {
+  "label": "tp",
+  "reason": "SECP256R1 curve in the parameter table of explicit-curve keys the test loads."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ed448.py:51:ecc": {
+  "label": "tp",
+  "reason": "Gates the Ed448 signing tests on Ed448 support."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_hmac.py:41:sha1": {
+  "label": "tp",
+  "reason": "Calls HMAC with SHA1 (passing the class to check the TypeError for a non-instance)."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_kbkdf.py:129:sha256": {
+  "label": "tp",
+  "reason": "SHA-256 as the KBKDF hash."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_pkcs12.py:939:sha256": {
+  "label": "tp",
+  "reason": "Signs a certificate with SHA-256."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:500:sha1": {
+  "label": "tp",
+  "reason": "MGF1 with SHA1 in RSA-PSS verification vectors."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:1453:sha1": {
+  "label": "tp",
+  "reason": "Gates SHA1 PKCS1v15 verification tests on SHA1 support."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_rsa.py:2409:rsa": {
+  "label": "tp",
+  "reason": "Recovers RSA prime factors."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_serialization.py:402:dsa": {
+  "label": "tp",
+  "reason": "Type check on a loaded DSA public key; code acting on it."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_ssh.py:682:rsa": {
+  "label": "tp",
+  "reason": "Test parameter annotated as an RSA private key, used to serialize it."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_x25519.py:373:ecc": {
+  "label": "tp",
+  "reason": "Gates the X25519 tests on X25519 support."
+ },
+ "cryptography:cryptography-50.0.2/tests/hazmat/primitives/test_x448.py:78:ecc": {
+  "label": "tp",
+  "reason": "Loads an X448 private key in the iterated exchange test."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:1871:ecc": {
+  "label": "tp",
+  "reason": "Generates an Ed25519 private key."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:5231:sha256": {
+  "label": "tp",
+  "reason": "Signs a CSR with SHA-256."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:6125:dsa": {
+  "label": "tp",
+  "reason": "Type check on a CSR's DSA public key before verifying it."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:6386:ecc": {
+  "label": "tp",
+  "reason": "Type check on a CSR's EC public key before verifying it."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509.py:7144:sha256": {
+  "label": "tp",
+  "reason": "Calls sign with SHA-256 (the test expects a TypeError from the key type)."
+ },
+ "cryptography:cryptography-50.0.2/tests/x509/test_x509_crlbuilder.py:998:sha256": {
+  "label": "tp",
+  "reason": "Signs a CRL with SHA-256."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/DSA.py:638:dsa": {
+  "label": "tp",
+  "reason": "Return type of the DSA key import function; implements DSA."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/Hybrid.py:88:ecc": {
+  "label": "tp",
+  "reason": "Imports an X25519 public key in the hybrid KEM code."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/_edwards.py:56:ecc": {
+  "label": "tp",
+  "reason": "Defines the Ed25519 curve parameters; implements Ed25519."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/PublicKey/_montgomery.py:69:ecc": {
+  "label": "tp",
+  "reason": "X25519 point validator in the Curve25519 definition; implements X25519."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA1.py:28:sha1": {
+  "label": "tp",
+  "reason": "Imports SHA1 for its self-test."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Hash/test_SHA256.py:56:sha256": {
+  "label": "tp",
+  "reason": "Checks the SHA-NI SHA-256 implementation is selected."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_HPKE.py:331:ecc": {
+  "label": "tp",
+  "reason": "Imports an X25519 private key for an HPKE test."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Protocol/test_ecdh.py:300:sha256": {
+  "label": "tp",
+  "reason": "SHA-256 as the KDF in an ECDH key-agreement test."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_ECC_NIST.py:96:ecc": {
+  "label": "tp",
+  "reason": "Imports a P-521 EC key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:94:ecc": {
+  "label": "tp",
+  "reason": "Constructs a P-256 EC public key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:1112:ecc": {
+  "label": "tp",
+  "reason": "Imports an EC private key from PEM."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:1281:ecc": {
+  "label": "tp",
+  "reason": "Imports an encrypted EC private key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:2362:ecc": {
+  "label": "tp",
+  "reason": "Imports an Ed25519 public key from DER."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_ECC.py:2960:ecc": {
+  "label": "tp",
+  "reason": "Re-imports an exported EC key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py:398:rsa": {
+  "label": "tp",
+  "reason": "Imports an encrypted RSA key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/PublicKey/test_import_RSA.py:668:rsa": {
+  "label": "tp",
+  "reason": "Imports an RSA key."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/SelfTest/Signature/test_dss.py:1363:ecc": {
+  "label": "tp",
+  "reason": "Parametrizes the test with Wycheproof ECDSA vectors."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/Signature/DSS.py:278:sha256": {
+  "label": "tp",
+  "reason": "SHA-256 OID table the DSS code checks hash algorithms against."
+ },
+ "pycryptodome:pycryptodome-4.2.0/lib/Crypto/Signature/eddsa.py:274:ecc": {
+  "label": "tp",
+  "reason": "Ed448 signature verification; implements Ed448."
+ },
+ "pycryptodome:pycryptodome-4.2.0/src/ed448.c:360:ecc": {
+  "label": "tp",
+  "reason": "Ed448 point decoding loop in the C implementation."
+ },
+ "rsa:rsa-4.9.1/rsa/cli.py:280:rsa": {
+  "label": "tp",
+  "reason": "RSA signing in the rsa CLI."
+ },
+ "ecdsa:ecdsa-0.19.2/src/ecdsa/test_eddsa.py:149:ecc": {
+  "label": "tp",
+  "reason": "Compares the Ed25519 generator point; test acting on Ed25519."
+ },
+ "ecdsa:ecdsa-0.19.2/src/ecdsa/test_pyecdsa.py:1762:ecc": {
+  "label": "tp",
+  "reason": "Gates the Ed448 OpenSSL test on Ed448 support."
+ },
+ "passlib:passlib-1.7.4/passlib/handlers/sha2_crypt.py:117:sha256": {
+  "label": "tp",
+  "reason": "Selects hashlib.sha256 for SHA-256-crypt."
+ },
+ "passlib:passlib-1.7.4/passlib/tests/test_handlers_pbkdf2.py:394:md5": {
+  "label": "tp",
+  "reason": "Asserts a PBKDF2 handler configured with md5 extracts the md5 digest algorithm; code acting on it."
+ },
+ "passlib:passlib-1.7.4/passlib/tests/test_totp.py:436:sha1": {
+  "label": "tp",
+  "reason": "Randomly selects sha1 as the TOTP algorithm."
+ },
+ "botocore:botocore-1.43.120/botocore/credentials.py:2523:ecc": {
+  "label": "tp",
+  "reason": "\"ES256\" (ECDSA P-256) as the DPoP JWT signing algorithm."
+ },
+ "botocore:botocore-1.43.120/tests/unit/test_compat.py:97:md5": {
+  "label": "tp",
+  "reason": "Calls get_md5(), which returns the MD5 hash constructor."
+ },
+ "redis:redis-8.1.0/redis/ocsp.py:139:sha1": {
+  "label": "tp",
+  "reason": "Finalizes a SHA1 hash of the OCSP responder key."
+ },
+ "pymongo:pymongo-4.19.0/pymongo/ocsp_support.py:47:sha1": {
+  "label": "tp",
+  "reason": "Imports SHA1 for OCSP key hashing."
+ },
+ "pymongo:pymongo-4.19.0/test/asynchronous/test_gridfs.py:544:md5": {
+  "label": "fp",
+  "reason": "Asserts a GridFS file's md5 attribute is None; nothing is computed with MD5."
+ },
+ "pymongo:pymongo-4.19.0/test/test_auth.py:536:sha1": {
+  "label": "fp",
+  "reason": "\"sha1\" is a test user's name; the line authenticates with SCRAM-SHA-256."
+ },
+ "pymongo:pymongo-4.19.0/test/test_ocsp_cache.py:53:md5": {
+  "label": "tp",
+  "reason": "Randomly selects md5 as the mock OCSP request's hash algorithm."
+ },
+ "scrapy:scrapy-2.19.0/tests/utils/bases/download_handlers_http.py:1523:dh": {
+  "label": "fp",
+  "reason": "'dh' is a download handler variable, not Diffie-Hellman."
+ },
+ "twisted:twisted-26.4.0/docs/web/examples/webguard.py:56:md5": {
+  "label": "tp",
+  "reason": "HTTP digest auth configured with MD5."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:15:md5": {
+  "label": "tp",
+  "reason": "Imports md5 from hashlib (used for key fingerprints)."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:58:ecc": {
+  "label": "tp",
+  "reason": "Curve-name table entry (secp384r1) the SSH key code maps."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/ssh/keys.py:1779:ecc": {
+  "label": "tp",
+  "reason": "EC branch that signs with ECDSA."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_ckeygen.py:102:ecc": {
+  "label": "tp",
+  "reason": "Generates an ECDSA key in the ckeygen test."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_default.py:311:md5": {
+  "label": "tp",
+  "reason": "hmac-md5 in the configured SSH MAC list."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_endpoints.py:1517:rsa": {
+  "label": "tp",
+  "reason": "Looks up the ssh-rsa public key."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_keys.py:328:ecc": {
+  "label": "tp",
+  "reason": "Ed25519 key data in the test's parameter tuple."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_keys.py:1081:ecc": {
+  "label": "tp",
+  "reason": "Compares Ed25519 key data from a parsed Ed25519 key."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_ssh.py:909:rsa": {
+  "label": "tp",
+  "reason": "Loads an RSA private key for the SSH factory."
+ },
+ "twisted:twisted-26.4.0/src/twisted/conch/test/test_transport.py:1844:ecc": {
+  "label": "tp",
+  "reason": "Sets the key exchange to ecdh-sha2-nistp256."
+ },
+ "twisted:twisted-26.4.0/src/twisted/cred/test/test_cramauth.py:61:md5": {
+  "label": "tp",
+  "reason": "HMAC with MD5 in a CRAM-MD5 test."
+ },
+ "twisted:twisted-26.4.0/src/twisted/cred/test/test_digestauth.py:103:md5": {
+  "label": "tp",
+  "reason": "Computes an MD5 digest for HTTP digest auth."
+ },
+ "twisted:twisted-26.4.0/src/twisted/cred/test/test_digestauth.py:679:md5": {
+  "label": "tp",
+  "reason": "Calls calcHA1 with the md5 algorithm (the test expects a TypeError from the argument types)."
+ },
+ "kubernetes:kubernetes-37.0.1/kubernetes/dynamic/discovery.py:50:md5": {
+  "label": "tp",
+  "reason": "Computes an MD5 digest for a cache file name."
+ }
+}

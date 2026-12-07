@@ -10,6 +10,8 @@ its surrounding source so it can be labeled by reading the code.
     python benchmark/precision_sample.py --score    # score the labels in precision_labels.json
     python benchmark/precision_sample.py --current          # a fresh draw (seed 2028) with today's scanner
     python benchmark/precision_sample.py --current --score
+    python benchmark/precision_sample.py --v04              # a third draw (seed 2029) for scanner 0.4.2
+    python benchmark/precision_sample.py --v04 --score
 
 Labels live in ``precision_labels.json`` keyed by finding id, each with a
 one-line reason, so every judgement is auditable. A finding is a **true
@@ -81,6 +83,28 @@ CURRENT = dict(
           "that does load keys of that algorithm. Two false-positive patterns from the first "
           "sample remain (`dh` as a variable name) and one is new (telnet's `\"EC\"` command); "
           "they are left unfixed here so this sample stays an honest measurement."),
+)
+# --v04: a third draw (seed 2029) for scanner 0.4.2, which added the wallet
+# (secp256k1 library) rule. Labeled without changing the scanner, like --current.
+V04 = dict(
+    SAMPLE=os.path.join(BASE, "precision_v04_sample.json"),
+    LABELS=os.path.join(BASE, "precision_v04_labels.json"),
+    RESULTS=os.path.join(BASE, "RESULTS-precision-v04.md"),
+    SEED=2029,
+    NOTE=("**A third draw, for scanner 0.4.2.** Seed 2029, from the same pinned package versions "
+          "as the earlier samples (0.3.1: 93%; 0.3.2: 95%). Since 0.3.2 the only change to detection "
+          "is the wallet rule (secp256k1 libraries such as coincurve, eth_account, bitcoinlib), which "
+          "added one finding to the pool (8,909 to 8,910); it was not drawn. Labeled without changing "
+          "the scanner, under the same definition as the earlier samples." + "\n\n"
+          "**Readings to know about.** Two false positives are judgement calls: lines that test for "
+          "an algorithm in order to refuse or skip it (cryptography rejecting `AES128` for XTS, and a "
+          "vector generator skipping the SHA1/SHA1 pair). They are counted as false positives because "
+          "the line does not expose anything; counted as true positives, precision is **97% (95% CI "
+          "92% to 99%)**. One true positive (`import_x25519_public_key` in pycryptodome's "
+          "`Hybrid.py`) is the X25519 half of X-Wing, a post-quantum hybrid with ML-KEM-768; "
+          "counted as a false positive, precision is **94% (88% to 97%)**. The other three false "
+          "positives repeat known patterns: `dh` as a variable name, a GridFS `md5` attribute, and a "
+          "user named `sha1`."),
 )
 N = 100
 CONTEXT = 3
@@ -202,10 +226,13 @@ def score() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--score", action="store_true", help="score precision_labels.json")
-    ap.add_argument("--current", action="store_true", help="the fresh seed-2028 sample for today's scanner")
+    ap.add_argument("--current", action="store_true", help="the seed-2028 sample (scanner 0.3.2)")
+    ap.add_argument("--v04", action="store_true", help="the seed-2029 sample (scanner 0.4.2)")
     args = ap.parse_args(argv)
     if args.current:
         globals().update(CURRENT)
+    if args.v04:
+        globals().update(V04)
     if args.score:
         return score()
     first = os.path.join(BASE, "precision_sample.json")
