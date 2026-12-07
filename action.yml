@@ -42,7 +42,7 @@ inputs:
     required: false
     default: "false"
   version:
-    description: "Version of quantumsafe-scan to install (e.g. 0.4.2). Default: latest."
+    description: "Version of quantumsafe-scan to install (e.g. 0.4.3). Default: latest."
     required: false
     default: ""
 
