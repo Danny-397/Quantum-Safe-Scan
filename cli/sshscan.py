@@ -106,7 +106,7 @@ def server_kexinit(ip: str, port: int, timeout: float = DEFAULT_TIMEOUT) -> tupl
         return banner, parse_kexinit(packet[1:length - pad])
 
 
-def _is_pq(name: str) -> bool:
+def is_pq(name: str) -> bool:
     return any(t in name for t in ("mlkem", "sntrup", "mldsa", "slhdsa"))
 
 
@@ -132,7 +132,7 @@ def findings_for(host: str, lists: dict) -> list[Finding]:
     kex = [k for k in lists["kex"] if not k.startswith(("ext-info-", "kex-strict-"))]
     out: list[Finding] = []
 
-    pq = [k for k in kex if _is_pq(k)]
+    pq = [k for k in kex if is_pq(k)]
     if pq:
         out.append(_finding(
             where, f"{pq[0]} key exchange", RISK_LOW,
@@ -153,7 +153,7 @@ def findings_for(host: str, lists: dict) -> list[Finding]:
 
     by_family: dict[str, list[str]] = {}
     for name in lists["host_key"]:
-        fam = "pqc_signature" if _is_pq(name) else _host_key_family(name)
+        fam = "pqc_signature" if is_pq(name) else _host_key_family(name)
         if fam:
             by_family.setdefault(fam, []).append(name)
     for fam, names in by_family.items():

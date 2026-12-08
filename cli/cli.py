@@ -96,20 +96,27 @@ def cmd_scan(args: argparse.Namespace) -> int:
             target = f"ssh://{args.ssh}"
             findings, ssh = scan_ssh(args.ssh)
         elif args.urls:
-            from .tlsscan import scan_url
+            from . import sshscan, tlsscan
             targets = _read_hosts(args.urls)
             target = f"{len(targets)} hosts from {os.path.basename(args.urls)}"
             findings, hosts = [], []
-            for h in targets:  # one at a time: one handshake per host, like a browser
+            for h in targets:  # one at a time: one connection per host
                 try:
-                    found, ep = scan_url(h)
+                    if h.lower().startswith("ssh://"):
+                        found, ep = sshscan.scan_ssh(h)
+                        pq = [k for k in ep["kex"] if sshscan.is_pq(k)]
+                        row = {"key_exchange": (pq or ep["kex"] or ["none"])[0],
+                               "post_quantum": bool(pq), "protocol": "SSH"}
+                    else:
+                        found, ep = tlsscan.scan_url(h)
+                        row = {"key_exchange": ep["key_exchange"],
+                               "post_quantum": bool(ep["key_exchange_post_quantum"]),
+                               "protocol": ep.get("protocol")}
                 except (ValueError, RuntimeError, OSError) as exc:
                     hosts.append({"host": h, "error": str(exc)})
                     continue
                 findings += found
-                hosts.append({"host": h, "key_exchange": ep["key_exchange"],
-                              "post_quantum": bool(ep["key_exchange_post_quantum"]),
-                              "protocol": ep.get("protocol")})
+                hosts.append({"host": h, **row})
         elif args.url:
             from .tlsscan import scan_url
             target = args.url
@@ -288,8 +295,9 @@ def build_parser() -> argparse.ArgumentParser:
                              "is what any browser does; no port or vulnerability "
                              "scanning.")
     p_scan.add_argument("--urls", metavar="FILE",
-                        help="File of HTTPS hosts, one per line (# comments allowed). "
-                             "Runs the --url check on each, one at a time, and writes "
+                        help="File of hosts, one per line (# comments allowed). "
+                             "HTTPS hosts get the --url check; ssh://host[:port] lines "
+                             "get the --ssh check. Runs one at a time and writes "
                              "one combined report with a per-host key-exchange table. "
                              "Up to 200 hosts.")
     p_scan.add_argument("--ssh", metavar="HOST",

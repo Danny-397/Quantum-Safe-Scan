@@ -105,3 +105,25 @@ def test_cli_ssh_flag_writes_report_and_fails_on_high(tmp_path, monkeypatch):
     main(["scan", "--no-sync", "--ssh", "old.example", "--output", str(sarif)])
     loc = json.loads(sarif.read_text())["runs"][0]["results"][0]["locations"][0]
     assert loc["physicalLocation"]["artifactLocation"]["uri"] == "ssh://old.example"
+
+
+def test_urls_file_mixes_https_and_ssh_hosts(tmp_path, monkeypatch):
+    from cli import tlsscan
+    from cli.cli import main
+
+    monkeypatch.setattr(sshscan, "scan_ssh", lambda h: (
+        sshscan.findings_for(h, NEW if "new" in h else OLD),
+        {"kex": NEW["kex"] if "new" in h else OLD["kex"]}))
+    monkeypatch.setattr(tlsscan, "scan_url", lambda h: (
+        [], {"key_exchange": "X25519MLKEM768", "key_exchange_post_quantum": True,
+             "protocol": "TLSv1.3"}))
+    hosts = tmp_path / "hosts.txt"
+    hosts.write_text("web.example\nssh://new.example\nSSH://old.example:2222\n")
+    out = tmp_path / "r.json"
+    main(["scan", "--no-sync", "--urls", str(hosts), "--output", str(out)])
+    rows = json.loads(out.read_text())["hosts"]
+    assert [(r["protocol"], r["post_quantum"], r["key_exchange"]) for r in rows] == [
+        ("TLSv1.3", True, "X25519MLKEM768"),
+        ("SSH", True, "mlkem768x25519-sha256"),
+        ("SSH", False, "curve25519-sha256"),
+    ]
