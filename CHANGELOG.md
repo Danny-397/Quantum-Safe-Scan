@@ -5,6 +5,12 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **`--ssh` flags algorithms that are weak today**, not only against a quantum
+  computer: DSA host keys, SHA-1 RSA signatures, SHA-1 and 1024-bit DH key
+  exchange, 3DES, Blowfish, CAST-128 and RC4. One MEDIUM finding lists what the
+  server offers, with the sshd fix.
+
 ## [0.4.5] — 2026-12-08
 
 ### Added
