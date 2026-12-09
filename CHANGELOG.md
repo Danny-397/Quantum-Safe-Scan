@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.4] — 2026-12-08
+
 ### Added
 - **`--urls` accepts SSH hosts**: `ssh://host[:port]` lines get the `--ssh`
   check, so one file and one report cover websites and SSH servers together.
@@ -335,7 +337,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.0...v0.4.1
