@@ -1021,6 +1021,10 @@ main > .section .section-head .eyebrow::before {
 .addr-card .msg { margin: 12px 0 0; }
 .addr-verdict { font-size: 18px; margin: 18px 0 6px; }
 .addr-danger { color: var(--danger); }
+.tls-fix { margin-top: 12px; }
+.tls-fix pre { white-space: pre-wrap; word-break: break-all; margin: 6px 0; font-size: 13px; }
+.tls-fix p { font-size: 13px; }
+.tls-scope { font-size: 13px; margin-top: 10px; }
 .addr-warn { border-left: 3px solid var(--danger); padding-left: 10px; }
 .addr-safe { color: var(--safe); }
 .addr-muted { color: var(--muted); }

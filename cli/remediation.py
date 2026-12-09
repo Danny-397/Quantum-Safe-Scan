@@ -196,3 +196,40 @@ def remediate(family: str, language: str = "", snippet: str = "") -> Fix:
         drop_in=False,
         guidance="No specific remediation template for this family.",
     )
+
+
+# --------------------------------------------------------------------------- #
+# Live endpoints: server configuration, not code
+# --------------------------------------------------------------------------- #
+ENDPOINT_FIXES = {
+    "tls_kex": Fix(
+        action="Offer the X25519MLKEM768 hybrid key exchange on this server.",
+        drop_in=True,
+        before="ssl_ecdh_curve X25519:prime256v1;",
+        after="ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
+        guidance="nginx line shown; it needs OpenSSL 3.5+, which offers the "
+                 "hybrid by default. Apache: SSLOpenSSLConfCmd Curves "
+                 "X25519MLKEM768:X25519. Caddy 2.10+, Go 1.24+ and Cloudflare "
+                 "offer it by default, so upgrading is enough. Older clients "
+                 "fall back to X25519, so nothing breaks. Re-run the scan to confirm.",
+    ),
+    "ssh_kex": Fix(
+        action="Offer a post-quantum hybrid key exchange in sshd.",
+        drop_in=True,
+        before="KexAlgorithms curve25519-sha256,diffie-hellman-group14-sha256",
+        after="KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256",
+        guidance="In /etc/ssh/sshd_config. OpenSSH 9.9+ supports "
+                 "mlkem768x25519-sha256 (the default from 10.0); 9.0+ supports "
+                 "and defaults to sntrup761x25519. If KexAlgorithms is not set, "
+                 "upgrading OpenSSH is enough. Keep a session open while you "
+                 "restart sshd, then re-run --ssh. Clients need OpenSSH 9.0+ too.",
+    ),
+    "ssh_hostkey": Fix(
+        action="Nothing to change yet: no post-quantum SSH host key is standardised.",
+        drop_in=False,
+        guidance="Forging a host key needs a quantum computer at the moment of "
+                 "connection, so it is not retroactive: the key exchange matters "
+                 "more. Prefer ssh-ed25519 and "
+                 "watch OpenSSH release notes for ML-DSA host keys.",
+    ),
+}

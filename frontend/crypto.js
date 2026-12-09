@@ -331,8 +331,16 @@
     return el("p", "addr-note testnet-note", "Testnet4: practice coins with no value. Use it to try Move to safety before doing it for real.");
   }
 
+  const WALLET_SCOPE = "Checked: whether the public keys behind these addresses are already on-chain. Not checked: how"
+    + " your seed phrase and keys are stored, your devices, or other wallets. No Bitcoin or Ethereum account is fully"
+    + " quantum-safe yet: a hidden key stays safe only until it signs, until the networks adopt post-quantum signatures.";
+
+  // Ends every result: the checklist link, then what the check did and did not cover.
   function todoLink() {
-    const p = el("p"); const a = el("a", null, "Full checklist: what to do now ↓"); a.href = "#todo"; p.append(a); return p;
+    const box = el("div");
+    const p = el("p"); const a = el("a", null, "Full checklist: what to do now ↓"); a.href = "#todo"; p.append(a);
+    box.append(p, el("p", "addr-note muted", WALLET_SCOPE));
+    return box;
   }
 
   function renderBatch(out, rows) {

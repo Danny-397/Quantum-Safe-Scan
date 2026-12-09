@@ -6,6 +6,14 @@ All notable changes to QuantumSafe are documented here. This project follows
 ## [Unreleased]
 
 ### Added
+- **Server fixes for live checks.** A classical TLS key exchange now comes with
+  the config line that enables X25519MLKEM768 (nginx, Apache; Caddy, Go and
+  Cloudflare need only an upgrade), and a classical SSH key exchange with the
+  `KexAlgorithms` line for sshd. Shown in the terminal, plain text, HTML and
+  SARIF, and on the website's scan-a-website result.
+- **"What this checked" on every live result.** Website, SSH and Crypto-page
+  results now say what was and was not looked at, so a clean result is not
+  read as "quantum-safe" for everything behind it.
 - **Crypto page: address-reuse warning.** A checked address or wallet that was
   paid more than once gets a warning: one spend exposes the key for every
   payment to that address. Uses the counts the explorer already returns.

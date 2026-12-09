@@ -21,6 +21,22 @@ _RISK_COLOR = {RISK_HIGH: "red", RISK_MEDIUM: "yellow", RISK_LOW: "green"}
 _BAND_COLOR = {"Low": "green", "Medium": "yellow", "High": "red", "Critical": "red"}
 
 
+from .remediation import ENDPOINT_FIXES
+
+_ENDPOINT_ACTIONS = {fx.action for fx in ENDPOINT_FIXES.values()}
+
+#: What a live check covers. A clean live result is easy to over-read as
+#: "quantum-safe", so every one says what was and was not looked at.
+TLS_SCOPE = ("Checked: the key exchange this server chose in one TLS handshake, its protocol "
+             "and cipher, and the certificate chain it sent. Not checked: other hosts, ports "
+             "and services, the server's code, what its clients support, and data already "
+             "stored. A LOW result means this connection resists a quantum attacker, not that "
+             "everything behind it does.")
+SSH_SCOPE = ("Checked: the key exchange and host-key algorithms this SSH server offers before "
+             "login. Not checked: user keys in authorized_keys, other servers and ports, and "
+             "your SSH clients, which must also offer the post-quantum exchange for it to be used.")
+
+
 def build_report(
     findings: list[Finding],
     target: str,
@@ -65,6 +81,7 @@ def build_report(
     }
     if endpoint:
         report["endpoint"] = endpoint
+        report["scope"] = TLS_SCOPE
     report["cnsa2"] = cnsa2_section(findings)
     if coverage is not None:
         report["coverage"] = _coverage_section(coverage)
@@ -213,6 +230,13 @@ def print_terminal(report: dict) -> None:
         console.print(f"\n[bold]{_cnsa2_text(report['cnsa2'])}[/bold]\n[dim]{report['cnsa2']['note']}[/dim]")
     _print_horizon(console, report.get("horizon"))
     _print_coverage(console, report.get("coverage"))
+    for fx in _endpoint_fixes(report):
+        console.print(f"\n[bold]How to fix:[/bold] {fx['action']}", highlight=False)
+        if fx.get("after"):
+            console.print(f"  [green]{fx['after']}[/green]", highlight=False)
+        console.print(f"  [dim]{fx['guidance']}[/dim]", highlight=False)
+    if report.get("scope"):
+        console.print(f"\n[dim]{report['scope']}[/dim]")
 
 
 def _host_text(h: dict) -> str:
@@ -332,6 +356,17 @@ def print_diff(d: dict) -> None:
             console.print(f"  [dim]... and {len(items) - 12} more {label.lower()}[/dim]")
 
     console.print(f"  [dim]{d['caveat']}[/dim]")
+
+
+def _endpoint_fixes(report: dict) -> list[dict]:
+    """The server-config fixes of live findings, once each."""
+    seen, out = set(), []
+    for f in report["findings"]:
+        fx = f.get("fix") or {}
+        if (f.get("origin") == "endpoint" and f.get("risk_level") != RISK_LOW
+                and fx.get("guidance") and fx["action"] in _ENDPOINT_ACTIONS and fx["action"] not in seen):
+            seen.add(fx["action"]); out.append(fx)
+    return out
 
 
 def _print_endpoint(console, e: dict | None) -> None:
@@ -480,6 +515,13 @@ def _print_plain(report: dict) -> None:
         for item in c["not_inspected"]:
             print(f"  not inspected: {item}")
         print(c["note"])
+    for fx in _endpoint_fixes(report):
+        print(f"How to fix: {fx['action']}")
+        if fx.get("after"):
+            print(f"  {fx['after']}")
+        print(f"  {fx['guidance']}")
+    if report.get("scope"):
+        print(report["scope"])
 
 
 # --------------------------------------------------------------------------- #
@@ -737,6 +779,8 @@ def to_html(report: dict) -> str:
     n = report.get("cnsa2")
     cnsa2_html = (f'<p>{e(_cnsa2_text(n))}<br><span class="muted">{e(n["note"])}</span></p>'
                   if n and report["findings"] else "")
+    scope_html = (f'<div class="card"><p class="muted">{e(report["scope"])}</p></div>'
+                  if report.get("scope") else "")
     hosts = report.get("hosts")
     hosts_html = ""
     if hosts:
@@ -808,7 +852,7 @@ def to_html(report: dict) -> str:
       </thead>
       <tbody>{rows_html}</tbody>
     </table>{cnsa2_html}
-  </div>{hosts_html}{coverage_html}
+  </div>{hosts_html}{coverage_html}{scope_html}
   <div class="footer">
     Based on NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205).
     This report is for awareness and is not a substitute for a professional cryptographic audit.

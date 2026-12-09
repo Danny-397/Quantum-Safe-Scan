@@ -358,6 +358,7 @@ def scan_url(target: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[list[Findin
             snippet=f"key_share: {group_label} (via {how})",
         ))
     elif group_id is not None:
+        from .remediation import ENDPOINT_FIXES
         findings.append(_finding(
             host, f"{group_label} key exchange", RISK_HIGH,
             "Classical key exchange negotiated. Shor's algorithm recovers the "
@@ -367,6 +368,7 @@ def scan_url(target: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[list[Findin
             "ecc",
             snippet=f"key_share: {group_label} (via {how})",
         ))
+        findings[-1].fix = ENDPOINT_FIXES["tls_kex"].to_dict()
 
     # 2. Protocol version.
     proto = info["protocol"] or ""

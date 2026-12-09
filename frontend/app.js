@@ -711,6 +711,14 @@ function pausedUntil() {
       <span class="muted">— ${s.high || 0} high, ${s.medium || 0} medium,
       ${s.low || 0} low</span></div>`;
 
+    const fix = !pq && (report.findings || []).map((f) => f.fix || {})
+      .find((x) => x.after && x.after.indexOf("X25519MLKEM768") >= 0);
+    if (fix) {
+      html += `<div class="tls-fix"><b>How to fix:</b> ${esc(fix.action)}
+        <pre class="mono">${esc(fix.after)}</pre><p class="muted">${esc(fix.guidance)}</p></div>`;
+    }
+    if (report.scope) html += `<p class="muted tls-scope">${esc(report.scope)}</p>`;
+
     box.innerHTML = html;
     box.hidden = false;
   }
