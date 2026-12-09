@@ -37,7 +37,7 @@
     else if (type === "p2tr") verdict = "exposed-structural";
     else if (spent > 0) verdict = "exposed-spent";
     else verdict = "hidden";
-    return { verdict, balance: sats / 1e8, unit: "BTC" };
+    return { verdict, balance: sats / 1e8, unit: "BTC", received: funded };
   }
 
   // Ethereum: any sent transaction reveals the key (signatures are recoverable);
@@ -106,7 +106,8 @@
     }
     const exposed = used.filter((u) => u.verdict.startsWith("exposed"));
     const sum = (list) => Math.round(list.reduce((s, u) => s + u.balance, 0) * 1e8) / 1e8;
-    return { checked, used, exposed, nextReceive, balance: sum(used), exposedBalance: sum(exposed) };
+    const reused = used.filter((u) => u.received > 1); // paid to more than once: one spend exposes them all
+    return { checked, used, exposed, reused, nextReceive, balance: sum(used), exposedBalance: sum(exposed) };
   }
 
   // ---- Is this a safe place to move coins to? ----
@@ -313,10 +314,17 @@
       el("p", null, why), p2);
     const dest = destinationCheck(type, res.verdict);
     if (dest) out.append(el("p", dest.ok ? "addr-safe" : "addr-danger", dest.text));
+    if (res.received > 1) out.append(reuseNote(`This address has been paid ${res.received} times.`));
     out.append(todoLink());
     if (TEXT[res.verdict] && res.verdict !== "unused" && res.verdict !== "contract") {
       const tl = el("div", "tl-wrap"); tl.innerHTML = timelineHtml(res.verdict); out.append(tl);
     }
+  }
+
+  // Reuse is what keeps exposing keys: the first spend reveals the key for every later payment too.
+  function reuseNote(lead) {
+    return el("p", "addr-warn", lead + " Reusing an address means one spend exposes the key for everything sent to it, before and after."
+      + " Give out a new receive address each time: your wallet makes one under Receive.");
   }
 
   function testnetNote() {
@@ -381,6 +389,10 @@
       ? "Move the exposed balances to fresh addresses in this wallet that have never spent, and let the wallet send change to new addresses."
       : "Keep spending from it the usual way: a modern wallet sends change to a new address each time, so balances stay behind hidden keys.");
     out.append(advice);
+    if (w.reused && w.reused.length) {
+      const n = w.reused.length;
+      out.append(reuseNote(`${n} address${n > 1 ? "es were" : " was"} paid more than once.`));
+    }
     if (w.exposedBalance > 0 && w.ctx) out.append(moveSection(w));
     out.append(todoLink());
     if (w.used.length) {
