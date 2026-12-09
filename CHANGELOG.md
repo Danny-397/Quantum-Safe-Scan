@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.5] — 2026-12-08
+
 ### Added
 - **Server fixes for live checks.** A classical TLS key exchange now comes with
   the config line that enables X25519MLKEM768 (nginx, Apache; Caddy, Go and
@@ -353,7 +355,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.1...v0.4.2
