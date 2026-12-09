@@ -171,3 +171,26 @@ def test_a_dripping_ssh_server_cannot_stall_the_scan():
         sshscan.server_kexinit("127.0.0.1", port, timeout=1.0)
     assert time.monotonic() - start < 3
     srv.close()
+
+
+def test_urls_checks_hosts_in_parallel_and_keeps_file_order(tmp_path, monkeypatch):
+    import time
+    from cli import tlsscan
+    from cli.cli import main
+
+    def slow(h):
+        time.sleep(0.6 if h.startswith("a") else 0.4)  # first host slowest: order must still hold
+        if h == "bad.example":
+            raise OSError("refused")
+        return [], {"key_exchange": "X25519", "key_exchange_post_quantum": False, "protocol": "TLSv1.3"}
+    monkeypatch.setattr(tlsscan, "scan_url", slow)
+    names = ["a.example", "bad.example"] + [f"h{i}.example" for i in range(6)]
+    hosts = tmp_path / "hosts.txt"
+    hosts.write_text("\n".join(names))
+    out = tmp_path / "r.json"
+    start = time.monotonic()
+    main(["scan", "--no-sync", "--urls", str(hosts), "--output", str(out)])
+    assert time.monotonic() - start < 2  # one at a time would take 3.4 s; in parallel about 0.6 s
+    rows = json.loads(out.read_text())["hosts"]
+    assert [r["host"] for r in rows] == names
+    assert rows[1]["error"] == "refused"
