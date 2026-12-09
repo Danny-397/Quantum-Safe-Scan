@@ -127,3 +127,26 @@ def test_urls_file_mixes_https_and_ssh_hosts(tmp_path, monkeypatch):
         ("SSH", True, "mlkem768x25519-sha256"),
         ("SSH", False, "curve25519-sha256"),
     ]
+
+
+def test_ssh_findings_carry_server_fixes_and_report_scope(tmp_path, monkeypatch):
+    from cli.cli import main
+    from cli.remediation import ENDPOINT_FIXES
+    from cli.reporter import SSH_SCOPE, TLS_SCOPE
+
+    old = sshscan.findings_for("old.example", OLD)
+    assert old[0].fix == ENDPOINT_FIXES["ssh_kex"].to_dict()
+    assert all(f.fix == ENDPOINT_FIXES["ssh_hostkey"].to_dict() for f in old[1:])
+    assert not sshscan.findings_for("new.example", NEW)[0].fix.get("after")  # LOW: nothing to fix
+
+    monkeypatch.setattr(sshscan, "scan_ssh", lambda h: (sshscan.findings_for(h, OLD), {"kex": OLD["kex"]}))
+    out = tmp_path / "r.json"
+    main(["scan", "--no-sync", "--ssh", "old.example", "--output", str(out)])
+    assert json.loads(out.read_text())["scope"] == SSH_SCOPE
+    html = tmp_path / "r.html"
+    main(["scan", "--no-sync", "--ssh", "old.example", "--output", str(html)])
+    assert "Not checked:" in html.read_text(encoding="utf-8")
+    hosts = tmp_path / "h.txt"
+    hosts.write_text("ssh://old.example\n")
+    main(["scan", "--no-sync", "--urls", str(hosts), "--output", str(out)])
+    assert json.loads(out.read_text())["scope"] == SSH_SCOPE and TLS_SCOPE not in SSH_SCOPE

@@ -434,3 +434,24 @@ def test_endpoint_turns_a_handshake_failure_into_502(client):
         res = client.post("/api/v1/scan-url", json={"url": "example.com"})
     assert res.status_code == 502
     assert "handshake" in res.get_json()["error"].lower()
+
+
+def test_classical_key_exchange_comes_with_the_server_fix_and_scope(capsys):
+    from quantumsafe.remediation import ENDPOINT_FIXES
+    from quantumsafe.reporter import TLS_SCOPE, _print_plain, build_report
+
+    def fake_negotiated(host, ip, port, timeout):
+        return {"protocol": "TLSv1.3", "cipher": "TLS_AES_256_GCM_SHA384",
+                "symmetric_bits": 256, "certificate": {}, "certificate_der": b""}
+
+    with patch("quantumsafe.tlsscan.socket.getaddrinfo", return_value=_addrinfo("1.1.1.1")), \
+         patch("quantumsafe.tlsscan.negotiated", side_effect=fake_negotiated), \
+         patch("quantumsafe.tlsscan.preferred_group", return_value=(0x001D, "ServerHello")):
+        findings, endpoint = scan_url("example.com")
+    kex = [f for f in findings if f.algorithm == "X25519 key exchange"][0]
+    assert kex.fix["after"] == ENDPOINT_FIXES["tls_kex"].after
+    report = build_report(findings, "example.com", endpoint=endpoint)
+    assert report["scope"] == TLS_SCOPE
+    _print_plain(report)
+    out = capsys.readouterr().out
+    assert "How to fix: Offer the X25519MLKEM768" in out and "Not checked:" in out

@@ -153,6 +153,12 @@ def cmd_scan(args: argparse.Namespace) -> int:
         report["hosts"] = hosts
     if ssh is not None:
         report["ssh"] = ssh
+        report["scope"] = reporter.SSH_SCOPE
+    if hosts is not None:  # a hosts file can mix HTTPS and SSH
+        protos = {h["protocol"] == "SSH" for h in hosts if not h.get("error")}
+        parts = ([reporter.TLS_SCOPE] if False in protos else []) + ([reporter.SSH_SCOPE] if True in protos else [])
+        if parts:
+            report["scope"] = " ".join(parts)
 
     if args.output:
         name = args.output.lower()

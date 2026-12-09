@@ -18,6 +18,7 @@ import socket
 import struct
 from urllib.parse import urlsplit
 
+from .remediation import ENDPOINT_FIXES
 from .scanner import RISK_HIGH, RISK_LOW, Finding
 from .tlsscan import DEFAULT_TIMEOUT, UnsafeTarget, resolve_safely
 
@@ -150,6 +151,7 @@ def findings_for(host: str, lists: dict) -> list[Finding]:
             "or sntrup761x25519-sha512 (OpenSSH 9.0+).",
             "dh" if kex[0].startswith("diffie-hellman") else "ecc",
             snippet="kex: " + ",".join(kex)))
+        out[-1].fix = ENDPOINT_FIXES["ssh_kex"].to_dict()
 
     by_family: dict[str, list[str]] = {}
     for name in lists["host_key"]:
@@ -169,6 +171,7 @@ def findings_for(host: str, lists: dict) -> list[Finding]:
                 "server. Not retroactive: it does not expose recorded "
                 "sessions, so fix the key exchange first.",
                 fam, "host keys: " + ",".join(names)))
+            out[-1].fix = ENDPOINT_FIXES["ssh_hostkey"].to_dict()
     return out
 
 
