@@ -10,6 +10,13 @@ inputs:
     description: "Directory to scan."
     required: false
     default: "."
+  ssh:
+    description: >-
+      Check a live SSH server (host or host:port) instead of scanning `path`.
+      Combine with `fail-on-high` to fail the job while the server offers only
+      classical key exchange or host keys (needs quantumsafe-scan 0.4.3+).
+    required: false
+    default: ""
   output:
     description: "SARIF output file."
     required: false
@@ -77,6 +84,7 @@ runs:
       # if a caller passes a crafted value.
       env:
         QS_PATH: ${{ inputs.path }}
+        QS_SSH: ${{ inputs.ssh }}
         QS_OUTPUT: ${{ inputs.output }}
         QS_EXCLUDE: ${{ inputs.exclude }}
         QS_FAIL_ON_HIGH: ${{ inputs.fail-on-high }}
@@ -84,7 +92,11 @@ runs:
         QS_BASELINE: ${{ inputs.baseline }}
         QS_FAIL_ON_NEW: ${{ inputs.fail-on-new }}
       run: |
-        args=(scan --path "$QS_PATH" --output "$QS_OUTPUT")
+        if [ -n "$QS_SSH" ]; then
+          args=(scan --ssh "$QS_SSH" --output "$QS_OUTPUT")
+        else
+          args=(scan --path "$QS_PATH" --output "$QS_OUTPUT")
+        fi
         if [ "$QS_FAIL_ON_HIGH" = "true" ]; then
           args+=(--fail-on-high)
         fi

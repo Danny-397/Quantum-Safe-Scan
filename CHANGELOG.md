@@ -5,6 +5,13 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **`--urls` accepts SSH hosts**: `ssh://host[:port]` lines get the `--ssh`
+  check, so one file and one report cover websites and SSH servers together.
+- **GitHub Action `ssh` input**: checks a live SSH server instead of scanning
+  `path`; with `fail-on-high` the job fails while the server offers only
+  classical key exchange or host keys. Works with quantumsafe-scan 0.4.3+.
+
 ## [0.4.3] — 2026-12-06
 
 ### Added

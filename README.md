@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
   <a href="https://doi.org/10.5281/zenodo.23843488"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23843488-5b73e8?style=flat-square" alt="DOI 10.5281/zenodo.23843488"></a>
   <br>
-  <img src="https://img.shields.io/badge/tests-616%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="616 tests passing">
+  <img src="https://img.shields.io/badge/tests-617%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="617 tests passing">
   <a href="benchmark/RESULTS-precision-current.md"><img src="https://img.shields.io/badge/real--code%20precision-95%25-3fb950?style=flat-square" alt="95% precision on a random sample of real-code findings"></a>
   <a href="benchmark/README.md#recall-on-real-code-recall_samplepy"><img src="https://img.shields.io/badge/held--out%20recall-88%25-3fb950?style=flat-square" alt="88% recall on held-out real code"></a>
   <img src="https://img.shields.io/badge/SARIF%202.1.0-schema--validated-3fb950?style=flat-square" alt="SARIF schema-validated">
@@ -628,7 +628,7 @@ quantumsafe version
 | `--taint` | Also run interprocedural data-flow analysis (Python): flag quantum-vulnerable crypto reached through wrapper functions, **across files** (whole-program call graph with import resolution), not just direct calls |
 | `--no-deps` | Skip dependency scanning (on by default): parses manifests **and lockfiles** (`requirements.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `Gemfile`, `package-lock.json`, `poetry.lock`, `Pipfile.lock`, `Gemfile.lock`, `yarn.lock`, `go.sum`) and flags known quantum-vulnerable crypto libraries (with purl + direct/transitive scope) in the CBOM |
 | `--no-rank` | Skip reachability ranking (on by default): labels each source finding `reachable` / `test-example` / `unreferenced` so exploitable findings sort above dead or example code |
-| `--urls FILE` | Run the `--url` check on every host in a file (one per line, `#` comments, up to 200) and write one report with a per-host table: which negotiate a post-quantum hybrid and which are classical-only |
+| `--urls FILE` | Run the `--url` check on every host in a file (one per line, `#` comments, up to 200; `ssh://host[:port]` lines get the `--ssh` check instead) and write one report with a per-host table: which use a post-quantum hybrid and which are classical-only |
 | `--ssh HOST` | Check a live SSH server (port 22 or 2222). Reads the key-exchange and host-key lists the server announces before login, the same one connection `ssh-keyscan` makes, and reports whether it offers a post-quantum hybrid (`mlkem768x25519-sha256`, `sntrup761x25519-sha512`). No login, no keys sent |
 | `--fail-on-high` | Exit non-zero on any HIGH finding (CI gate) |
 | `--fail-on-cnsa2` | Exit non-zero on any finding outside NSA's CNSA 2.0 suite (CI gate for the 1 Jan 2027 procurement rule) |
@@ -689,6 +689,7 @@ jobs:
 | `output` | `quantumsafe.sarif` | Where to write the SARIF report |
 | `exclude` | *(none)* | Comma-separated globs to skip |
 | `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
+| `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
 | `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
 | `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.3` |
 
@@ -823,7 +824,7 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 616 tests; in-memory DB, no setup
+pytest -q                     # 617 tests; in-memory DB, no setup
 ```
 
 Seed a demo account so the dashboard is populated:
