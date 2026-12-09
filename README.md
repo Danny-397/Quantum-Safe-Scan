@@ -691,7 +691,7 @@ jobs:
 | `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
 | `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
 | `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
-| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.4` |
+| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.5` |
 
 Pin to a released tag rather than `@main` once one exists — `@main` moves under
 you, which is the same class of problem as an unpinned linter.
