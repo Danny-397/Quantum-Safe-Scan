@@ -16,11 +16,12 @@ from __future__ import annotations
 
 import socket
 import struct
+import time
 from urllib.parse import urlsplit
 
 from .remediation import ENDPOINT_FIXES
 from .scanner import RISK_HIGH, RISK_LOW, RISK_MEDIUM, Finding
-from .tlsscan import DEFAULT_TIMEOUT, UnsafeTarget, resolve_safely
+from .tlsscan import DEFAULT_TIMEOUT, UnsafeTarget, _read_exact, resolve_safely
 
 ALLOWED_PORTS = frozenset({22, 2222})
 _MAX_BANNER_LINES = 20
@@ -49,22 +50,12 @@ def parse_ssh_target(raw: str) -> tuple[str, int]:
     return parts.hostname, port
 
 
-def _read_exact(sock: socket.socket, n: int) -> bytes:
-    buf = b""
-    while len(buf) < n:
-        chunk = sock.recv(n - len(buf))
-        if not chunk:
-            raise RuntimeError("SSH server closed the connection early.")
-        buf += chunk
-    return buf
-
-
-def _read_line(sock: socket.socket) -> bytes:
+def _read_line(sock: socket.socket, deadline: float) -> bytes:
     line = b""
     while not line.endswith(b"\n"):
         if len(line) > 255:   # RFC 4253 4.2: 255 bytes including CR LF
             raise RuntimeError("SSH banner line too long.")
-        line += _read_exact(sock, 1)
+        line += _read_exact(sock, 1, deadline)
     return line
 
 
@@ -89,8 +80,9 @@ def parse_kexinit(payload: bytes) -> dict:
 def server_kexinit(ip: str, port: int, timeout: float = DEFAULT_TIMEOUT) -> tuple[str, dict]:
     """Return ``(banner, name_lists)`` read from the server."""
     with socket.create_connection((ip, port), timeout=timeout) as sock:
+        deadline = time.monotonic() + timeout   # for the whole exchange, not per read
         for _ in range(_MAX_BANNER_LINES):   # servers may send lines before the version
-            line = _read_line(sock)
+            line = _read_line(sock, deadline)
             if line.startswith(b"SSH-"):
                 break
         else:
@@ -99,10 +91,10 @@ def server_kexinit(ip: str, port: int, timeout: float = DEFAULT_TIMEOUT) -> tupl
         if not banner.startswith(("SSH-2.0-", "SSH-1.99-")):
             raise RuntimeError(f"Not an SSH-2 server: {banner!r}")
         sock.sendall(_CLIENT_ID)
-        (length,) = struct.unpack(">I", _read_exact(sock, 4))
+        (length,) = struct.unpack(">I", _read_exact(sock, 4, deadline))
         if not 5 <= length <= _MAX_PACKET:
             raise RuntimeError("Implausible SSH packet length.")
-        packet = _read_exact(sock, length)
+        packet = _read_exact(sock, length, deadline)
         pad = packet[0]
         return banner, parse_kexinit(packet[1:length - pad])
 

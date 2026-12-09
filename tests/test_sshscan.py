@@ -160,3 +160,14 @@ def test_legacy_algorithms_are_flagged_as_weak_today():
     assert legacy[0].snippet == "legacy: diffie-hellman-group1-sha1,ssh-dss,3des-cbc"
     assert legacy[0].fix["action"].startswith("Stop offering")
     assert not [f for f in sshscan.findings_for("new.example", NEW) if "Legacy" in f.algorithm]
+
+
+def test_a_dripping_ssh_server_cannot_stall_the_scan():
+    import time
+    from tests.test_tlsscan import _drip_server
+    srv, port = _drip_server(b"x" * 100 + b"\r\nSSH-2.0-slow\r\n")
+    start = time.monotonic()
+    with pytest.raises(TimeoutError):
+        sshscan.server_kexinit("127.0.0.1", port, timeout=1.0)
+    assert time.monotonic() - start < 3
+    srv.close()

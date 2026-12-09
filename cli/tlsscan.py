@@ -51,6 +51,7 @@ import os
 import socket
 import ssl
 import struct
+import time
 from urllib.parse import urlsplit
 
 from .scanner import RISK_HIGH, RISK_LOW, RISK_MEDIUM, Finding
@@ -223,9 +224,17 @@ def build_client_hello(host: str) -> bytes:
     return bytes([0x16]) + struct.pack("!H", 0x0301) + struct.pack("!H", len(hs)) + hs
 
 
-def _read_exact(sock: socket.socket, n: int) -> bytes:
+def _read_exact(sock: socket.socket, n: int, deadline: float | None = None) -> bytes:
+    """Read ``n`` bytes. ``deadline`` (time.monotonic) bounds the whole read:
+    the socket timeout alone resets on every byte, so a server dripping one
+    byte at a time could otherwise hold the scan for hours."""
     buf = b""
     while len(buf) < n:
+        if deadline is not None:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise TimeoutError("The server answered too slowly; gave up.")
+            sock.settimeout(left)
         chunk = sock.recv(n - len(buf))
         if not chunk:
             raise ConnectionError("Connection closed mid-handshake.")
@@ -243,11 +252,12 @@ def preferred_group(host: str, ip: str, port: int = 443,
     ``how`` then explains what arrived.
     """
     with socket.create_connection((ip, port), timeout=timeout) as sock:
+        deadline = time.monotonic() + timeout
         sock.sendall(build_client_hello(host))
-        rtype = _read_exact(sock, 1)[0]
-        _read_exact(sock, 2)                       # record version
-        rlen = struct.unpack("!H", _read_exact(sock, 2))[0]
-        payload = _read_exact(sock, rlen)
+        rtype = _read_exact(sock, 1, deadline)[0]
+        _read_exact(sock, 2, deadline)             # record version
+        rlen = struct.unpack("!H", _read_exact(sock, 2, deadline))[0]
+        payload = _read_exact(sock, rlen, deadline)
 
     if rtype == 0x15:
         return None, "TLS alert (server rejected the ClientHello)"
@@ -282,6 +292,8 @@ def negotiated(host: str, ip: str, port: int = 443,
 
     ctx = ssl.create_default_context()
     with socket.create_connection((ip, port), timeout=timeout) as sock:
+        # CPython applies this timeout to the whole handshake, not each read, so a
+        # dripping server is already bounded here (test_a_dripping_server_cannot_stall_the_scan).
         with ctx.wrap_socket(sock, server_hostname=host) as tls:
             cipher, _cipher_proto, bits = tls.cipher()
             return {
