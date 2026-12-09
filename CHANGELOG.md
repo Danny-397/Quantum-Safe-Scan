@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.6] — 2026-12-08
+
 ### Fixed
 - **A slow server can no longer stall a live scan.** The TLS key-exchange probe
   and the SSH check timed out only when a server went silent; one dripping a
@@ -368,7 +370,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.6...HEAD
+[0.4.6]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.2...v0.4.3
