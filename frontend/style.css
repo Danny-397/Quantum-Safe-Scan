@@ -1021,6 +1021,7 @@ main > .section .section-head .eyebrow::before {
 .addr-card .msg { margin: 12px 0 0; }
 .addr-verdict { font-size: 18px; margin: 18px 0 6px; }
 .addr-danger { color: var(--danger); }
+.addr-warn { border-left: 3px solid var(--danger); padding-left: 10px; }
 .addr-safe { color: var(--safe); }
 .addr-muted { color: var(--muted); }
 .addr-note { font-size: 13px; margin: 14px 0 0; }

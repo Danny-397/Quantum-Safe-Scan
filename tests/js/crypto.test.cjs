@@ -66,6 +66,8 @@ test("wallet scan stops after 20 unused in a row and sums exposed balances", asy
   assert.equal(w.exposed.length, 2);
   assert.equal(w.used.length, 3);
   assert.equal(w.checked, 24 + 21); // 20 unused in a row after the last used index on each chain
+  assert.deepEqual(w.reused.map((u) => u.address), ["0/0"]); // paid twice
+  assert.equal(classifyBtc("p2wpkh", stats(3, 0, 3e8, 0)).received, 3);
 });
 
 test("timeline cites the survey years and figures", () => {

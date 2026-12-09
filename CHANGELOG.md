@@ -5,6 +5,14 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+- **Crypto page: address-reuse warning.** A checked address or wallet that was
+  paid more than once gets a warning: one spend exposes the key for every
+  payment to that address. Uses the counts the explorer already returns.
+- **Crypto page: "Today's threats" checklist.** Hardware wallet, offline seed
+  phrase, check the address on the device screen, ignore fake support and
+  airdrops, send a test amount first.
+
 ## [0.4.4] — 2026-12-08
 
 ### Added
