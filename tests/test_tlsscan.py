@@ -455,3 +455,35 @@ def test_classical_key_exchange_comes_with_the_server_fix_and_scope(capsys):
     _print_plain(report)
     out = capsys.readouterr().out
     assert "How to fix: Offer the X25519MLKEM768" in out and "Not checked:" in out
+
+
+def _drip_server(data: bytes, gap: float = 0.2):
+    """A local server that sends ``data`` one byte at a time, each well inside a socket timeout."""
+    import threading, time
+    srv = socket.create_server(("127.0.0.1", 0))
+
+    def serve():
+        conn, _ = srv.accept()
+        try:
+            for b in data:
+                conn.sendall(bytes([b]))
+                time.sleep(gap)
+        except OSError:
+            pass
+        finally:
+            conn.close()
+    threading.Thread(target=serve, daemon=True).start()
+    return srv, srv.getsockname()[1]
+
+
+@pytest.mark.parametrize("which", ["preferred_group", "negotiated"])
+def test_a_dripping_server_cannot_stall_the_scan(which):
+    """Each byte arrives inside the socket timeout; only a whole-exchange deadline stops it."""
+    import time
+    from quantumsafe import tlsscan
+    srv, port = _drip_server(b"\x16\x03\x03\x40\x00" + b"\x00" * 200)  # announces 16 KB, then drips
+    start = time.monotonic()
+    with pytest.raises(OSError):
+        getattr(tlsscan, which)("example.com", "127.0.0.1", port, timeout=1.0)
+    assert time.monotonic() - start < 3
+    srv.close()

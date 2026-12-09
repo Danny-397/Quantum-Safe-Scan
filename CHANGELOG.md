@@ -5,6 +5,13 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Fixed
+- **A slow server can no longer stall a live scan.** The TLS key-exchange probe
+  and the SSH check timed out only when a server went silent; one dripping a
+  byte at a time could hold the scan (or a backend worker on the website) for
+  hours. Both now give up after the timeout for the whole exchange. The full
+  TLS handshake was already bounded by Python's ssl module; a test now guards it.
+
 ### Added
 - **`--ssh` flags algorithms that are weak today**, not only against a quantum
   computer: DSA host keys, SHA-1 RSA signatures, SHA-1 and 1024-bit DH key
