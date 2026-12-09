@@ -96,27 +96,15 @@ def cmd_scan(args: argparse.Namespace) -> int:
             target = f"ssh://{args.ssh}"
             findings, ssh = scan_ssh(args.ssh)
         elif args.urls:
-            from . import sshscan, tlsscan
+            from concurrent.futures import ThreadPoolExecutor
             targets = _read_hosts(args.urls)
             target = f"{len(targets)} hosts from {os.path.basename(args.urls)}"
             findings, hosts = [], []
-            for h in targets:  # one at a time: one connection per host
-                try:
-                    if h.lower().startswith("ssh://"):
-                        found, ep = sshscan.scan_ssh(h)
-                        pq = [k for k in ep["kex"] if sshscan.is_pq(k)]
-                        row = {"key_exchange": (pq or ep["kex"] or ["none"])[0],
-                               "post_quantum": bool(pq), "protocol": "SSH"}
-                    else:
-                        found, ep = tlsscan.scan_url(h)
-                        row = {"key_exchange": ep["key_exchange"],
-                               "post_quantum": bool(ep["key_exchange_post_quantum"]),
-                               "protocol": ep.get("protocol")}
-                except (ValueError, RuntimeError, OSError) as exc:
-                    hosts.append({"host": h, "error": str(exc)})
-                    continue
-                findings += found
-                hosts.append({"host": h, **row})
+            # Different hosts in parallel, still one connection per host; map keeps file order.
+            with ThreadPoolExecutor(max_workers=_HOST_WORKERS) as pool:
+                for found, row in pool.map(_check_host, targets):
+                    findings += found
+                    hosts.append(row)
         elif args.url:
             from .tlsscan import scan_url
             target = args.url
@@ -217,6 +205,24 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 _MAX_HOSTS = 200
+_HOST_WORKERS = 8
+
+
+def _check_host(h: str) -> tuple[list, dict]:
+    """One --urls line: ``(findings, table row)``; a failure is a row, not an exception."""
+    from . import sshscan, tlsscan
+    try:
+        if h.lower().startswith("ssh://"):
+            found, ep = sshscan.scan_ssh(h)
+            pq = [k for k in ep["kex"] if sshscan.is_pq(k)]
+            return found, {"host": h, "key_exchange": (pq or ep["kex"] or ["none"])[0],
+                           "post_quantum": bool(pq), "protocol": "SSH"}
+        found, ep = tlsscan.scan_url(h)
+        return found, {"host": h, "key_exchange": ep["key_exchange"],
+                       "post_quantum": bool(ep["key_exchange_post_quantum"]),
+                       "protocol": ep.get("protocol")}
+    except (ValueError, RuntimeError, OSError) as exc:
+        return [], {"host": h, "error": str(exc)}
 
 
 def _read_hosts(path: str) -> list[str]:
@@ -303,7 +309,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--urls", metavar="FILE",
                         help="File of hosts, one per line (# comments allowed). "
                              "HTTPS hosts get the --url check; ssh://host[:port] lines "
-                             "get the --ssh check. Runs one at a time and writes "
+                             "get the --ssh check. Checks up to 8 hosts at once and writes "
                              "one combined report with a per-host key-exchange table. "
                              "Up to 200 hosts.")
     p_scan.add_argument("--ssh", metavar="HOST",

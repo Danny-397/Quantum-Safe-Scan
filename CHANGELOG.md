@@ -5,6 +5,13 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Changed
+- **`--urls` checks 8 hosts at once** instead of one at a time, still one
+  connection per host, so a 200-host file takes minutes rather than half an
+  hour. The report keeps the file's order.
+- **README opens with "Start here"**: the four things QuantumSafe checks (code,
+  websites, SSH servers, wallets), one command or link each.
+
 ## [0.4.6] — 2026-12-08
 
 ### Fixed
