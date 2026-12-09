@@ -19,7 +19,7 @@ import struct
 from urllib.parse import urlsplit
 
 from .remediation import ENDPOINT_FIXES
-from .scanner import RISK_HIGH, RISK_LOW, Finding
+from .scanner import RISK_HIGH, RISK_LOW, RISK_MEDIUM, Finding
 from .tlsscan import DEFAULT_TIMEOUT, UnsafeTarget, resolve_safely
 
 ALLOWED_PORTS = frozenset({22, 2222})
@@ -121,6 +121,20 @@ def _host_key_family(name: str) -> str | None:
     return None
 
 
+#: Weak against ordinary computers today, quantum or not.
+LEGACY = {
+    "ssh-dss": "DSA host key",
+    "ssh-rsa": "RSA signatures with SHA-1",
+    "diffie-hellman-group1-sha1": "1024-bit DH with SHA-1",
+    "diffie-hellman-group14-sha1": "DH with SHA-1",
+    "diffie-hellman-group-exchange-sha1": "DH group exchange with SHA-1",
+    "3des-cbc": "3DES cipher",
+    "blowfish-cbc": "Blowfish cipher",
+    "cast128-cbc": "CAST-128 cipher",
+    "arcfour": "RC4 cipher", "arcfour128": "RC4 cipher", "arcfour256": "RC4 cipher",
+}
+
+
 def _finding(where: str, algorithm: str, risk: str, why: str, family: str, snippet: str) -> Finding:
     return Finding(file_path=where, line_number=0, algorithm=algorithm, risk_level=risk,
                    why=why, family=family, snippet=snippet, confidence="high",
@@ -172,6 +186,19 @@ def findings_for(host: str, lists: dict) -> list[Finding]:
                 "sessions, so fix the key exchange first.",
                 fam, "host keys: " + ",".join(names)))
             out[-1].fix = ENDPOINT_FIXES["ssh_hostkey"].to_dict()
+
+    legacy = [n for n in kex + lists["host_key"] + lists["ciphers"] if n in LEGACY]
+    if legacy:
+        f = _finding(
+            where, "Legacy SSH algorithms offered", RISK_MEDIUM,
+            "Weak today, not only against a future quantum computer: "
+            + "; ".join(f"{n} ({LEGACY[n]})" for n in legacy)
+            + ". A modern client won't pick them, but an old or misconfigured one can be "
+            "pushed onto them.",
+            "sha1", "legacy: " + ",".join(legacy))
+        f.recommendation = "Remove the legacy algorithms from the server's configuration"
+        f.fix = ENDPOINT_FIXES["ssh_legacy"].to_dict()
+        out.append(f)
     return out
 
 

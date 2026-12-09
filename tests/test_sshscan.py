@@ -150,3 +150,13 @@ def test_ssh_findings_carry_server_fixes_and_report_scope(tmp_path, monkeypatch)
     hosts.write_text("ssh://old.example\n")
     main(["scan", "--no-sync", "--urls", str(hosts), "--output", str(out)])
     assert json.loads(out.read_text())["scope"] == SSH_SCOPE and TLS_SCOPE not in SSH_SCOPE
+
+
+def test_legacy_algorithms_are_flagged_as_weak_today():
+    lists = {"kex": ["curve25519-sha256", "diffie-hellman-group1-sha1"],
+             "host_key": ["ssh-dss", "ssh-ed25519"], "ciphers": ["aes256-ctr", "3des-cbc"]}
+    legacy = [f for f in sshscan.findings_for("old.example", lists) if f.algorithm == "Legacy SSH algorithms offered"]
+    assert len(legacy) == 1 and legacy[0].risk_level == "MEDIUM"
+    assert legacy[0].snippet == "legacy: diffie-hellman-group1-sha1,ssh-dss,3des-cbc"
+    assert legacy[0].fix["action"].startswith("Stop offering")
+    assert not [f for f in sshscan.findings_for("new.example", NEW) if "Legacy" in f.algorithm]

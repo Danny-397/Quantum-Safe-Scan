@@ -224,6 +224,18 @@ ENDPOINT_FIXES = {
                  "upgrading OpenSSH is enough. Keep a session open while you "
                  "restart sshd, then re-run --ssh. Clients need OpenSSH 9.0+ too.",
     ),
+    "ssh_legacy": Fix(
+        action="Stop offering the legacy algorithms listed: they are weak against ordinary computers today.",
+        drop_in=True,
+        before="HostKeyAlgorithms +ssh-rsa,ssh-dss",
+        after="# delete lines that add legacy algorithms back; OpenSSH's defaults exclude them",
+        guidance="OpenSSH turned these off by default (ssh-dss in 7.0, removed in "
+                 "10.0; ssh-rsa SHA-1 signatures and group1/group14-sha1 key "
+                 "exchange in 8.8), so an explicit HostKeyAlgorithms, "
+                 "KexAlgorithms or Ciphers line usually brings them back. Delete "
+                 "any DSA host key (ssh_host_dsa_key). Other SSH servers have an "
+                 "equivalent setting. Re-run --ssh to confirm.",
+    ),
     "ssh_hostkey": Fix(
         action="Nothing to change yet: no post-quantum SSH host key is standardised.",
         drop_in=False,
