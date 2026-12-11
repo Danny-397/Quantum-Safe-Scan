@@ -156,12 +156,14 @@ RULES: list[Rule] = [
     # Bitcoin / Ethereum wallet keys (secp256k1). Library identifiers, since a
     # wallet rarely names the curve: coincurve, eth_account, bitcoinlib,
     # python-bitcoinlib, bitcoinjs ECPair, ethers / web3 accounts, noble, btcec.
+    # Not Account.create / account.sign_in: every web framework's ORM spells it
+    # that way, and an eth_account file is already caught by its import.
     _r("wallet", "secp256k1 (wallet keys)", RISK_HIGH,
        "Bitcoin and Ethereum keys are secp256k1 elliptic-curve keys; Shor's algorithm "
        "recovers the private key from a public key that has appeared on-chain.",
        r"\bcoincurve\b|\beth_account\b|\beth_keys\b|\bbitcoinlib\b|\bbitcoin\.(?:wallet|core\.key)\b"
        r"|\bECPair(?:Factory)?\b|\bethers\.Wallet\b|\bWallet\.(?:createRandom|fromMnemonic|fromPhrase)\b"
-       r"|\bweb3\.eth\.accounts?\.(?:create|sign\w*|privateKeyToAccount)\b|\bAccount\.(?:create|from_key|sign_\w+)\b"
+       r"|\bweb3\.eth\.accounts?\.(?:create|sign\w*|privateKeyToAccount)\b|\bAccount\.(?:from_key|sign_(?:transaction|message|typed_data))\b"
        r"|\bprivateKeyToAccount\b|\bsecp\.(?:getPublicKey|sign|utils)\b|\bbtcec\b|go-ethereum/crypto"),
     _r("dsa", "DSA", RISK_HIGH,
        "DSA signatures are broken by Shor's algorithm.",

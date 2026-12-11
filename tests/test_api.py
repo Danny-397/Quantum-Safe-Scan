@@ -231,6 +231,12 @@ def test_anonymous_export_rejects_bad_format(client):
     assert r.status_code == 400
 
 
+@pytest.mark.parametrize("report", [{"summary": "x"}, {"risk_score": float("inf")}])
+def test_malformed_report_is_a_400_not_a_crash(client, report):
+    for path in ("/api/v1/export", "/api/v1/migration"):
+        assert client.post(path, json={"report": report}).status_code == 400
+
+
 def test_save_after_login_persists_held_report(client):
     """Anonymous scan → register → import the held report → it's in history."""
     import uuid

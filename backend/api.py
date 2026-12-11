@@ -172,7 +172,7 @@ def import_scan():
     data = request.get_json(silent=True) or {}
     try:
         report = _sanitize_report(data.get("report", data))
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
         return jsonify({"error": "Invalid scan report payload."}), 400
     scan = persist_scan(user.id, report)
     _maybe_send_alert(user, scan, report)
@@ -355,7 +355,7 @@ def export_from_report():
     fmt = str(data.get("format", "json")).lower()
     try:
         report = _sanitize_report(data.get("report", data))
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
         return jsonify({"error": "Invalid scan report payload."}), 400
     resp = _render_export(report, fmt, "quantumsafe_scan")
     if resp is None:
@@ -464,7 +464,7 @@ def migration_plan_from_report():
     data = request.get_json(silent=True) or {}
     try:
         report = _sanitize_report(data.get("report", data))
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
         return jsonify({"error": "Invalid scan report payload."}), 400
     return jsonify({
         "risk_score": report["risk_score"],
