@@ -423,9 +423,12 @@ def test_cnsa2_section_counts_disallowed_algorithms(tmp_path):
 
 def test_wallet_libraries_are_flagged(tmp_path):
     from cli.scanner import scan_path
-    (tmp_path / "w.py").write_text("from coincurve import PrivateKey\nfrom eth_account import Account\nacct = Account.create()\n")
+    (tmp_path / "w.py").write_text("from coincurve import PrivateKey\nfrom eth_account import Account\nacct = Account.from_key(key)\n")
     (tmp_path / "w.js").write_text("const { ECPairFactory } = require('ecpair');\nconst w = ethers.Wallet.createRandom();\n")
     (tmp_path / "plain.py").write_text("wallet = {'balance': 0}\naccount = load()\n")
+    # Ordinary ORM code, not wallet keys (Rails, Sequelize).
+    (tmp_path / "orm.js").write_text("const user = await Account.create({ name: 'a' });\n")
+    (tmp_path / "orm.rb").write_text("@account = Account.create(params)\naccount.sign_in(user)\n")
     found = {(f.file_path, f.line_number) for f in scan_path(str(tmp_path)) if f.family == "wallet"}
     assert found == {("w.py", 1), ("w.py", 2), ("w.py", 3), ("w.js", 1), ("w.js", 2)}
 
