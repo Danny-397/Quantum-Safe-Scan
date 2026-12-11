@@ -5,6 +5,18 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.8] — 2026-12-10
+
+### Fixed
+- **No more wallet false positives on database code.** `Account.create(...)`
+  and `account.sign_in(...)`, which is how Rails, Sequelize and Django save a
+  user account, were reported as HIGH-risk secp256k1 wallet keys. The rule now
+  matches only eth_account's own names (`Account.from_key`,
+  `Account.sign_transaction` / `sign_message` / `sign_typed_data`); files that
+  use eth_account are still caught by their import.
+- **Malformed reports get a 400, not a 500.** A report with a text `summary` or
+  an `Infinity` risk score crashed `/export`, `/migration` and `/scan/import`.
+
 ## [0.4.7] — 2026-12-08
 
 ### Changed
@@ -379,7 +391,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.7...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...HEAD
+[0.4.8]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.4...v0.4.5
