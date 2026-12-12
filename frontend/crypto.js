@@ -116,7 +116,7 @@
     if (verdict === "contract") return null;
     if (type === "p2tr") return { ok: false, text: "Not a safe place to move coins: Taproot addresses show their public key as soon as they're funded." };
     if (verdict.startsWith("exposed")) return { ok: false, text: "Not a safe place to move coins: its public key is already on-chain." };
-    if (verdict === "hidden") return { ok: true, text: "Safe to move coins to: its key is still hidden. A brand-new address is better still, so the coins aren't linked." };
+    if (verdict === "hidden") return { ok: true, text: "Safe to move coins to, unless its key was used elsewhere (see above). A brand-new address is better still, so the coins aren't linked." };
     return { ok: true, text: "Safe to move coins to: it has never been used, so its key is hidden." };
   }
 
@@ -240,7 +240,9 @@
     "exposed-spent": ["Public key exposed", "danger",
       "This address has sent a transaction, which put its public key on-chain. A large enough quantum computer could derive the private key from it."],
     "hidden": ["Public key not yet exposed", "safe",
-      "This address has only received, so only a hash of its key is on-chain. The key appears the first time it spends."],
+      "This address has only received, so only a hash of its key is on-chain. The key appears the first time it spends. " +
+      "This check sees only this address's own spends: if the same key was ever paid to directly (early Bitcoin mining " +
+      "rewards, such as the genesis address) or spent on a fork such as Bitcoin Cash, it is already public."],
     "unused": ["No activity", "muted",
       "This address has never received anything, so nothing about its key is on-chain."],
     "contract": ["Smart contract account", "muted",
