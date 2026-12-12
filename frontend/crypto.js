@@ -366,7 +366,13 @@
         el("td", "mono", r.error ? "" : fmt(r.exposed)));
       tb.append(tr);
     }
-    t.append(tb); wrap.append(t); out.append(wrap, todoLink());
+    t.append(tb); wrap.append(t); out.append(wrap);
+    if (rows.some((r) => !r.error && r.verdict === "hidden")) {
+      out.append(el("p", "addr-note muted", "\"Not yet exposed\" sees only each address's own spends: if the same key was"
+        + " ever paid to directly (early Bitcoin mining rewards, such as the genesis address) or spent on a fork such as"
+        + " Bitcoin Cash, it is already public."));
+    }
+    out.append(todoLink());
   }
 
   function renderWallet(out, w) {
