@@ -881,6 +881,8 @@ function pausedUntil() {
 
     if (resetToken) show("reset");
     else show(params.get("mode") || "login");
+    if (params.get("verified") === "1") showMsg(msg, "Email verified. You can sign in now.", "success");
+    else if (params.get("verified") === "0") showMsg(msg, "That verification link is invalid or was already used. Sign in to continue.");
 
     // switch links
     $$("[data-go]").forEach((a) =>

@@ -12,7 +12,7 @@ import functools
 import hashlib
 import secrets
 
-from flask import Blueprint, current_app, g, jsonify, request, url_for
+from flask import Blueprint, current_app, g, jsonify, redirect, request, url_for
 from flask_jwt_extended import (
     create_access_token,
     get_jwt_identity,
@@ -206,12 +206,14 @@ def login():
 def verify_email():
     token = request.args.get("token", "")
     user = User.query.filter_by(verification_token=token).first() if token else None
+    # People click this from an email, so land them on the sign-in page, not raw JSON.
+    login_url = f"{current_app.config['DASHBOARD_URL']}/login.html"
     if user is None:
-        return jsonify({"error": "Invalid or expired verification token."}), 400
+        return redirect(f"{login_url}?verified=0")
     user.email_verified = True
     user.verification_token = None
     db.session.commit()
-    return jsonify({"message": "Email verified. You can now sign in to the dashboard."})
+    return redirect(f"{login_url}?verified=1")
 
 
 @auth_bp.route("/forgot", methods=["POST"])

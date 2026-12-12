@@ -122,3 +122,16 @@ def test_password_longer_than_72_bytes_registers_and_logs_in(client):
     email = _register(client, password=password)
     login = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert login.status_code == 200
+
+
+def test_verify_link_lands_on_the_sign_in_page(client, monkeypatch):
+    sent = []
+    monkeypatch.setattr(auth, "send_email", lambda subject, to, body: sent.append(body))
+    _register(client)
+    path = re.search(r"(/api/v1/auth/verify\?token=\S+)", sent[0]).group(1)
+
+    first = client.get(path)
+    assert first.status_code == 302
+    assert first.headers["Location"].endswith("/login.html?verified=1")
+    again = client.get(path)
+    assert again.headers["Location"].endswith("/login.html?verified=0")
