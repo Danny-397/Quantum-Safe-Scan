@@ -14,6 +14,11 @@ email-validator==2.4.0
 itsdangerous==2.2.0
 gunicorn==27.0.1
 psycopg2-binary==2.9.13
+# SQLAlchemy (pulled in unpinned by Flask-SQLAlchemy) is 2.1+, whose default
+# driver for postgresql:// URLs is psycopg 3, not psycopg2. Without this the
+# app crashes on startup with "No module named 'psycopg'" as soon as
+# DATABASE_URL points at Postgres (Neon).
+psycopg[binary]==3.3.10
 
 # Shared scanner package (CLI + backend share one detection engine).
 # Installed from the repo root; on Render this is handled by the build command:
