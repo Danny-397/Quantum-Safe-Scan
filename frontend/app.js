@@ -1,11 +1,14 @@
 // Render suspends free backends when the month's shared free hours run out, and
-// resumes them on the 1st. Only shown while the backend can't be reached.
+// resumes them on the 1st (UTC). Only shown while the backend can't be reached,
+// and only as one possible cause: a restarting deploy, a Render outage or the
+// reader's own connection look the same from here.
 function pausedUntil() {
   const now = new Date()
-  if (now.getDate() === 1) return 'This month’s free hosting hours ran out; it comes back on its own later today.'
-  const first = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-  return 'This month’s free hosting hours have run out; it comes back on its own on ' +
-    first.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.'
+  const when = now.getUTCDate() === 1 ? 'later today'
+    : 'on ' + new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+      .toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
+  return 'It may be restarting, so try again in a few minutes. If this month’s free hosting hours ' +
+    'have run out, it comes back on its own ' + when + '.'
 }
 
 /* QuantumSafe dashboard front-end.
