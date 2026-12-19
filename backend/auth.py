@@ -11,6 +11,7 @@ import datetime as dt
 import functools
 import hashlib
 import secrets
+import threading
 
 from flask import Blueprint, current_app, g, jsonify, redirect, request, url_for
 from flask_jwt_extended import (
@@ -66,16 +67,28 @@ def _valid_email(email: str) -> bool:
 
 
 def send_email(subject: str, recipient: str, body: str) -> None:
-    """Send an email, or log it to the console when SMTP isn't configured (dev)."""
+    """Send an email, or log it to the console when SMTP isn't configured (dev).
+
+    Sent from a background thread: the mail server can take minutes to answer or
+    time out, and registration used to wait for it, so the page gave up and
+    reported a failure for an account that had been created.
+    """
     if not current_app.config.get("MAIL_SERVER"):
         current_app.logger.info("[email:dev] To: %s | %s\n%s", recipient, subject, body)
         return
     from flask_mail import Message
     msg = Message(subject=subject, recipients=[recipient], body=body)
-    try:
-        mail.send(msg)
-    except Exception as exc:  # don't fail the request if email delivery hiccups
-        current_app.logger.warning("Email send failed: %s", exc)
+    app = current_app._get_current_object()
+
+    def deliver():
+        with app.app_context():
+            try:
+                mail.send(msg)
+            except Exception as exc:
+                app.logger.warning("Email send failed via %s:%s: %s", app.config["MAIL_SERVER"],
+                                   app.config.get("MAIL_PORT"), exc)
+
+    threading.Thread(target=deliver, daemon=True, name="send-email").start()
 
 
 def current_user() -> User | None:
