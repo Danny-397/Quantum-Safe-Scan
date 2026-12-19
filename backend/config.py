@@ -52,7 +52,7 @@ class Config:
     # sign-in after a quiet spell reused a dead one and got a 500.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
     if SQLALCHEMY_DATABASE_URI.startswith("postgresql"):
-        SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {"connect_timeout": 10}
+        SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {"connect_timeout": 10, "tcp_user_timeout": 10000}  # s, ms
 
     # CORS: comma-separated list of allowed dashboard origins.
     #
