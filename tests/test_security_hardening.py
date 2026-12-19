@@ -135,3 +135,29 @@ def test_verify_link_lands_on_the_sign_in_page(client, monkeypatch):
     assert first.headers["Location"].endswith("/login.html?verified=1")
     again = client.get(path)
     assert again.headers["Location"].endswith("/login.html?verified=0")
+
+
+def test_registration_does_not_wait_for_the_mail_server(client, app, monkeypatch):
+    """A stalled mail server held the request for minutes: the account existed, the page said it failed."""
+    import threading
+    release, started = threading.Event(), threading.Event()
+
+    def stalled(_msg):
+        started.set()
+        release.wait(10)
+    monkeypatch.setitem(app.config, "MAIL_SERVER", "smtp.example.com")
+    monkeypatch.setattr(auth.mail, "send", stalled)
+    timer = threading.Timer(5, release.set)      # an inline send would hold the request this long
+    timer.start()
+    resp = client.post("/api/v1/auth/register",
+                       json={"email": "slow-mail@test.com", "password": "password123", "accept_terms": True})
+    answered_first = not release.is_set()
+    timer.cancel()
+    assert started.wait(5)
+    release.set()
+    assert resp.status_code == 201 and answered_first
+
+
+def test_dead_database_connections_are_replaced():
+    """Neon closes idle connections; reusing one turned the next sign-in into a 500."""
+    assert Config.SQLALCHEMY_ENGINE_OPTIONS["pool_pre_ping"] is True
