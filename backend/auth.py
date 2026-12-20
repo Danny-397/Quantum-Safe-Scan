@@ -11,6 +11,7 @@ import datetime as dt
 import functools
 import hashlib
 import secrets
+import socket
 import threading
 
 from flask import Blueprint, current_app, g, jsonify, redirect, request, url_for
@@ -66,6 +67,21 @@ def _valid_email(email: str) -> bool:
         return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email or ""))
 
 
+def _use_reachable_mail_port(app) -> None:
+    """Switch from 587 to 2525 when the host blocks 587.
+
+    Render's free plan drops outbound 25, 465 and 587, so every email was lost
+    there. Brevo, SendGrid, Mailgun and Postmark all accept mail on 2525 too.
+    """
+    state = app.extensions["mail"]
+    if state.port != 587:
+        return
+    try:
+        socket.create_connection((state.server, 587), timeout=5).close()
+    except OSError:
+        state.port = 2525
+
+
 def send_email(subject: str, recipient: str, body: str) -> None:
     """Send an email, or log it to the console when SMTP isn't configured (dev).
 
@@ -83,10 +99,11 @@ def send_email(subject: str, recipient: str, body: str) -> None:
     def deliver():
         with app.app_context():
             try:
+                _use_reachable_mail_port(app)
                 mail.send(msg)
             except Exception as exc:
                 app.logger.warning("Email send failed via %s:%s: %s", app.config["MAIL_SERVER"],
-                                   app.config.get("MAIL_PORT"), exc)
+                                   app.extensions["mail"].port, exc)
 
     threading.Thread(target=deliver, daemon=True, name="send-email").start()
 
