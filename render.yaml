@@ -45,7 +45,7 @@ services:
       - key: MAIL_SERVER
         sync: false
       - key: MAIL_PORT
-        value: "587"
+        value: "2525"      # Render's free plan blocks outbound 25, 465 and 587
       - key: MAIL_USE_TLS
         value: "true"
       - key: MAIL_USERNAME

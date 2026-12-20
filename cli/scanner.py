@@ -978,6 +978,10 @@ def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
             capture_output=True, text=True, timeout=180,
         )
         if result.returncode != 0:
+            # GitHub asks for a login when a repo is private or doesn't exist.
+            if "could not read Username" in result.stderr or "not found" in result.stderr.lower():
+                raise ValueError("Repository not found. Check the URL; private repositories "
+                                 "can't be scanned by link, so upload a .zip instead.")
             raise RuntimeError(f"Failed to clone repository: {result.stderr.strip()}")
         return scan_path(tmp, exclude=exclude, taint=taint, scan_deps=scan_deps,
                          reachability=reachability, coverage=coverage)

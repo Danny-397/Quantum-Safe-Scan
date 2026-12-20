@@ -47,7 +47,8 @@ QuantumSafe is free with no payments, so there's nothing billing-related to set 
 ## 3. Email (optional — verification + alerts)
 
 Set `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
-`MAIL_DEFAULT_SENDER` on Render (e.g. Gmail with an App Password). Without these,
+`MAIL_DEFAULT_SENDER` on Render. Use a provider that accepts port 2525 (Brevo, SendGrid,
+Mailgun): Render's free plan blocks 25, 465 and 587, so Gmail does not work there. Without these,
 verification/reset/alert emails are logged instead of sent — fine for a demo.
 
 ## 4. Seed the demo account (recommended for a portfolio demo)

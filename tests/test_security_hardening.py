@@ -146,6 +146,7 @@ def test_registration_does_not_wait_for_the_mail_server(client, app, monkeypatch
         started.set()
         release.wait(10)
     monkeypatch.setitem(app.config, "MAIL_SERVER", "smtp.example.com")
+    monkeypatch.setattr(auth, "_use_reachable_mail_port", lambda _app: None)
     monkeypatch.setattr(auth.mail, "send", stalled)
     timer = threading.Timer(5, release.set)      # an inline send would hold the request this long
     timer.start()
@@ -161,3 +162,58 @@ def test_registration_does_not_wait_for_the_mail_server(client, app, monkeypatch
 def test_dead_database_connections_are_replaced():
     """Neon closes idle connections; reusing one turned the next sign-in into a 500."""
     assert Config.SQLALCHEMY_ENGINE_OPTIONS["pool_pre_ping"] is True
+
+
+@pytest.mark.parametrize("blocked, expected", [(True, 2525), (False, 587)])
+def test_email_falls_back_to_2525_when_587_is_blocked(app, monkeypatch, blocked, expected):
+    """Render's free plan drops outbound 587, so no email ever left the server."""
+    import types
+
+    def connect(_address, timeout):
+        if blocked:
+            raise TimeoutError
+        return types.SimpleNamespace(close=lambda: None)
+    state = types.SimpleNamespace(server="smtp.example.com", port=587)
+    monkeypatch.setitem(app.extensions, "mail", state)
+    monkeypatch.setattr(auth.socket, "create_connection", connect)
+    auth._use_reachable_mail_port(app)
+    assert state.port == expected
+
+
+def _damaged_zip():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("a.py", "x = 1\n" * 200)
+    raw = bytearray(buf.getvalue())
+    raw[36:44] = b"\xff" * 8
+    return bytes(raw)
+
+
+def _encrypted_zip():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("a.py", "x = 1\n")
+    raw = bytearray(buf.getvalue())
+    raw[6] |= 1                                   # encrypted flag, local header
+    raw[raw.index(b"PK\x01\x02") + 8] |= 1        # and central directory
+    return bytes(raw)
+
+
+@pytest.mark.parametrize("data, words", [(b"not a zip", "valid .zip"), (_damaged_zip(), "valid .zip"),
+                                         (_encrypted_zip(), "Password-protected")])
+def test_unreadable_zip_gets_a_clear_message(client, data, words):
+    """A corrupt upload was an unhandled 500."""
+    resp = client.post("/api/v1/scan", data={"file": (io.BytesIO(data), "code.zip")},
+                       content_type="multipart/form-data")
+    assert resp.status_code == 400 and words in resp.get_json()["error"]
+
+
+def test_missing_or_private_repo_gets_a_clear_message(client, monkeypatch):
+    import types
+
+    from quantumsafe import scanner
+    monkeypatch.setattr(scanner.shutil, "which", lambda _name: "git")
+    monkeypatch.setattr(scanner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
+        returncode=128, stderr="fatal: could not read Username for 'https://github.com'"))
+    resp = client.post("/api/v1/scan", json={"repo_url": "https://github.com/a/missing"})
+    assert resp.status_code == 400 and "Repository not found" in resp.get_json()["error"]

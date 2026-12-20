@@ -11,6 +11,7 @@ import os
 import shutil
 import tempfile
 import zipfile
+import zlib
 
 from werkzeug.utils import secure_filename
 
@@ -53,7 +54,13 @@ def scan_upload(file_storage) -> dict:
 
         extract_dir = os.path.join(tmp_dir, "src")
         os.makedirs(extract_dir, exist_ok=True)
-        _safe_extract(zip_path, extract_dir)
+        try:
+            _safe_extract(zip_path, extract_dir)
+        except (zipfile.BadZipFile, zlib.error, EOFError):
+            raise ValueError("That file isn't a valid .zip archive, or it is damaged.") from None
+        except (RuntimeError, NotImplementedError):  # what zipfile raises for these
+            raise ValueError("Password-protected or unusually compressed .zip files can't be "
+                             "scanned. Re-zip it without a password.") from None
 
         coverage: dict = {}
         findings = scan_path(extract_dir, scan_deps=True, reachability=True, coverage=coverage)

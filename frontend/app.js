@@ -572,7 +572,8 @@ function pausedUntil() {
     const b = $(ids.band);
     if (b) { b.innerHTML = `<span class="band-${band}">${band} risk</span>`; b.className = "score-band"; }
     const m = $(ids.meaning);
-    if (m) m.textContent = BAND_MEANING[band] || "";
+    if (m) m.textContent = (BAND_MEANING[band] || "") +
+      (band === "Medium" && score <= 30 ? " (any HIGH finding rates at least Medium, whatever the score)" : "");
     const sc = $(ids.scale);
     if (sc) sc.innerHTML = scaleHTML(score, band);
   }
@@ -1471,7 +1472,7 @@ function pausedUntil() {
     if (v && coverage) {
       const langs = Object.entries(coverage.languages || {}).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
       const skipped = Object.entries(coverage.skipped || {}).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(", ") || "none";
-      $("#sd-coverage-line").textContent = `${coverage.files_scanned} files scanned (${langs}). Skipped: ${skipped}.`;
+      $("#sd-coverage-line").textContent = `${coverage.files_scanned} file${coverage.files_scanned === 1 ? "" : "s"} scanned (${langs}). Skipped: ${skipped}.`;
       const ul = $("#sd-coverage-gaps"); ul.innerHTML = "";
       (coverage.not_inspected || []).forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.append(li); });
       $("#sd-coverage-note").textContent = coverage.note || "";
