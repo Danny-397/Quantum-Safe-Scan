@@ -158,6 +158,23 @@ def _pep508_fallback(text: str) -> list[tuple[str, str, int]]:
     return out
 
 
+# An exact npm version ("1.3.1", "=1.3.1", "v1.3.1-rc.0"). Ranges, tags and URLs
+# name no single version, so they record none and a lockfile can supply it.
+_NPM_EXACT = re.compile(r"^(?:=|v)?\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$")
+# Specs that point at a local folder, not the registry (a package linking itself
+# as ".", a workspace sibling). They are not third-party dependencies.
+_NPM_LOCAL = ("file:", "link:", "workspace:", "portal:")
+
+
+def _npm_version(spec: str) -> str | None:
+    """The exact version in an npm spec, "" if it names none, None if it is local."""
+    spec = spec.strip()
+    if spec in (".", "..") or spec.startswith(("./", "../", "/", "~/") + _NPM_LOCAL):
+        return None
+    m = _NPM_EXACT.match(spec)
+    return m.group(1) if m else ""
+
+
 def _parse_package_json(text: str) -> list[tuple[str, str, int]]:
     try:
         data = json.loads(text)
@@ -168,7 +185,9 @@ def _parse_package_json(text: str) -> list[tuple[str, str, int]]:
         deps = data.get(section, {})
         if isinstance(deps, dict):
             for name, ver in deps.items():
-                version = re.sub(r"^[\^~>=<\s]+", "", str(ver)) if ver else ""
+                version = _npm_version(str(ver)) if ver else ""
+                if version is None:
+                    continue
                 out.append((name, version, _line_of(text, f'"{name}"')))
     return out
 
@@ -251,7 +270,8 @@ def _parse_package_lock(text: str) -> list[tuple[str, str, int]]:
 
     # v2/v3: {"packages": {"node_modules/foo": {"version": "..."}}}
     for path, meta in (data.get("packages", {}) or {}).items():
-        if not path or not isinstance(meta, dict):
+        # "link" entries are local folders (a workspace, or the package itself).
+        if not path or not isinstance(meta, dict) or meta.get("link"):
             continue
         name = path.split("node_modules/")[-1]
         if name:
@@ -466,8 +486,14 @@ def scan_dependencies(root: str, exclude: list[str] | None = None) -> list[Findi
                 key = (ecosystem, pkg_name.lower())
                 cand = {"ecosystem": ecosystem, "name": pkg_name, "version": version,
                         "scope": scope, "info": info, "rel_path": rel_path, "line": lineno}
-                if _prefer(cand, records.get(key)):
+                cur = records.get(key)
+                if _prefer(cand, cur):
                     records[key] = cand
+                    cur, cand = cand, cur
+                # A manifest gives the scope, a lockfile the exact version
+                # installed: keep both when they come from different files.
+                if cand and cand["version"] and not cur["version"]:
+                    cur["version"] = cand["version"]
 
     findings: list[Finding] = []
     for rec in records.values():
