@@ -1,0 +1,2446 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-22T01:32:50.207383+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "QuantumSafe",
+          "version": "0.4.9"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "https://github.com/paramiko/paramiko"
+    },
+    "properties": [
+      {
+        "name": "quantumsafe:riskScore",
+        "value": "100"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-0",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 69
+          },
+          {
+            "location": "paramiko/agent.py",
+            "line": 53
+          },
+          {
+            "location": "paramiko/agent.py",
+            "line": 54
+          },
+          {
+            "location": "paramiko/auth_handler.py",
+            "line": 270
+          },
+          {
+            "location": "paramiko/auth_handler.py",
+            "line": 280
+          },
+          {
+            "location": "paramiko/client.py",
+            "line": 428
+          },
+          {
+            "location": "paramiko/client.py",
+            "line": 429
+          },
+          {
+            "location": "paramiko/client.py",
+            "line": 430
+          },
+          {
+            "location": "paramiko/client.py",
+            "line": 431
+          },
+          {
+            "location": "paramiko/client.py",
+            "line": 432
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 41
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 103
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 197
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 238
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 239
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 28
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 35
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 41
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 42
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 44
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 45
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 46
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 47
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 77
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 79
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 90
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 91
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 99
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 100
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 104
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 133
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 141
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 160
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 189
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 192
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 197
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 201
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 215
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 216
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 227
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 109
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 203
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 204
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 212
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 213
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 312
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 313
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 314
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 315
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 794
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 795
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 796
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 1320
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 1322
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 1323
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 21
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 287
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 5
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 103
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 104
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 109
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 113
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 143
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 27
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 154
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 160
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 169
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 178
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 196
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 199
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 206
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 209
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 216
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 17
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 86
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 124
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 125
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 126
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 131
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 132
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 133
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 9
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 18
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 55
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 94
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 104
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 108
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 135
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 138
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 140
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 146
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 150
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 165
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 167
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 184
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 185
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 197
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 198
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 232
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 233
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 234
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 235
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 236
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 239
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 240
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 257
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 272
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 50
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 128
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 129
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 174
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 206
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 276
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 285
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 289
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 293
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 296
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 329
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 343
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 385
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 386
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 397
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 399
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 488
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 489
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 495
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 613
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 620
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 82
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 89
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 90
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 93
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 105
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 112
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 117
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 121
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 128
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 40
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 503
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 517
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 34
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 40
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 137
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 138
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 149
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 160
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 165
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 168
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 171
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 180
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 182
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 188
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 198
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 202
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 205
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 208
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 214
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 413
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 416
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 429
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 455
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 462
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 469
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 472
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 541
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 4
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 60
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 61
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 42
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 117
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 118
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 183
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 184
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 209
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 210
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 860
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 861
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1110
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1118
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1119
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1121
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1131
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1160
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1176
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1183
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1210
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1215
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1232
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1243
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 120
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-1",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 70
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 97
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 226
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 227
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 244
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 271
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 197
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 243
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 97
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 316
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 317
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 318
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 319
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 320
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 321
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 14
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 147
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 13
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 186
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 200
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 247
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 273
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 177
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 363
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 608
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 617
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 37
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 217
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 224
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 231
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 238
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 246
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 248
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 249
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 250
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 258
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 262
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 266
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 267
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 268
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 274
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 276
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 283
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 293
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 297
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 299
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 300
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 301
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 309
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 313
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 317
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 318
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 319
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 332
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 336
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 338
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 345
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 355
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 359
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 361
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 362
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 363
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 374
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 378
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 382
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 383
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 384
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 390
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 392
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 399
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 409
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 439
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 564
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 591
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 598
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2",
+      "name": "ECC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 71
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 103
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 107
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 169
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 252
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 256
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 270
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 276
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 280
+          },
+          {
+            "location": "paramiko/ed25519key.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/ed25519key.py",
+            "line": 42
+          },
+          {
+            "location": "paramiko/ed25519key.py",
+            "line": 43
+          },
+          {
+            "location": "paramiko/ed25519key.py",
+            "line": 56
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 6
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 7
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 8
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 45
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 71
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 109
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 21
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 23
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 59
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 67
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 113
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 143
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 149
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 20
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 21
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 22
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 59
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 68
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 76
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 84
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 91
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 110
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 111
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 112
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 139
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 143
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 193
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 198
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 38
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 40
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 103
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 240
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 241
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 242
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 98
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 199
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 200
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 201
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 202
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 208
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 209
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 210
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 211
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 216
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 217
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 218
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 224
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 322
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 323
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 330
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 331
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 332
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 335
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 15
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 19
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 91
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 20
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 83
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 15
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 138
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 139
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 140
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 146
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 6
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 8
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 14
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 79
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 173
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 187
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 188
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 189
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 201
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 203
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 204
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 243
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 244
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 248
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 249
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 250
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 258
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 300
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 314
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 41
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 51
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 52
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 277
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 278
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 285
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 286
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 289
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 290
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 293
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 294
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 296
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 321
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 329
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 343
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 712
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 717
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 113
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 118
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 132
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 34
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 36
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 61
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 62
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 64
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 68
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 69
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 72
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 73
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 142
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 147
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 148
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 150
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 153
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 159
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 38
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 222
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 229
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 236
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 243
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 247
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 265
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 287
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 298
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 316
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 349
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 360
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 381
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 403
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 442
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 477
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 478
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 485
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 491
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 497
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 499
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 511
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 514
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 521
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 531
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/config.py",
+            "line": 31
+          },
+          {
+            "location": "paramiko/config.py",
+            "line": 449
+          },
+          {
+            "location": "paramiko/hostkeys.py",
+            "line": 25
+          },
+          {
+            "location": "paramiko/hostkeys.py",
+            "line": 294
+          },
+          {
+            "location": "paramiko/hostkeys.py",
+            "line": 299
+          },
+          {
+            "location": "paramiko/hostkeys.py",
+            "line": 300
+          },
+          {
+            "location": "paramiko/sftp_server.py",
+            "line": 26
+          },
+          {
+            "location": "paramiko/sftp_server.py",
+            "line": 83
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 192
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 194
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 289
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 290
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 1891
+          },
+          {
+            "location": "tests/test_packetizer.py",
+            "line": 25
+          },
+          {
+            "location": "tests/test_packetizer.py",
+            "line": 53
+          },
+          {
+            "location": "tests/test_packetizer.py",
+            "line": 83
+          },
+          {
+            "location": "tests/test_packetizer.py",
+            "line": 107
+          },
+          {
+            "location": "tests/test_sftp.py",
+            "line": 608
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 25
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 105
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-4",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 71
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 117
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-5",
+      "name": "Diffie-Hellman",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/kex_gex.py",
+            "line": 51
+          },
+          {
+            "location": "paramiko/kex_group14.py",
+            "line": 45
+          },
+          {
+            "location": "paramiko/kex_group16.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/kex_group16.py",
+            "line": 35
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 219
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 220
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 221
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 327
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 328
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 329
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 2273
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1111
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1122
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1123
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1132
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1161
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-6",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/pkey.py",
+            "line": 29
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 414
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 677
+          },
+          {
+            "location": "paramiko/sftp_server.py",
+            "line": 26
+          },
+          {
+            "location": "paramiko/sftp_server.py",
+            "line": 83
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 193
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 195
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 295
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 296
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 28
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 132
+          },
+          {
+            "location": "tests/test_sftp.py",
+            "line": 613
+          },
+          {
+            "location": "tests/test_sftp.py",
+            "line": 618
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 232
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1109
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1116
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1117
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1130
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1159
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-7",
+      "name": "DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Dilithium (ML-DSA)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-8",
+      "name": "3DES / Triple DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/pkey.py",
+            "line": 59
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 61
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 141
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 135
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 137
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 267
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "MEDIUM"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "AES-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 197 (AES), NIST SP 800-131A Rev. 2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-9",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 59
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 21
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 6
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 22
+          },
+          {
+            "location": "paramiko/kex_gex.py",
+            "line": 26
+          },
+          {
+            "location": "paramiko/kex_gex.py",
+            "line": 55
+          },
+          {
+            "location": "paramiko/kex_group14.py",
+            "line": 26
+          },
+          {
+            "location": "paramiko/kex_group14.py",
+            "line": 46
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 55
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 29
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 425
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 44
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 45
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 30
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 291
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 292
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "LOW"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 180-4 (SHA-2), FIPS 202 (SHA-3)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-0",
+      "name": "cryptography",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          },
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "DSA, Diffie-Hellman, ECC, RSA"
+        }
+      ],
+      "purl": "pkg:pypi/cryptography"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-1",
+      "name": "pynacl",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 15
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "ECC"
+        }
+      ],
+      "purl": "pkg:pypi/pynacl"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "lib-0",
+      "provides": [
+        "crypto-0",
+        "crypto-2",
+        "crypto-5",
+        "crypto-7"
+      ]
+    },
+    {
+      "ref": "lib-1",
+      "provides": [
+        "crypto-2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1005 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-22T01:32:55.262638+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "QuantumSafe",
+          "version": "0.4.9"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "https://github.com/bitcoinjs/bitcoinjs-lib"
+    },
+    "properties": [
+      {
+        "name": "quantumsafe:riskScore",
+        "value": "100"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-0",
+      "name": "secp256k1 (wallet keys)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package.json",
+            "line": 93
+          },
+          {
+            "location": "package.json",
+            "line": 107
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 2
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 9
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 20
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 39
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 61
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 70
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 113
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 140
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 2
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 10
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 22
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 26
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 11
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 24
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 28
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 32
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 36
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 1
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 34
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 37
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 38
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 4
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 11
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 21
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 27
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 460
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 608
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 611
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 712
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 716
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 5
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 18
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 38
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 142
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 194
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 280
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 295
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 306
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 313
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 336
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 347
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 368
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 378
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 399
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 409
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 728
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1219
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1220
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1450
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "A post-quantum output type once Bitcoin / Ethereum adopt one (BIP-360 is a draft); until then, never reuse an address"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA): candidates, not yet in either protocol"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 49
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 78
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 81
+          },
+          {
+            "location": "src/cjs/crypto.d.ts",
+            "line": 10
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 11
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 12
+          },
+          {
+            "location": "test/crypto.spec.ts",
+            "line": 11
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2",
+      "name": "ECC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 90
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 91
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 93
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 98
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 103
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 108
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 113
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 118
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 122
+          },
+          {
+            "location": "src/cjs/ecc_lib.cjs",
+            "line": 124
+          },
+          {
+            "location": "src/cjs/ecc_lib.d.ts",
+            "line": 1
+          },
+          {
+            "location": "src/cjs/ecc_lib.d.ts",
+            "line": 10
+          },
+          {
+            "location": "src/cjs/ecc_lib.d.ts",
+            "line": 20
+          },
+          {
+            "location": "src/cjs/types.d.ts",
+            "line": 33
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 42
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 43
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 45
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 50
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 55
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 60
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 65
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 70
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 74
+          },
+          {
+            "location": "src/esm/ecc_lib.js",
+            "line": 76
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 1
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 4
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 15
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 36
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 51
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 52
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 54
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 59
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 64
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 69
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 74
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 79
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 84
+          },
+          {
+            "location": "ts_src/ecc_lib.ts",
+            "line": 86
+          },
+          {
+            "location": "ts_src/types.ts",
+            "line": 82
+          },
+          {
+            "location": "test/address.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/address.spec.ts",
+            "line": 75
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/integration/addresses.spec.ts",
+            "line": 9
+          },
+          {
+            "location": "test/integration/bip32.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/integration/bip32.spec.ts",
+            "line": 8
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/integration/cltv.spec.ts",
+            "line": 10
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 4
+          },
+          {
+            "location": "test/integration/csv.spec.ts",
+            "line": 11
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 2
+          },
+          {
+            "location": "test/integration/payments.spec.ts",
+            "line": 34
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 4
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 25
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 26
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 708
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 739
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 823
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 888
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 893
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 1069
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 1074
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 11
+          },
+          {
+            "location": "test/integration/transactions.spec.ts",
+            "line": 15
+          },
+          {
+            "location": "test/payments.spec.ts",
+            "line": 2
+          },
+          {
+            "location": "test/payments.spec.ts",
+            "line": 78
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 3
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 17
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 18
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 65
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 168
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 188
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 224
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 274
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 330
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 363
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 394
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 655
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1075
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1084
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1107
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1116
+          },
+          {
+            "location": "test/psbt.spec.ts",
+            "line": 1308
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 50
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 73
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 91
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 100
+          },
+          {
+            "location": "src/cjs/crypto.cjs",
+            "line": 194
+          },
+          {
+            "location": "src/cjs/crypto.d.ts",
+            "line": 8
+          },
+          {
+            "location": "src/cjs/crypto.d.ts",
+            "line": 9
+          },
+          {
+            "location": "src/cjs/payments/p2wsh.cjs",
+            "line": 130
+          },
+          {
+            "location": "src/cjs/payments/p2wsh.cjs",
+            "line": 228
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 362
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 367
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 374
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 379
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 393
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 401
+          },
+          {
+            "location": "src/cjs/transaction.cjs",
+            "line": 443
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 8
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 10
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 19
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 28
+          },
+          {
+            "location": "src/esm/crypto.js",
+            "line": 122
+          },
+          {
+            "location": "src/esm/payments/p2wsh.js",
+            "line": 1
+          },
+          {
+            "location": "src/esm/payments/p2wsh.js",
+            "line": 89
+          },
+          {
+            "location": "src/esm/payments/p2wsh.js",
+            "line": 187
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 8
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 318
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 321
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 328
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 331
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 344
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 352
+          },
+          {
+            "location": "src/esm/transaction.js",
+            "line": 392
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 8
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 11
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 21
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 31
+          },
+          {
+            "location": "ts_src/crypto.ts",
+            "line": 135
+          },
+          {
+            "location": "ts_src/payments/p2wsh.ts",
+            "line": 1
+          },
+          {
+            "location": "ts_src/payments/p2wsh.ts",
+            "line": 101
+          },
+          {
+            "location": "ts_src/payments/p2wsh.ts",
+            "line": 208
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 8
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 407
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 411
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 419
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 423
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 439
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 448
+          },
+          {
+            "location": "ts_src/transaction.ts",
+            "line": 491
+          },
+          {
+            "location": "test/crypto.spec.ts",
+            "line": 8
+          },
+          {
+            "location": "test/crypto.spec.ts",
+            "line": 41
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 21
+          },
+          {
+            "location": "test/integration/taproot.spec.ts",
+            "line": 805
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "LOW"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 180-4 (SHA-2), FIPS 202 (SHA-3)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-0",
+      "name": "ecpair",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package.json",
+            "line": 93
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "secp256k1 (wallet keys)"
+        }
+      ],
+      "version": "3.0.0-rc.0",
+      "purl": "pkg:npm/ecpair@3.0.0-rc.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-1",
+      "name": "tiny-secp256k1",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package.json",
+            "line": 107
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "secp256k1 (wallet keys)"
+        }
+      ],
+      "version": "2.2.3",
+      "purl": "pkg:npm/tiny-secp256k1@2.2.3"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "lib-0",
+      "provides": [
+        "crypto-0"
+      ]
+    },
+    {
+      "ref": "lib-1",
+      "provides": [
+        "crypto-0"
+      ]
+    }
+  ]
+}
