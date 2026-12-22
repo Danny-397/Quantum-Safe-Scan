@@ -246,6 +246,51 @@ def test_npm_package_lock_is_transitive(tmp_path):
     assert "node-forge" in deps and "left-pad" not in deps
 
 
+def _npm_deps(tmp_path):
+    return {f.component: f for f in scan_path(str(tmp_path), scan_deps=True)
+            if f.origin == "dependency"}
+
+
+def test_npm_local_links_are_not_dependencies(tmp_path):
+    # A package that links itself (bitcoinjs-lib's own package.json does) or a
+    # local folder is not a registry dependency; "." must never become a version.
+    _write(tmp_path, "package.json",
+           '{"name": "bitcoinjs-lib", "devDependencies": {\n"bitcoinjs-lib": ".",\n'
+           '"node-forge": "file:../forge",\n"elliptic": "6.6.1"\n}}')
+    _write(tmp_path, "package-lock.json",
+           '{"packages": {"": {"name": "bitcoinjs-lib", "version": "7.0.5"},'
+           ' "node_modules/bitcoinjs-lib": {"resolved": "", "link": true},'
+           ' "node_modules/elliptic": {"version": "6.6.1"}}}')
+    deps = _npm_deps(tmp_path)
+    assert set(deps) == {"elliptic"}
+    assert deps["elliptic"].purl == "pkg:npm/elliptic@6.6.1"
+
+
+def test_npm_range_takes_the_lockfile_version(tmp_path):
+    # "^2.2.0" names no single version: the lockfile's exact 2.2.3 is what is
+    # installed, and the package stays direct because the manifest lists it.
+    _write(tmp_path, "package.json", '{"devDependencies": {"tiny-secp256k1": "^2.2.0"}}')
+    _write(tmp_path, "package-lock.json",
+           '{"packages": {"node_modules/tiny-secp256k1": {"version": "2.2.3"}}}')
+    dep = _npm_deps(tmp_path)["tiny-secp256k1"]
+    assert dep.scope == "direct"
+    assert dep.file_path == "package.json"
+    assert dep.version == "2.2.3"
+    assert dep.purl == "pkg:npm/tiny-secp256k1@2.2.3"
+
+
+def test_npm_versions_without_a_lockfile(tmp_path):
+    # Exact pins keep their version; a range alone records none rather than a
+    # guess, so the purl carries no version.
+    _write(tmp_path, "package.json",
+           '{"dependencies": {\n"node-forge": "=1.3.1",\n"elliptic": "^6.5.0",\n'
+           '"jsonwebtoken": "latest"\n}}')
+    deps = _npm_deps(tmp_path)
+    assert deps["node-forge"].purl == "pkg:npm/node-forge@1.3.1"
+    assert deps["elliptic"].version == "" and deps["elliptic"].purl == "pkg:npm/elliptic"
+    assert deps["jsonwebtoken"].purl == "pkg:npm/jsonwebtoken"
+
+
 def test_findings_carry_confidence(tmp_path):
     _write(tmp_path, "c.py", "from x import rsa\nk = rsa.generate_private_key()\n")
     findings = scan_path(str(tmp_path))
