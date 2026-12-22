@@ -5,6 +5,23 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.9] — 2026-12-21
+
+### Fixed
+- **Exact npm versions in the CBOM.** A `package.json` range such as `^2.2.0`
+  was recorded as version 2.2.0 even when the lockfile installs 2.2.3. A
+  version now comes from `package.json` only when it is exact; when a lockfile
+  lists the package, its installed version is used and the package stays
+  `direct`. A range with no lockfile gives a purl without a version instead of
+  a guess.
+- **Local links are not dependencies.** A package that links itself
+  (`"bitcoinjs-lib": "."` in its own `package.json`) or a local folder (`file:`, `link:`, `workspace:`) produced
+  purls like `pkg:npm/bitcoinjs-lib@.`. Those specs, and `package-lock.json`
+  link entries, are now skipped.
+- **Clear error for a private or missing repo.** `--repo` on a URL GitHub
+  will not serve now says the repository was not found, instead of printing
+  git's login prompt error.
+
 ## [0.4.8] — 2026-12-10
 
 ### Fixed
@@ -391,7 +408,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...HEAD
+[0.4.9]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.5...v0.4.6
