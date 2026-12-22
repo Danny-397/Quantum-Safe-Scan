@@ -1,0 +1,587 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-22T01:33:08.679798+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "QuantumSafe",
+          "version": "0.4.9"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "https://github.com/python-poetry/poetry"
+    },
+    "properties": [
+      {
+        "name": "quantumsafe:riskScore",
+        "value": "100"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-0",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "poetry.lock",
+            "line": 745
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-1",
+      "name": "ECC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "poetry.lock",
+            "line": 745
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2",
+      "name": "DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "poetry.lock",
+            "line": 745
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Dilithium (ML-DSA)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3",
+      "name": "Diffie-Hellman",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "poetry.lock",
+            "line": 745
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-4",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/poetry/publishing/hash_manager.py",
+            "line": 16
+          },
+          {
+            "location": "src/poetry/publishing/hash_manager.py",
+            "line": 28
+          },
+          {
+            "location": "src/poetry/publishing/uploader.py",
+            "line": 146
+          },
+          {
+            "location": "src/poetry/utils/cache.py",
+            "line": 51
+          },
+          {
+            "location": "tests/installation/test_executor.py",
+            "line": 1950
+          },
+          {
+            "location": "tests/publishing/test_hash_manager.py",
+            "line": 58
+          },
+          {
+            "location": "tests/publishing/test_hash_manager.py",
+            "line": 67
+          },
+          {
+            "location": "tests/repositories/fixtures/distribution_hashes.py",
+            "line": 18
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 101
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 107
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 150
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 214
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 219
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 239
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 442
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 527
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 528
+          },
+          {
+            "location": "tests/repositories/test_http_repository.py",
+            "line": 365
+          },
+          {
+            "location": "tests/repositories/test_http_repository.py",
+            "line": 413
+          },
+          {
+            "location": "tests/utils/test_helpers.py",
+            "line": 123
+          },
+          {
+            "location": "tests/utils/test_helpers.py",
+            "line": 124
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-5",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/poetry/utils/cache.py",
+            "line": 52
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 530
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 533
+          },
+          {
+            "location": "tests/integration/test_utils_vcs_git.py",
+            "line": 7
+          },
+          {
+            "location": "tests/integration/test_utils_vcs_git.py",
+            "line": 181
+          },
+          {
+            "location": "tests/repositories/link_sources/test_json.py",
+            "line": 113
+          },
+          {
+            "location": "tests/repositories/link_sources/test_json.py",
+            "line": 115
+          },
+          {
+            "location": "tests/repositories/link_sources/test_json.py",
+            "line": 123
+          },
+          {
+            "location": "tests/repositories/link_sources/test_json.py",
+            "line": 125
+          },
+          {
+            "location": "tests/utils/test_helpers.py",
+            "line": 106
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-6",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/poetry/masonry/builders/editable.py",
+            "line": 303
+          },
+          {
+            "location": "src/poetry/packages/locker.py",
+            "line": 10
+          },
+          {
+            "location": "src/poetry/packages/locker.py",
+            "line": 337
+          },
+          {
+            "location": "src/poetry/plugins/plugin_manager.py",
+            "line": 128
+          },
+          {
+            "location": "src/poetry/publishing/hash_manager.py",
+            "line": 17
+          },
+          {
+            "location": "src/poetry/publishing/hash_manager.py",
+            "line": 23
+          },
+          {
+            "location": "src/poetry/publishing/uploader.py",
+            "line": 147
+          },
+          {
+            "location": "src/poetry/repositories/http_repository.py",
+            "line": 519
+          },
+          {
+            "location": "src/poetry/utils/cache.py",
+            "line": 53
+          },
+          {
+            "location": "src/poetry/utils/cache.py",
+            "line": 210
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 221
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 256
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 296
+          },
+          {
+            "location": "tests/installation/test_chooser.py",
+            "line": 613
+          },
+          {
+            "location": "tests/packages/test_locker.py",
+            "line": 11
+          },
+          {
+            "location": "tests/packages/test_locker.py",
+            "line": 1579
+          },
+          {
+            "location": "tests/packages/test_locker.py",
+            "line": 1638
+          },
+          {
+            "location": "tests/packages/test_locker.py",
+            "line": 1721
+          },
+          {
+            "location": "tests/repositories/fixtures/distribution_hashes.py",
+            "line": 17
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 102
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 106
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 149
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 204
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 209
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 234
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 442
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 452
+          },
+          {
+            "location": "tests/repositories/fixtures/pypi.org/generate.py",
+            "line": 527
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 114
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 379
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 507
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 543
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 548
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 553
+          },
+          {
+            "location": "tests/repositories/test_legacy_repository.py",
+            "line": 580
+          },
+          {
+            "location": "tests/repositories/test_pypi_repository.py",
+            "line": 159
+          },
+          {
+            "location": "tests/utils/test_helpers.py",
+            "line": 69
+          },
+          {
+            "location": "tests/utils/test_helpers.py",
+            "line": 70
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "LOW"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 180-4 (SHA-2), FIPS 202 (SHA-3)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-0",
+      "name": "cryptography",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "poetry.lock",
+            "line": 745
+          },
+          {
+            "location": "poetry.lock",
+            "line": 745
+          },
+          {
+            "location": "poetry.lock",
+            "line": 745
+          },
+          {
+            "location": "poetry.lock",
+            "line": 745
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "transitive"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "DSA, Diffie-Hellman, ECC, RSA"
+        }
+      ],
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "lib-0",
+      "provides": [
+        "crypto-0",
+        "crypto-1",
+        "crypto-2",
+        "crypto-3"
+      ]
+    }
+  ]
+}

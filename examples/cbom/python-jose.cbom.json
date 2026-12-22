@@ -1,0 +1,1204 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-22T01:32:46.103845+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "QuantumSafe",
+          "version": "0.4.9"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "https://github.com/mpdavis/python-jose"
+    },
+    "properties": [
+      {
+        "name": "quantumsafe:riskScore",
+        "value": "100"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-0",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/backends/__init__.py",
+            "line": 4
+          },
+          {
+            "location": "jose/backends/__init__.py",
+            "line": 7
+          },
+          {
+            "location": "jose/backends/__init__.py",
+            "line": 9
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 7
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 260
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 265
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 291
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 292
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 293
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 294
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 296
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 359
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 4
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 5
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 7
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 120
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 176
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 253
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 10
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 11
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 12
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 32
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 33
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 34
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 55
+          },
+          {
+            "location": "jose/jwk.py",
+            "line": 6
+          },
+          {
+            "location": "jose/jwk.py",
+            "line": 36
+          },
+          {
+            "location": "jose/jwk.py",
+            "line": 37
+          },
+          {
+            "location": "jose/jwk.py",
+            "line": 39
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 149
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          },
+          {
+            "location": "requirements.txt",
+            "line": 2
+          },
+          {
+            "location": "tests/algorithms/test_HMAC.py",
+            "line": 28
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 6
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 11
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 17
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 25
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 255
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 258
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 263
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 268
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 275
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 279
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 282
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 286
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 290
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 293
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 305
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 311
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 319
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 323
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 332
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 338
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 369
+          },
+          {
+            "location": "tests/algorithms/test_RSA.py",
+            "line": 373
+          },
+          {
+            "location": "tests/algorithms/test_RSA_compat.py",
+            "line": 5
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 6
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 23
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 43
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 45
+          },
+          {
+            "location": "tests/test_backends.py",
+            "line": 4
+          },
+          {
+            "location": "tests/test_backends.py",
+            "line": 25
+          },
+          {
+            "location": "tests/test_backends.py",
+            "line": 43
+          },
+          {
+            "location": "tests/test_backends.py",
+            "line": 45
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 6
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 9
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 24
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 30
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 36
+          },
+          {
+            "location": "tests/test_firebase.py",
+            "line": 41
+          },
+          {
+            "location": "tests/test_jwe.py",
+            "line": 9
+          },
+          {
+            "location": "tests/test_jwe.py",
+            "line": 23
+          },
+          {
+            "location": "tests/test_jwe.py",
+            "line": 78
+          },
+          {
+            "location": "tests/test_jwe.py",
+            "line": 118
+          },
+          {
+            "location": "tests/test_jwe.py",
+            "line": 137
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 4
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 17
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 44
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 47
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 50
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 53
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 55
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 61
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 66
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 69
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 77
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 88
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 124
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 125
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 7
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 76
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 215
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 218
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 223
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 226
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 231
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 234
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 295
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 332
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 335
+          },
+          {
+            "location": "tests/test_jws.py",
+            "line": 339
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 213
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 99
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 126
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-1",
+      "name": "ECC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 84
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 93
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 94
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 95
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 98
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 102
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 178
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 179
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 180
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 190
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 77
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 141
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 13
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 14
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 15
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 38
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 39
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 40
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 41
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 148
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 151
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 152
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 153
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          },
+          {
+            "location": "requirements.txt",
+            "line": 3
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 106
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 111
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 173
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 176
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 213
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 238
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 13
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 16
+          },
+          {
+            "location": "tests/rfc/test_rfc7520.py",
+            "line": 53
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 25
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 28
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 64
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 103
+          },
+          {
+            "location": "tests/test_jwk.py",
+            "line": 126
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 139
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 145
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 3
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 26
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 27
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 28
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 31
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 32
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 33
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 87
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 92
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 95
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 96
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 100
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 106
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 112
+          },
+          {
+            "location": "jose/utils.py",
+            "line": 14
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 11
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 15
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 84
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 85
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 91
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 92
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 94
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 49
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 65
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 66
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 67
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 209
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-3 (SHA3-256) or SHA-256"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-4",
+      "name": "DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/utils.py",
+            "line": 150
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Dilithium (ML-DSA)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-5",
+      "name": "Diffie-Hellman",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "CRYSTALS-Kyber (ML-KEM)"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 203 (ML-KEM)"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-6",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 34
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 204
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 210
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 525
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 21
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 26
+          },
+          {
+            "location": "jose/backends/native.py",
+            "line": 21
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 121
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 75
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 78
+          },
+          {
+            "location": "jose/constants.py",
+            "line": 81
+          },
+          {
+            "location": "tests/algorithms/test_EC.py",
+            "line": 247
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 43
+          },
+          {
+            "location": "jose/backends/cryptography_backend.py",
+            "line": 217
+          },
+          {
+            "location": "jose/backends/ecdsa_backend.py",
+            "line": 41
+          },
+          {
+            "location": "jose/backends/rsa_backend.py",
+            "line": 133
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:risk",
+          "value": "LOW"
+        },
+        {
+          "name": "quantumsafe:recommendation",
+          "value": "SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term"
+        },
+        {
+          "name": "quantumsafe:nist",
+          "value": "FIPS 180-4 (SHA-2), FIPS 202 (SHA-3)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-0",
+      "name": "cryptography",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          },
+          {
+            "location": "requirements-dev.txt",
+            "line": 5
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "DSA, Diffie-Hellman, ECC, RSA"
+        }
+      ],
+      "version": "45.0.3",
+      "purl": "pkg:pypi/cryptography@45.0.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-1",
+      "name": "pycryptodome",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt",
+            "line": 1
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          },
+          {
+            "location": "requirements.txt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "DSA, Diffie-Hellman, ECC, RSA"
+        }
+      ],
+      "purl": "pkg:pypi/pycryptodome"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-2",
+      "name": "rsa",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt",
+            "line": 2
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "RSA"
+        }
+      ],
+      "purl": "pkg:pypi/rsa"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib-3",
+      "name": "ecdsa",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt",
+            "line": 3
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantumsafe:origin",
+          "value": "dependency"
+        },
+        {
+          "name": "quantumsafe:scope",
+          "value": "direct"
+        },
+        {
+          "name": "quantumsafe:risk",
+          "value": "HIGH"
+        },
+        {
+          "name": "quantumsafe:providesQuantumVulnerable",
+          "value": "ECC"
+        }
+      ],
+      "purl": "pkg:pypi/ecdsa"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "lib-0",
+      "provides": [
+        "crypto-0",
+        "crypto-1",
+        "crypto-4",
+        "crypto-5"
+      ]
+    },
+    {
+      "ref": "lib-1",
+      "provides": [
+        "crypto-0",
+        "crypto-1",
+        "crypto-4",
+        "crypto-5"
+      ]
+    },
+    {
+      "ref": "lib-2",
+      "provides": [
+        "crypto-0"
+      ]
+    },
+    {
+      "ref": "lib-3",
+      "provides": [
+        "crypto-1"
+      ]
+    }
+  ]
+}

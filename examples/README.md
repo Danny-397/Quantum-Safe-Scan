@@ -31,3 +31,8 @@ appears at all:
 quantumsafe scan --path wrapped_crypto.py            # direct calls only
 quantumsafe scan --path wrapped_crypto.py --taint    # + the wrapper blast radius
 ```
+
+## Sample CBOMs
+
+[`cbom/`](cbom/) has CycloneDX 1.6 CBOMs from scans of four real open-source
+repositories, including one with a transitive dependency from a lockfile.
