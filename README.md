@@ -696,7 +696,7 @@ jobs:
           # baseline: quantumsafe-baseline.json
           # fail-on-new: "true"
 
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: quantumsafe.sarif
           category: quantumsafe
