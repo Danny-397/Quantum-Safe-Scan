@@ -5,6 +5,11 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Fixed
+- **Each CBOM location listed once.** A library that provides several
+  algorithms (`cryptography` provides RSA, ECC, DSA and DH) repeated its
+  manifest or lockfile line once per algorithm in `evidence.occurrences`.
+
 ## [0.4.9] — 2026-12-21
 
 ### Fixed

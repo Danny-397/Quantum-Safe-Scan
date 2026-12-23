@@ -75,6 +75,19 @@ def test_cbom_includes_dependency_libraries(tmp_path):
         assert all(ref in crypto_refs for ref in dep["provides"])
 
 
+def test_cbom_lists_each_location_once(tmp_path):
+    # cryptography provides RSA, ECC, DSA and DH: four findings on the same
+    # requirements.txt line, but the library's evidence lists that line once.
+    _write(tmp_path, "requirements.txt", "cryptography==42.0.5\n")
+    report = build_report(scan_path(str(tmp_path), scan_deps=True), str(tmp_path))
+    cbom = json.loads(to_cbom(report))
+
+    lib = next(c for c in cbom["components"] if c["name"] == "cryptography")
+    assert lib["evidence"]["occurrences"] == [{"location": "requirements.txt", "line": 1}]
+    provided = next(d["provides"] for d in cbom["dependencies"] if d["ref"] == lib["bom-ref"])
+    assert len(provided) >= 4
+
+
 def test_badge_svg(tmp_path):
     _write(tmp_path, "c.py", "import hashlib\nh = hashlib.md5(b'x')\n")
     report = build_report(scan_path(str(tmp_path)), str(tmp_path))

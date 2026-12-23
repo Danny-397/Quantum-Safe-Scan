@@ -546,6 +546,18 @@ _CBOM_PRIMITIVE = {
 }
 
 
+def _unique(occ: list[dict]) -> list[dict]:
+    """CBOM occurrences with repeated (location, line) pairs dropped, order kept."""
+    seen: set[tuple] = set()
+    out: list[dict] = []
+    for o in occ:
+        key = (o["location"], o["line"])
+        if key not in seen:
+            seen.add(key)
+            out.append(o)
+    return out
+
+
 def to_cbom(report: dict) -> str:
     """Render findings as a CycloneDX 1.6 Cryptography Bill of Materials (CBOM).
 
@@ -582,7 +594,7 @@ def to_cbom(report: dict) -> str:
                     "nistQuantumSecurityLevel": 0 if f["risk_level"] == RISK_HIGH else 1,
                 },
             },
-            "evidence": {"occurrences": g["occ"]},
+            "evidence": {"occurrences": _unique(g["occ"])},
             "properties": [
                 {"name": "quantumsafe:risk", "value": f["risk_level"]},
                 {"name": "quantumsafe:recommendation", "value": f["recommendation"]},
@@ -617,7 +629,9 @@ def to_cbom(report: dict) -> str:
             "type": "library",
             "bom-ref": ref,
             "name": lib["component"],
-            "evidence": {"occurrences": lib["occ"]},
+            # A library has one finding per algorithm it provides, all at the
+            # same manifest line; list that location once.
+            "evidence": {"occurrences": _unique(lib["occ"])},
             "properties": [
                 {"name": "quantumsafe:origin", "value": "dependency"},
                 {"name": "quantumsafe:scope", "value": lib["scope"] or "direct"},
