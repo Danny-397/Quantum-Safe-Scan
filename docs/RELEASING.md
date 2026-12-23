@@ -72,7 +72,7 @@ Consumers then use it as:
   with:
     path: .
     fail-on-high: "true"
-- uses: github/codeql-action/upload-sarif@v3
+- uses: github/codeql-action/upload-sarif@v4
   with:
     sarif_file: quantumsafe.sarif
 ```
