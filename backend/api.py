@@ -86,6 +86,10 @@ def _maybe_send_alert(user: User, scan, report: dict) -> None:
     """Email the user when a scan finds HIGH-risk findings (if they opted in)."""
     if not user.alert_on_high or report["summary"]["high"] == 0:
         return
+    # Anyone can register someone else's address, and an imported report's text
+    # goes into this email: without this check the API would send strangers spam.
+    if not user.email_verified:
+        return
     from flask import current_app
     s = report["summary"]
     dashboard = current_app.config["DASHBOARD_URL"]
@@ -104,6 +108,17 @@ def _maybe_send_alert(user: User, scan, report: dict) -> None:
     )
 
 
+def _count(value) -> int:
+    """A non-negative integer that fits the database's INTEGER column."""
+    return max(0, min(2**31 - 1, int(value or 0)))
+
+
+def _csv_cell(value) -> str:
+    """Text that a spreadsheet will not run as a formula (file names are untrusted)."""
+    text = str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
 def _sanitize_report(report: dict) -> dict:
     """Validate + clamp a CLI-supplied report to safe shapes/sizes before storing."""
     if not isinstance(report, dict):
@@ -118,23 +133,23 @@ def _sanitize_report(report: dict) -> dict:
             continue
         findings.append({
             "file_path": str(f.get("file_path", ""))[:1024],
-            "line_number": int(f.get("line_number", 0) or 0),
+            "line_number": _count(f.get("line_number")),
             "algorithm": str(f.get("algorithm", ""))[:64],
             "risk_level": str(f.get("risk_level", "LOW"))[:10],
-            "recommendation": str(f.get("recommendation", "")),
+            "recommendation": str(f.get("recommendation", ""))[:4000],
             "nist_reference": str(f.get("nist_reference", ""))[:255],
             "complexity": str(f.get("complexity", ""))[:10],
             "family": str(f.get("family", ""))[:32],
-            "why": str(f.get("why", "")),
+            "why": str(f.get("why", ""))[:4000],
         })
     return {
         "target": str(report.get("target", "CLI scan"))[:1024],
         "risk_score": max(0, min(100, int(report.get("risk_score", 0) or 0))),
         "risk_band": str(report.get("risk_band", "Low"))[:20],
         "summary": {
-            "high": int(summary.get("high", 0) or 0),
-            "medium": int(summary.get("medium", 0) or 0),
-            "low": int(summary.get("low", 0) or 0),
+            "high": _count(summary.get("high")),
+            "medium": _count(summary.get("medium")),
+            "low": _count(summary.get("low")),
         },
         "findings": findings,
         **({"coverage": cov} if (cov := _sanitize_coverage(report.get("coverage"))) else {}),
@@ -295,10 +310,10 @@ def _render_export(report: dict, fmt: str, filename_base: str):
         writer.writerow(["file_path", "line_number", "algorithm", "risk_level",
                          "recommendation", "nist_reference", "complexity"])
         for f in findings:
-            writer.writerow([f.get("file_path", ""), f.get("line_number", 0),
-                             f.get("algorithm", ""), f.get("risk_level", ""),
-                             f.get("recommendation", ""), f.get("nist_reference", ""),
-                             f.get("complexity", "")])
+            writer.writerow([_csv_cell(f.get("file_path", "")), f.get("line_number", 0),
+                             *(_csv_cell(f.get(k, "")) for k in (
+                                 "algorithm", "risk_level", "recommendation",
+                                 "nist_reference", "complexity"))])
         return Response(
             buf.getvalue(), mimetype="text/csv",
             headers={"Content-Disposition": f"attachment; filename={filename_base}.csv"},
@@ -494,7 +509,10 @@ def demo_scan():
         return jsonify({"error": "Snippet too large for the demo (50 KB max). "
                                  "Use the CLI or sign up to scan whole repos."}), 413
 
-    fname = os.path.basename(data.get("filename") or "snippet.py")  # no traversal
+    fname = data.get("filename")
+    if not isinstance(fname, str) or len(fname) > 200 or not fname.isprintable():
+        fname = "snippet.py"
+    fname = os.path.basename(fname)  # no traversal
     if os.path.splitext(fname)[1].lower() not in EXT_TO_LANG:
         fname = "snippet.py"
     with tempfile.TemporaryDirectory() as tmp:

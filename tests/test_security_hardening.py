@@ -217,3 +217,67 @@ def test_missing_or_private_repo_gets_a_clear_message(client, monkeypatch):
         returncode=128, stderr="fatal: could not read Username for 'https://github.com'"))
     resp = client.post("/api/v1/scan", json={"repo_url": "https://github.com/a/missing"})
     assert resp.status_code == 400 and "Repository not found" in resp.get_json()["error"]
+
+
+def _login(client, email, password):
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    return r.get_json()["token"]
+
+
+def test_password_reset_signs_out_old_sessions_and_verifies_the_address(client, monkeypatch):
+    email = _register(client)
+    old = _login(client, email, "password123")
+    head = {"Authorization": f"Bearer {old}"}
+    assert client.get("/api/v1/auth/me", headers=head).status_code == 200
+    r = client.post("/api/v1/auth/reset", json={
+        "token": _reset_token(client, monkeypatch, email), "password": "newpassword456"})
+    assert r.status_code == 200
+    assert client.get("/api/v1/auth/me", headers=head).status_code == 401
+    new = _login(client, email, "newpassword456")
+    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {new}"})
+    assert me.status_code == 200 and me.get_json()["user"]["email_verified"] is True
+
+
+def test_alert_mail_only_goes_to_verified_addresses(app, monkeypatch):
+    import types
+
+    import api
+    sent = []
+    monkeypatch.setattr(api, "send_email", lambda subject, to, body: sent.append(to))
+    report = {"summary": {"high": 3, "medium": 0, "low": 0}, "target": "t",
+              "risk_score": 90, "risk_band": "High"}
+    with app.app_context():
+        for verified in (False, True):
+            user = types.SimpleNamespace(alert_on_high=True, email_verified=verified, email=f"{verified}@x.com")
+            api._maybe_send_alert(user, types.SimpleNamespace(id=1), report)
+    assert sent == ["True@x.com"]
+
+
+def test_imported_numbers_are_clamped_and_csv_formulas_are_text():
+    import api
+    assert api._count(10**30) == 2**31 - 1 and api._count(-5) == 0 and api._count(None) == 0
+    assert api._csv_cell('=HYPERLINK("http://evil")').startswith("'=")
+    assert api._csv_cell("src/app.py") == "src/app.py"
+
+
+@pytest.mark.parametrize("name", [5, ["a"], "a\x00.py", "x" * 5000 + ".py"])
+def test_demo_scan_survives_a_bad_filename(client, name):
+    assert client.post("/api/v1/demo-scan", json={"code": "x = 1", "filename": name}).status_code == 200
+
+
+def test_symlinks_out_of_a_scanned_repo_are_not_followed(tmp_path):
+    from cli.callgraph import cross_file_taint
+    from cli.dependencies import scan_dependencies
+    from cli.scanner import scan_path
+
+    secret = tmp_path / "outside.py"
+    secret.write_text("import hashlib\nhashlib.md5(b'x')\n")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "ok.py").write_text("import hashlib\nhashlib.md5(b'x')\n")
+    (repo / "link.py").symlink_to(secret)
+    (repo / "endless.py").symlink_to("/dev/zero")
+    (repo / "requirements.txt").symlink_to("/dev/zero")
+    assert {f.file_path for f in scan_path(str(repo))} == {"ok.py"}
+    scan_dependencies(str(repo))
+    cross_file_taint(str(repo))

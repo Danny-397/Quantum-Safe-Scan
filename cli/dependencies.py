@@ -24,8 +24,11 @@ from .scanner import (
     _ALGO_INFO,
     _SKIP_DIRS,
     Finding,
+    _inside,
     _is_excluded,
 )
+
+_MAX_MANIFEST_BYTES = 10_000_000  # real lockfiles reach a few MB; nothing legitimate is bigger
 
 
 # --------------------------------------------------------------------------- #
@@ -473,6 +476,8 @@ def scan_dependencies(root: str, exclude: list[str] | None = None) -> list[Findi
             if _is_excluded(rel_path, exclude):
                 continue
             try:
+                if not _inside(abs_path, root) or os.path.getsize(abs_path) > _MAX_MANIFEST_BYTES:
+                    continue
                 with open(abs_path, "r", encoding="utf-8", errors="ignore") as fh:
                     text = fh.read()
             except OSError:

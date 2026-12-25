@@ -675,7 +675,7 @@ def to_badge_svg(report: dict) -> str:
     band = report["risk_band"]
     color = {"Low": "#00FF88", "Medium": "#FFB800", "High": "#FF4444", "Critical": "#FF4444"}.get(band, "#888")
     label = "quantum risk"
-    value = f"{score}/100 {band}"
+    value = html.escape(f"{score}/100 {band}")
     # Approximate text widths (~6.5px/char + padding).
     lw = int(len(label) * 6.5) + 12
     vw = int(len(value) * 6.5) + 14

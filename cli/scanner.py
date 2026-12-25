@@ -792,6 +792,17 @@ def _count(stats: dict | None, group: str, key: str) -> None:
         bucket[key] = bucket.get(key, 0) + 1
 
 
+def _inside(abs_path: str, root: str) -> bool:
+    """True for a regular file that really lives under ``root``.
+
+    A scanned repository is untrusted and can contain symlinks. One pointing at
+    /dev/zero reads forever (its size is 0, so the size cap passes it), and one
+    pointing at /etc or /proc would scan this machine instead of the repository.
+    """
+    real, base = os.path.realpath(abs_path), os.path.realpath(root)
+    return os.path.isfile(real) and os.path.commonpath([real, base]) == base
+
+
 def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
               taint: bool = False, stats: dict | None = None) -> list[Finding]:
     """Scan one file. ``stats``, when given, records whether the file was
@@ -925,6 +936,9 @@ def scan_path(path: str, exclude: list[str] | None = None,
                 rel_path = os.path.relpath(abs_path, path).replace(os.sep, "/")
                 if _is_excluded(rel_path, exclude):
                     _count(coverage, "skipped", "excluded")
+                    continue
+                if not _inside(abs_path, path):
+                    _count(coverage, "skipped", "unreadable")
                     continue
                 findings.extend(scan_file(abs_path, rel_path, mask_strings, taint, coverage))
 

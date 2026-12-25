@@ -17,6 +17,7 @@ import threading
 from flask import Blueprint, current_app, g, jsonify, redirect, request, url_for
 from flask_jwt_extended import (
     create_access_token,
+    get_jwt,
     get_jwt_identity,
     jwt_required,
     verify_jwt_in_request,
@@ -109,11 +110,23 @@ def send_email(subject: str, recipient: str, body: str) -> None:
 
 
 def current_user() -> User | None:
-    """Resolve the User from a verified JWT identity."""
+    """Resolve the User from a verified JWT identity.
+
+    The token must carry the current password's stamp, so resetting a password
+    signs out every session opened with the old one, a thief's included.
+    """
     identity = get_jwt_identity()
     if identity is None:
         return None
-    return db.session.get(User, int(identity))
+    user = db.session.get(User, int(identity))
+    if user is None or get_jwt().get("pw") != _password_stamp(user):
+        return None
+    return user
+
+
+def _access_token(user: User) -> str:
+    return create_access_token(identity=str(user.id),
+                               additional_claims={"pw": _password_stamp(user)})
 
 
 def optional_user() -> User | None:
@@ -209,7 +222,7 @@ def register():
         f"Welcome to QuantumSafe!\n\nVerify your email:\n{verify_url}\n",
     )
 
-    token = create_access_token(identity=str(user.id))
+    token = _access_token(user)
     return jsonify({
         "token": token,
         "user": user.to_dict(),
@@ -228,7 +241,7 @@ def login():
     if user is None or not verify_password(password, user.password_hash):
         return jsonify({"error": "Invalid email or password."}), 401
 
-    token = create_access_token(identity=str(user.id))
+    token = _access_token(user)
     return jsonify({"token": token, "user": user.to_dict()})
 
 
@@ -286,6 +299,7 @@ def reset_password():
     if user is None or claims.get("pw") != _password_stamp(user):
         return jsonify({"error": "Invalid reset link."}), 400
     user.password_hash = hash_password(password)
+    user.email_verified = True  # the link was emailed, so opening it proves the address
     db.session.commit()
     return jsonify({"message": "Password updated. You can now sign in."})
 

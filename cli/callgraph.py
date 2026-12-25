@@ -278,7 +278,7 @@ class CallGraph:
 
 
 def _collect_python_sources(root: str) -> dict[str, str]:
-    from .scanner import _SKIP_DIRS
+    from .scanner import _MAX_FILE_BYTES, _SKIP_DIRS, _inside
     files: dict[str, str] = {}
     for dir_root, dirs, names in os.walk(root):
         dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
@@ -288,6 +288,8 @@ def _collect_python_sources(root: str) -> dict[str, str]:
             abs_path = os.path.join(dir_root, name)
             rel = os.path.relpath(abs_path, root).replace(os.sep, "/")
             try:
+                if not _inside(abs_path, root) or os.path.getsize(abs_path) > _MAX_FILE_BYTES:
+                    continue
                 with open(abs_path, "r", encoding="utf-8", errors="ignore") as fh:
                     files[rel] = fh.read()
             except OSError:
