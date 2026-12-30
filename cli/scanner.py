@@ -800,7 +800,10 @@ def _inside(abs_path: str, root: str) -> bool:
     pointing at /etc or /proc would scan this machine instead of the repository.
     """
     real, base = os.path.realpath(abs_path), os.path.realpath(root)
-    return os.path.isfile(real) and os.path.commonpath([real, base]) == base
+    try:
+        return os.path.isfile(real) and os.path.commonpath([real, base]) == base
+    except ValueError:  # Windows: the link points at another drive
+        return False
 
 
 def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,

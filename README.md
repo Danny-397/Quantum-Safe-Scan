@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
   <a href="https://doi.org/10.5281/zenodo.23843488"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23843488-5b73e8?style=flat-square" alt="DOI 10.5281/zenodo.23843488"></a>
   <br>
-  <img src="https://img.shields.io/badge/tests-647%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="647 tests passing">
+  <img src="https://img.shields.io/badge/tests-648%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="648 tests passing">
   <a href="benchmark/RESULTS-precision-current.md"><img src="https://img.shields.io/badge/real--code%20precision-95%25-3fb950?style=flat-square" alt="95% precision on a random sample of real-code findings"></a>
   <a href="benchmark/README.md#recall-on-real-code-recall_samplepy"><img src="https://img.shields.io/badge/held--out%20recall-88%25-3fb950?style=flat-square" alt="88% recall on held-out real code"></a>
   <img src="https://img.shields.io/badge/SARIF%202.1.0-schema--validated-3fb950?style=flat-square" alt="SARIF schema-validated">
@@ -710,7 +710,7 @@ jobs:
 | `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
 | `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
 | `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
-| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.9` |
+| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.10` |
 
 Pin to a released tag rather than `@main` once one exists — `@main` moves under
 you, which is the same class of problem as an unpinned linter.
@@ -843,7 +843,7 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 647 tests; in-memory DB, no setup
+pytest -q                     # 648 tests; in-memory DB, no setup
 ```
 
 Seed a demo account so the dashboard is populated:
