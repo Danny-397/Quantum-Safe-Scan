@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.11] — 2026-12-29
+
 ### Security
 - **Reports are no longer written through a link in the scanned folder.** A
   repository can contain a symbolic link with the same name as the report, or
@@ -12,6 +14,12 @@ All notable changes to QuantumSafe are documented here. This project follows
   link pointed to. `--output` now stops with an error (exit code 2) when a link
   inside the scanned folder, or inside the checkout in GitHub Actions, leads
   the report elsewhere. Your own links outside those folders still work.
+  One case is not covered: outside GitHub Actions, if you scan only a subfolder
+  of a repository you do not trust and write the report somewhere else in that
+  same repository, links there are not checked. Scan the whole repository or
+  write the report outside it. Upgrade if you scan repositories you do not
+  trust. If your workflow pins the GitHub Action's `version` input to an older
+  release, change it to `0.4.11`; without a pin the Action installs the latest.
 
 ### Fixed
 - **Oversized dependency files show up in the coverage section.** A manifest
@@ -449,7 +457,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.11...HEAD
+[0.4.11]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...v0.4.11
 [0.4.10]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...v0.4.10
 [0.4.9]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.7...v0.4.8
