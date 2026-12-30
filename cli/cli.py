@@ -65,6 +65,24 @@ def cmd_auth(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- #
 
 
+def _through_link(output: str, root: str) -> bool:
+    """True if ``output`` lies under ``root`` but a link there sends it elsewhere.
+
+    A scanned repository is untrusted: it can contain a link named like the
+    report, or like a folder on the way to it, and writing the report would
+    then overwrite the link's target. Links outside ``root`` are the user's own.
+    """
+    real_root = os.path.normcase(os.path.realpath(root))
+    path = os.path.abspath(output)
+    parent = os.path.dirname(path)
+    while os.path.normcase(os.path.realpath(parent)) != real_root:
+        if parent == os.path.dirname(parent):
+            return False  # reached the top: not under root
+        parent = os.path.dirname(parent)
+    expected = os.path.join(real_root, os.path.relpath(path, parent))
+    return os.path.normcase(os.path.realpath(output)) != os.path.normcase(expected)
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
     chosen = [n for n in ("path", "repo", "url", "urls", "ssh") if getattr(args, n, None)]
     if len(chosen) != 1:
@@ -165,6 +183,14 @@ def cmd_scan(args: argparse.Namespace) -> int:
             print("Error: --output must end in .json, .cbom.json, .html, .sarif, or .svg",
                   file=sys.stderr)
             return 2
+        # In GitHub Actions the whole checkout is untrusted, even when only a
+        # subfolder of it (or a live host) is scanned.
+        for root in (args.path, os.environ.get("GITHUB_WORKSPACE")):
+            if root and _through_link(args.output, root):
+                print(f"Error: {args.output} goes through a link inside {root}; "
+                      "not writing the report there. Choose another --output.",
+                      file=sys.stderr)
+                return 2
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(content)
         print(f"Report written to {args.output}")
