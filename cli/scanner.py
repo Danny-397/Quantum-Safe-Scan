@@ -953,7 +953,7 @@ def scan_path(path: str, exclude: list[str] | None = None,
 
     if scan_deps and os.path.isdir(path):
         from .dependencies import scan_dependencies
-        findings.extend(scan_dependencies(path, exclude=exclude))
+        findings.extend(scan_dependencies(path, exclude=exclude, coverage=coverage))
 
     findings = _dedupe(findings)
     for f in findings:

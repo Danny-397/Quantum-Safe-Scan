@@ -5,6 +5,24 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Security
+- **Reports are no longer written through a link in the scanned folder.** A
+  repository can contain a symbolic link with the same name as the report, or
+  as a folder on the way to it. Writing the report then overwrote whatever the
+  link pointed to. `--output` now stops with an error (exit code 2) when a link
+  inside the scanned folder, or inside the checkout in GitHub Actions, leads
+  the report elsewhere. Your own links outside those folders still work.
+
+### Fixed
+- **Oversized dependency files show up in the coverage section.** A manifest
+  or lockfile skipped for being over 10 MB was left out without a word; it is
+  now counted as `manifest_too_large`.
+
+### Changed
+- The package metadata names its license as the SPDX expression `MIT`, which
+  replaces a form setuptools is removing. Building from source needs
+  setuptools 77 or newer.
+
 ## [0.4.10] — 2026-12-29
 
 ### Security

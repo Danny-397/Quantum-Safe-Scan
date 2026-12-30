@@ -1,84 +1,58 @@
 # Releasing QuantumSafe
 
-The steps to cut a release, publish to PyPI, and list the GitHub Action on the
-Marketplace. Steps that need your credentials (PyPI token, GitHub UI) are marked
-🔑 — run those yourself; everything else is scripted and reproducible.
+**Pushing a `v*` tag publishes to PyPI straight away.** Creating a GitHub release
+creates the tag, so it does the same. There is no approval step, and PyPI never
+accepts the same version twice.
 
-## 0. Pre-flight (already done for 0.2.0)
+## 1. Version-bump pull request
 
-- [x] Version bumped in `pyproject.toml` and `cli/__init__.py` (0.2.0).
-- [x] `CHANGELOG.md` has a dated `[0.2.0]` section.
-- [x] Full test suite green: `python -m pytest -q` (97 passing).
-- [x] Benchmarks reproduce: `python benchmark/evaluate.py` (100% precision) and
-      `python benchmark/seeded.py` (100% recall).
+Change the version in every place that names it:
 
-## 1. Build and validate the distribution
+| File | What to change |
+| --- | --- |
+| `pyproject.toml` | `version` |
+| `cli/__init__.py` | `__version__` |
+| `CITATION.cff` | `version` and `date-released` |
+| `action.yml` | the example in the `version` input's description |
+| `README.md` | the same example in the Action table |
+| `CHANGELOG.md` | move the `[Unreleased]` entries under `[X.Y.Z] — date`, and update the compare links at the bottom |
+
+If the release adds tests, `python tools/check_test_count.py --fix` updates the
+counts in `README.md` and `docs/TECHNICAL_REPORT.md`; CI fails when they are wrong.
+
+Check the build, then merge once CI is green:
 
 ```bash
 rm -rf dist build *.egg-info
-python -m build            # produces dist/*.whl and dist/*.tar.gz
-python -m twine check dist/*   # metadata must PASS
+python -m build
+python -m twine check dist/*
 ```
 
-Sanity-check the artifact in a throwaway environment:
+## 2. Publish
+
+If the merge and the release fall on different days, correct the date in
+`CHANGELOG.md` and `CITATION.cff` first. Then, with that version's changelog
+section saved as `notes.md`:
 
 ```bash
-python -m venv /tmp/qsvenv
-/tmp/qsvenv/bin/pip install dist/quantumsafe_scan-0.2.0-py3-none-any.whl
-/tmp/qsvenv/bin/quantumsafe version     # -> quantumsafe 0.2.0
+gh release create vX.Y.Z --target main --title "vX.Y.Z" --notes-file notes.md
 ```
 
-## 2. 🔑 Publish to PyPI
+The tag starts [`publish.yml`](../.github/workflows/publish.yml), which builds the
+package and uploads it with PyPI trusted publishing, so no token is needed.
 
-You need a PyPI API token (https://pypi.org/manage/account/token/). Test on
-TestPyPI first if you like:
+## 3. Check the install
+
+Once the "Publish to PyPI" run is green, in a fresh virtual environment:
 
 ```bash
-# optional dry run
-python -m twine upload --repository testpypi dist/*
-
-# real publish
-python -m twine upload dist/*
+pip install --no-cache-dir quantumsafe-scan==X.Y.Z
+quantumsafe version
 ```
 
-`quantumsafe-scan` is already registered on PyPI (0.1.0 is live), so this uploads
-0.2.0 as a new release. Verify: `pip install --upgrade quantumsafe-scan`.
+## 4. Update the DOI
 
-## 3. 🔑 Tag and create the GitHub release
-
-```bash
-git tag -a v0.2.0 -m "QuantumSafe 0.2.0"
-git push origin v0.2.0
-```
-
-Then on GitHub → **Releases → Draft a new release**, choose tag `v0.2.0`, title
-"QuantumSafe 0.2.0", and paste the `[0.2.0]` section of `CHANGELOG.md` as the
-notes.
-
-## 4. 🔑 List the GitHub Action on the Marketplace
-
-`action.yml` lives at the repo root with `name`, `description`, and `branding`
-(shield / blue) — the fields the Marketplace requires. To list it:
-
-1. Open the `v0.2.0` release draft (step 3).
-2. Check **"Publish this Action to the GitHub Marketplace."**
-3. Accept the agreement, pick a category (**Code quality** / **Security**), and
-   publish.
-
-Consumers then use it as:
-
-```yaml
-- uses: Danny-397/Quantum-Safe-Scan@v0.2.0
-  with:
-    path: .
-    fail-on-high: "true"
-- uses: github/codeql-action/upload-sarif@v4
-  with:
-    sarif_file: quantumsafe.sarif
-```
-
-## 5. Post-release
-
-- [ ] Confirm the PyPI page shows 0.2.0 and the README renders.
-- [ ] Confirm `uses: Danny-397/Quantum-Safe-Scan@v0.2.0` resolves in a test repo.
-- [ ] Move the `[0.2.0]` heading's link target if the tag URL changes.
+Zenodo archives each GitHub release and gives it its own DOI, sometimes after a
+delay. <https://zenodo.org/api/records/23843488> leads to the newest version; when it
+shows the new one, put that DOI in the README's "Citing" section with a small
+pull request. The all-versions DOI in the badge and `CITATION.cff` stays the same.

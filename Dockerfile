@@ -9,7 +9,7 @@ RUN apt-get update \
 WORKDIR /app
 
 # Install the shared scanner package first (better layer caching).
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE ./
 COPY cli/ ./cli/
 RUN pip install --no-cache-dir -e .
 

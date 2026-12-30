@@ -24,6 +24,7 @@ from .scanner import (
     _ALGO_INFO,
     _SKIP_DIRS,
     Finding,
+    _count,
     _inside,
     _is_excluded,
 )
@@ -453,7 +454,8 @@ def _purl(ecosystem: str, name: str, version: str, info: dict) -> str:
     return purl
 
 
-def scan_dependencies(root: str, exclude: list[str] | None = None) -> list[Finding]:
+def scan_dependencies(root: str, exclude: list[str] | None = None,
+                      coverage: dict | None = None) -> list[Finding]:
     """Parse dependency manifests + lockfiles under ``root`` and flag crypto packages.
 
     Manifests (requirements.txt, package.json, go.mod, …) contribute *direct*
@@ -461,6 +463,7 @@ def scan_dependencies(root: str, exclude: list[str] | None = None) -> list[Findi
     the *transitive* closure. A package seen in both keeps its direct record.
     Returns one dependency-origin :class:`Finding` per (package, primitive), with
     ``component``, ``version``, ``purl`` and ``scope`` populated for the CBOM.
+    ``coverage``, when given, counts manifests skipped for their size.
     """
     # Collect the best record per (ecosystem, lowercased name).
     records: dict[tuple[str, str], dict] = {}
@@ -476,7 +479,10 @@ def scan_dependencies(root: str, exclude: list[str] | None = None) -> list[Findi
             if _is_excluded(rel_path, exclude):
                 continue
             try:
-                if not _inside(abs_path, root) or os.path.getsize(abs_path) > _MAX_MANIFEST_BYTES:
+                if not _inside(abs_path, root):
+                    continue
+                if os.path.getsize(abs_path) > _MAX_MANIFEST_BYTES:
+                    _count(coverage, "skipped", "manifest_too_large")
                     continue
                 with open(abs_path, "r", encoding="utf-8", errors="ignore") as fh:
                     text = fh.read()

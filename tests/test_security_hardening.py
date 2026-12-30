@@ -12,6 +12,7 @@ Each test pins one fix:
 
 import io
 import re
+import sys
 import uuid
 import zipfile
 
@@ -295,3 +296,61 @@ def test_symlink_to_another_windows_drive_is_skipped_not_a_crash(tmp_path, monke
     coverage = {}
     assert scanner.scan_path(str(tmp_path), coverage=coverage) == []
     assert coverage["skipped"] == {"unreadable": 1}
+
+
+def _link(link, target):
+    """A symlink, or for a folder on Windows a junction (needs no privilege)."""
+    if sys.platform == "win32" and target.is_dir():
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+        return
+    try:
+        link.symlink_to(target)
+    except OSError:
+        pytest.skip("this account cannot create symlinks")
+
+
+@pytest.mark.parametrize("planted, output", [("report.json", "report.json"), ("reports", "reports/report.json")])
+@pytest.mark.parametrize("scanned", ["repo", "repo/src"])
+def test_report_is_not_written_through_a_link_in_the_repo(tmp_path, monkeypatch, capsys, planted, output, scanned):
+    from cli.cli import main
+
+    (tmp_path / "repo" / "src").mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    victim = outside / "report.json"
+    victim.write_text("original")
+    _link(tmp_path / "repo" / planted, victim if planted == output else outside)
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path / "repo"))
+    if scanned == "repo":
+        monkeypatch.delenv("GITHUB_WORKSPACE")
+
+    args = ["scan", "--no-sync", "--path", str(tmp_path / scanned), "--output"]
+    assert main(args + [str(tmp_path / "repo" / output)]) == 2
+    assert "link" in capsys.readouterr().err
+    assert victim.read_text() == "original"
+    # A real file in the repo is still fine.
+    assert main(args + [str(tmp_path / "repo" / "plain.json")]) == 0
+
+
+def test_report_can_use_the_users_own_link(tmp_path, monkeypatch):
+    from cli.cli import main
+
+    monkeypatch.delenv("GITHUB_WORKSPACE", raising=False)
+    (tmp_path / "repo").mkdir()
+    (tmp_path / "store").mkdir()
+    _link(tmp_path / "mine", tmp_path / "store")
+    _link(tmp_path / "alias", tmp_path / "repo")      # the scanned folder itself, reached by a link
+    for out in ("mine/report.json", "alias/report.json"):
+        assert main(["scan", "--no-sync", "--path", str(tmp_path / "repo"), "--output", str(tmp_path / out)]) == 0
+    assert (tmp_path / "store" / "report.json").exists() and (tmp_path / "repo" / "report.json").exists()
+
+
+def test_oversized_manifest_is_counted_in_coverage(tmp_path, monkeypatch):
+    from cli import dependencies, scanner
+
+    monkeypatch.setattr(dependencies, "_MAX_MANIFEST_BYTES", 20)
+    (tmp_path / "requirements.txt").write_text("cryptography==42.0.0\n" * 2)
+    coverage = {}
+    assert scanner.scan_path(str(tmp_path), scan_deps=True, coverage=coverage) == []
+    assert coverage["skipped"]["manifest_too_large"] == 1
