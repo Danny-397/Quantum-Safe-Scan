@@ -15,8 +15,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   inside the scanned folder, or inside the checkout in GitHub Actions, leads
   the report elsewhere. Your own links outside those folders still work.
   One case is not covered: outside GitHub Actions, if you scan only a subfolder
-  of a repository you do not trust and write the report somewhere else in that
-  same repository, links there are not checked. Scan the whole repository or
+  or a single file of a repository you do not trust and write the report
+  somewhere else in that same repository, links there are not checked. Scan the whole repository or
   write the report outside it. Upgrade if you scan repositories you do not
   trust. If your workflow pins the GitHub Action's `version` input to an older
   release, change it to `0.4.11`; without a pin the Action installs the latest.
