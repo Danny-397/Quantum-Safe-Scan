@@ -281,3 +281,17 @@ def test_symlinks_out_of_a_scanned_repo_are_not_followed(tmp_path):
     assert {f.file_path for f in scan_path(str(repo))} == {"ok.py"}
     scan_dependencies(str(repo))
     cross_file_taint(str(repo))
+
+
+def test_symlink_to_another_windows_drive_is_skipped_not_a_crash(tmp_path, monkeypatch):
+    # os.path.commonpath raises ValueError for paths on different drives.
+    from cli import scanner
+
+    def different_drives(paths):
+        raise ValueError("Paths don't have the same drive")
+
+    (tmp_path / "link.py").write_text("import hashlib\nhashlib.md5(b'x')\n")
+    monkeypatch.setattr(scanner.os.path, "commonpath", different_drives)
+    coverage = {}
+    assert scanner.scan_path(str(tmp_path), coverage=coverage) == []
+    assert coverage["skipped"] == {"unreadable": 1}

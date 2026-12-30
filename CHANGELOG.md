@@ -5,6 +5,24 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.4.10] — 2026-12-29
+
+### Security
+- **Links that lead out of the scanned folder are no longer followed.** A
+  repository can contain a symbolic link that points anywhere on the computer
+  running the scan. Up to 0.4.9 the scanner opened the target of such a file
+  link: a source file or dependency list elsewhere on the machine was scanned
+  as if it belonged to the repository, and any line it flagged appeared in the
+  report. A link to an endless device such as `/dev/zero` could make the scan
+  hang or run out of memory. These links are now skipped in the source,
+  `--taint` and dependency passes; links to files inside the scanned folder
+  still work. Upgrade if you scan repositories you do not trust.
+
+### Changed
+- **Size limits on two more passes.** Dependency manifests and lockfiles over
+  10 MB are skipped, and `--taint`'s cross-file pass now skips Python files over
+  2 MB, the limit the main scan already had.
+
 ### Fixed
 - **Each CBOM location listed once.** A library that provides several
   algorithms (`cryptography` provides RSA, ECC, DSA and DH) repeated its
@@ -413,7 +431,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...HEAD
+[0.4.10]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...v0.4.10
 [0.4.9]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.6...v0.4.7
