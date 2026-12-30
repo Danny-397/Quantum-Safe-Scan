@@ -15,7 +15,7 @@ Change the version in every place that names it:
 | `CITATION.cff` | `version` and `date-released` |
 | `action.yml` | the example in the `version` input's description |
 | `README.md` | the same example in the Action table |
-| `CHANGELOG.md` | move the `[Unreleased]` entries under `[X.Y.Z] — date` |
+| `CHANGELOG.md` | move the `[Unreleased]` entries under `[X.Y.Z] — date`, and update the compare links at the bottom |
 
 If the release adds tests, `python tools/check_test_count.py --fix` updates the
 counts in `README.md` and `docs/TECHNICAL_REPORT.md`; CI fails when they are wrong.
