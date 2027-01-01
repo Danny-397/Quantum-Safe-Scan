@@ -1,202 +1,303 @@
-<div align="center">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/banner.png" alt="QuantumSafe" width="760">
+</p>
 
-<img src="docs/banner.png" alt="QuantumSafe — find the cryptography quantum computers will break" width="840">
-
-<p>
+<p align="center">
   <a href="https://pypi.org/project/quantumsafe-scan/"><img src="https://img.shields.io/pypi/v/quantumsafe-scan?style=flat-square&logo=pypi&logoColor=white&color=5b73e8" alt="PyPI version"></a>
   <img src="https://img.shields.io/pypi/pyversions/quantumsafe-scan?style=flat-square&logo=python&logoColor=white" alt="Python versions">
   <a href="https://github.com/Danny-397/Quantum-Safe-Scan/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Danny-397/Quantum-Safe-Scan/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI status"></a>
-  <a href="https://github.com/Danny-397/Quantum-Safe-Scan/tags"><img src="https://img.shields.io/github/v/tag/Danny-397/Quantum-Safe-Scan?style=flat-square&logo=github&label=version&color=5b73e8" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/tests-655%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="655 tests passing">
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
-  <a href="https://doi.org/10.5281/zenodo.23843488"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23843488-5b73e8?style=flat-square" alt="DOI 10.5281/zenodo.23843488"></a>
-  <br>
-  <img src="https://img.shields.io/badge/tests-654%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="654 tests passing">
-  <a href="benchmark/RESULTS-precision-current.md"><img src="https://img.shields.io/badge/real--code%20precision-95%25-3fb950?style=flat-square" alt="95% precision on a random sample of real-code findings"></a>
-  <a href="benchmark/README.md#recall-on-real-code-recall_samplepy"><img src="https://img.shields.io/badge/held--out%20recall-88%25-3fb950?style=flat-square" alt="88% recall on held-out real code"></a>
-  <img src="https://img.shields.io/badge/SARIF%202.1.0-schema--validated-3fb950?style=flat-square" alt="SARIF schema-validated">
-  <img src="https://img.shields.io/badge/NIST-FIPS%20203%2F204%2F205-5b73e8?style=flat-square" alt="NIST FIPS 203/204/205">
 </p>
 
-<strong>Scan your code for the encryption quantum computers will break, score it 0&ndash;100, and get the NIST-approved replacement for every finding &mdash; free &amp; open source.</strong>
+QuantumSafe is a command-line tool that finds cryptography in your code that a
+quantum computer could break (RSA, elliptic curves, Diffie-Hellman) or that is
+already outdated (MD5, SHA-1), and suggests a replacement for each use.
 
-<br><br>
+## Install
 
-<a href="https://quantumsafescan.com"><b>Live demo</b></a> &nbsp;&middot;&nbsp;
-<a href="https://pypi.org/project/quantumsafe-scan/"><b>Install</b></a> &nbsp;&middot;&nbsp;
-<a href="docs/WHITEPAPER.md"><b>Documentation</b></a> &nbsp;&middot;&nbsp;
-<a href="#the-three-layers"><b>How it works</b></a> &nbsp;&middot;&nbsp;
-<a href="https://github.com/Danny-397/Quantum-Safe-Scan/issues"><b>Report a bug</b></a>
+```bash
+pip install quantumsafe-scan
+```
 
-</div>
+Needs Python 3.9 or newer. If pip answers `externally-managed-environment`
+(common on recent Ubuntu, Debian and Homebrew), install it in a virtual
+environment instead:
 
-QuantumSafe scans code across 11 languages for the cryptography that quantum
-computers will break (RSA, ECC, Diffie-Hellman) or weaken (AES-128, SHA-256),
-scores the risk 0–100, and maps every finding to its NIST FIPS 203/204/205
-replacement — backed by a real Qiskit implementation of Shor's and Grover's
-algorithms and a from-scratch lattice (LWE) key-encapsulation mechanism.
+```bash
+python3 -m venv .venv && .venv/bin/pip install quantumsafe-scan && source .venv/bin/activate
+```
 
-<p align="center">
-  <a href="https://quantumsafescan.com">
-    <img src="docs/demo.gif" width="860"
-         alt="QuantumSafe scanning pasted code — the Quantum Risk Score climbs to 66/100 and each finding maps to its NIST replacement">
-  </a>
-</p>
+## Scan something
 
-> ⚠️ **Disclaimer.** QuantumSafe is a security-awareness and triage tool. It uses
-> static pattern + AST analysis and is **not** a substitute for a professional
-> cryptographic audit. Findings are heuristic and may include false
-> positives/negatives.
+```bash
+quantumsafe scan --path .
+```
 
-## Start here
+That scans the current folder. Your code stays on your machine unless you
+link a dashboard account with `quantumsafe auth`. To try it without any code of
+your own, point it at a public GitHub repository (this needs `git`):
 
-QuantumSafe checks four places for cryptography a quantum computer will break:
+```bash
+quantumsafe scan --repo https://github.com/psf/requests
+```
 
-| What | How | What you get |
-|------|-----|--------------|
-| **Your code** | `quantumsafe scan --path .` | Every RSA, ECC and Diffie-Hellman use across 11 languages, ranked, with the NIST replacement and a call-site fix |
-| **A website** | `quantumsafe scan --url example.com`, or [quantumsafescan.com](https://quantumsafescan.com) | Whether its TLS key exchange is post-quantum (X25519MLKEM768), its certificate chain, and the server config line that fixes it |
-| **An SSH server** | `quantumsafe scan --ssh example.com` | Whether it offers ML-KEM or sntrup761 key exchange, any algorithms that are weak today, and the sshd fix |
-| **A crypto wallet** | [quantumsafescan.com/crypto.html](https://quantumsafescan.com/crypto.html) | Which Bitcoin and Ethereum addresses have exposed public keys, and an unsigned transaction to move them that your own wallet signs |
+Output from that command on 1 January 2027 (version 0.4.11, `requests` at
+commit `c184a0a`; the closing notes are left out here):
 
-Install with `pip install quantumsafe-scan`. Check many hosts at once with
-`--urls hosts.txt` (one per line, `ssh://` for SSH servers), and fail a CI build
-on HIGH findings or anything outside NSA's CNSA 2.0 suite with the
-[GitHub Action](#use-in-ci-github-action).
+```text
+╭────────────────────────────────── QuantumSafe Scan ──────────────────────────────────╮
+│ Quantum Risk Score: 91/100  (Critical)                                               │
+│ Immediate action required.                                                           │
+│                                                                                      │
+│ Target: https://github.com/psf/requests                                              │
+│ HIGH: 6   MEDIUM: 0   LOW: 1   Total: 7                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ File                    ┃ Line ┃ Algorithm ┃ Risk ┃ Recommendation                   ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ src/requests/auth.py    │  170 │ MD5       │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ src/requests/auth.py    │  174 │ MD5       │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ src/requests/auth.py    │  179 │ MD5       │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ src/requests/auth.py    │  187 │ SHA-1     │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ src/requests/auth.py    │  237 │ SHA-1     │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ tests/test_requests.py  │   85 │ MD5       │ HIGH │ SHA-3 (SHA3-256) or SHA-256      │
+│ src/requests/auth.py    │  195 │ SHA-256   │ LOW  │ SHA-256 (acceptable) - consider  │
+│                         │      │           │      │ SHA-384/512 or SHA3 for          │
+│                         │      │           │      │ long-term                        │
+└─────────────────────────┴──────┴───────────┴──────┴──────────────────────────────────┘
 
-Every result says what it checked and what it did not: a clean result means
-nothing quantum-vulnerable was found there, not that everything is quantum-safe.
+Coverage: 37 files scanned (python 37); skipped: 91 unsupported type
+```
 
----
+All seven lines are real uses of those algorithms, in HTTP Digest login and one
+test. None of them is RSA or elliptic-curve code. That matters for reading the
+score.
 
-## The three layers
+## What the score means
 
-QuantumSafe covers the full arc of the post-quantum problem — not just naming it,
-but **executing** the attack, **finding** the vulnerable code, and **running** the
-solution:
+**0 is the lowest risk and 100 is the highest.** Each finding adds points, and
+the total stops at 100:
 
-| Layer | Module | What it does |
-|-------|--------|--------------|
-| **1. Attack** | [`quantum/`](quantum/) | Shor's and Grover's algorithms in **Qiskit**, run on a quantum simulator. At simulator scale Shor factors a small number and reconstructs a toy RSA key — an educational demonstration of *why* RSA/ECC are rated HIGH (not a break of real key sizes). |
-| **2. Detection** | [`cli/`](cli/) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](benchmark/)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.4.2** (0.3.2 also scored 95% and 0.3.1 93% on earlier samples), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand**, unchanged on 0.4.2 — see [methodology](benchmark/RESULTS.md), [real-code precision](benchmark/RESULTS-precision-v04.md) and [real-code recall](benchmark/README.md#recall-on-real-code-recall_samplepy). |
-| **3. Fix** | [`pqc/`](pqc/) | A from-scratch **lattice (LWE) key-encapsulation mechanism** — the math behind CRYSTALS-Kyber / ML-KEM — so the recommended fix is runnable and provable. |
+| Level | Points each | What gets this level |
+|---|--:|---|
+| HIGH | 15 | RSA, elliptic curves, DSA, Diffie-Hellman, MD5, SHA-1 |
+| MEDIUM | 5 | 3DES, RC4, TLS 1.0 and 1.1, a bare key size under 2048 bits |
+| LOW | 1 | SHA-256, AES-128, TLS 1.2 |
 
-The detection layer ships through three surfaces that share **one** engine:
+| Score | Band |
+|---|---|
+| 0–30 | Low, or Medium if there is any HIGH finding |
+| 31–60 | Medium |
+| 61–80 | High |
+| 81–100 | Critical |
 
-- A **free CLI** (`pip install quantumsafe-scan`) — scan local dirs or public GitHub
-  repos (and their **dependency manifests**); export JSON / HTML / SARIF / CBOM / SVG badge.
-- A **Flask REST API** — powers the dashboard, ingests scans, handles auth.
-- A **dark, terminal-style web dashboard** — scan history, findings, migration
-  plans, and exports. **Free, no paywall.**
+Three things to know when you read it:
 
----
+- **It measures how much there is to migrate, not whether you can be hacked
+  today.** RSA-2048 is HIGH because a future quantum computer breaks it. No
+  such computer exists yet.
+- **Seven HIGH findings already reach 100.** Most projects that do any real
+  cryptography score 100, so compare the number of findings, not the score.
+- **MD5 and SHA-1 are HIGH because ordinary computers can already break them**
+  for signatures and certificates. Some uses, such as a cache key, are harmless.
+  Add `# quantumsafe: ignore` to a line to accept it.
 
-## Why it matters
+## What it doesn't detect
 
-RSA-2048 and elliptic-curve crypto secure almost everything — HTTPS/TLS,
-certificates, SSH, code signing, VPNs. **Shor's algorithm breaks all of it.** The
-math is settled; only the hardware is missing (RSA-2048 needs millions of
-error-corrected qubits, and today's machines have a few hundred noisy ones).
+- **Most security bugs.** It reports which algorithms are used, not whether they
+  are used safely. It won't find hard-coded keys, reused nonces, missing
+  certificate checks or known CVEs.
+- **Algorithms chosen while the program runs**, for example from a config file,
+  a plugin or a server's reply.
+- **Lists of algorithms packed into one string**, such as
+  `"ecdh-sha2-nistp256,curve25519-sha256"`. It misses OpenSSH's list of default
+  algorithms for this reason.
+- **Crypto behind your own wrapper functions**, unless you add `--taint`
+  (Python only).
+- **Anything outside [the 11 supported languages](#what-it-detects) and
+  dependency files**: compiled programs, shell scripts, server configuration,
+  certificates and key files.
+- **Keys held elsewhere**, such as in a cloud key service or a hardware module.
+- **Some old algorithms**, including single DES.
 
-That gap is the reason to act now, not later:
+It also makes mistakes in the other direction. The main one in our
+latest check was flagging the classical half of a post-quantum hybrid, which is
+already the fix. In the project's own hand-checked samples, [95 of 100 findings were
+correct](benchmark/RESULTS-precision-v04.md) and it found [23 of 26 real
+uses](benchmark/RESULTS-recall-holdout.md).
+[Results on five well-known projects](docs/scan-results.md) shows what it gets
+right and wrong.
 
-- **"Harvest now, decrypt later":** an adversary can record encrypted traffic
-  today and decrypt it once the hardware exists. Anything that must stay secret
-  for 5–15 years is effectively at risk *now*.
-- **Migration is slow:** swapping cryptography across a large codebase takes years
-  — which is why NIST finalized the post-quantum standards (FIPS 203/204/205) in
-  2024.
+**No findings does not mean quantum-safe.** This is a tool for taking stock, not
+a replacement for a cryptographic audit.
 
-QuantumSafe makes that migration tractable: **find** the vulnerable crypto,
-**understand** why it's vulnerable, and **adopt** the quantum-safe replacement.
+## Other things you can do
 
----
+| Goal | Command |
+|---|---|
+| Save a report (HTML, JSON, SARIF, CycloneDX CBOM or SVG badge) | `quantumsafe scan --path . --output report.html` |
+| Skip folders | `quantumsafe scan --path . --exclude 'tests/*'` |
+| Check a website's TLS | `quantumsafe scan --url example.com` |
+| Check an SSH server | `quantumsafe scan --ssh example.com` |
+| Fail a build only when new findings appear | [Scan diffing](#scan-diffing-a-ratchet-for-ci) |
+| Run it on every pull request | [GitHub Action](#use-in-ci-github-action) |
+| Scan from the browser, no install | [quantumsafescan.com](https://quantumsafescan.com) |
+| Check which Bitcoin or Ethereum addresses have exposed public keys | [Wallet checker](https://quantumsafescan.com/crypto.html) |
 
-## Architecture
-
-![QuantumSafe architecture](docs/architecture.png)
-
-One shared detection engine (`cli/`) sits behind three surfaces — the CLI, the
-REST API, and the web dashboard — and is flanked by two runnable companions: the
-`quantum/` attack module (which *justifies* the risk ratings) and the `pqc/`
-defense module (which *implements* the recommended fix). Full write-up in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the diagram is regenerated by
-`python docs/make_architecture.py` (vector source: [docs/architecture.svg](docs/architecture.svg)).
-
-## Documentation
-
-| Document | What's in it |
-|----------|--------------|
-| [docs/WHITEPAPER.md](docs/WHITEPAPER.md) | Full technical whitepaper: threat model, design, scoring, evaluation, limitations, future work |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, the CLI→API→Scanner→Risk→Export pipeline, data flow, deployment topology |
-| [docs/architecture_diagram.txt](docs/architecture_diagram.txt) | One-screen ASCII system diagram |
-| [docs/EXAMPLES.md](docs/EXAMPLES.md) | **Real** scan output — terminal table, JSON, SARIF, HTML, badge |
-| [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md) | Every detected family → its NIST PQC replacement, with the reasoning |
-| [docs/CVE_MAPPING.md](docs/CVE_MAPPING.md) | Findings mapped to general vulnerability classes (no invented CVEs) |
-| [benchmark/RESULTS.md](benchmark/RESULTS.md) | Precision/recall/F1, risk distribution, reproducible charts |
-| [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md) | Design decisions, quantum-threat background, honest limitations |
-
----
-
-## Key features
-
-- **11-language detection** — Python (AST-aware), JavaScript/TypeScript, Java, Go,
-  Ruby, C#, PHP, Rust, C/C++, Kotlin, Swift.
-- **Data-flow (taint) analysis** — optional `--taint` pass builds a call graph and
-  propagates taint to fixpoint, so it catches quantum-vulnerable crypto reached
-  through Python **wrapper functions**, not just direct calls.
-- **0–100 Quantum Risk Score** computed from real findings (never hardcoded), with
-  Low/Medium/High/Critical bands.
-- **NIST-aligned migration plan** — each finding mapped to ML-KEM/ML-DSA/SHA-3/
-  AES-256 with the relevant FIPS standard and a complexity estimate.
-- **Six export formats** — terminal, JSON, HTML, **SARIF** (GitHub code scanning),
-  **CycloneDX CBOM**, and an embeddable **SVG risk badge**. The SARIF output is
-  validated against the official OASIS 2.1.0 JSON Schema and the CBOM against the
-  CycloneDX 1.6 crypto structure in the test suite, so they interoperate for real.
-- **Real quantum demos** — Shor + Grover in Qiskit, plus circuit resource
-  estimates.
-- **Real post-quantum crypto** — an LWE KEM verified over 200+ key exchanges with
-  zero failures.
-- **Measured, not asserted** — a labeled benchmark with adversarial decoys, plus an
-  empirical study (88% of real repos affected).
-- **Production practice** — one shared engine for CLI + API, **80 automated
-  tests**, CI, Docker, a reusable GitHub Action, and multi-service deploy configs.
+**Reference:**
+[What it detects](#what-it-detects) ·
+[All commands](#all-commands) ·
+[CI](#use-in-ci-github-action) ·
+[Websites](#scanning-a-live-website---url) ·
+[Diffing](#scan-diffing-a-ratchet-for-ci) ·
+[Migration timing](#migration-horizon-moscas-inequality) ·
+[Accuracy](#how-accurate-is-it) ·
+[How it works](#how-it-works) ·
+[Dashboard](#dashboard) ·
+[API](#api-documentation) ·
+[Development](#local-development-setup) ·
+[All documents](#documentation)
 
 ---
 
 ## What it detects
 
-| Risk | Algorithms |
-|------|------------|
-| **HIGH** — migrate immediately | RSA (any size, incl. RSA-2048/4096), ECDSA / ECDH / ECC, DSA, Diffie-Hellman, MD5, SHA-1 |
-| **MEDIUM** — plan migration | TLS 1.0 / 1.1, 3DES / Triple DES, RC4, RSA key sizes under 2048 |
-| **LOW** — monitor | SHA-256, AES-128, TLS 1.2 |
+Python, JavaScript/TypeScript, Java, Go, Ruby, C#, PHP, Rust, C/C++, Kotlin and
+Swift source files, plus dependency files such as `requirements.txt`,
+`package.json` and `go.mod`.
 
-Each finding includes the file, line number, algorithm, risk level, *why* it is
-vulnerable, and a NIST-approved replacement:
+Each finding gives the file, line, algorithm, risk level, the reason, and a
+replacement:
 
-- RSA/ECC key exchange → **CRYSTALS-Kyber (ML-KEM, FIPS 203)**
-- RSA/ECDSA/DSA signatures → **CRYSTALS-Dilithium (ML-DSA, FIPS 204)** / SPHINCS+ (FIPS 205)
-- Hash functions → **SHA-3** or SHA-256
-- Symmetric encryption → **AES-256**
+| Found | Suggested replacement |
+|---|---|
+| RSA or elliptic-curve key exchange, Diffie-Hellman | ML-KEM (Kyber), FIPS 203 |
+| RSA, ECDSA or DSA signatures | ML-DSA (Dilithium), FIPS 204, or SLH-DSA (SPHINCS+), FIPS 205 |
+| MD5, SHA-1 | SHA-256 or SHA-3 |
+| 3DES, RC4, AES-128 | AES-256 |
+| TLS 1.0, 1.1 | TLS 1.3 |
 
-## Quantum Risk Score
+The reasoning for each is in [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md).
+SARIF output is validated against the official OASIS 2.1.0 schema, and CBOM
+output against the CycloneDX 1.6 crypto structure, in the test suite.
 
-A 0–100 score computed **from real findings**:
+## All commands
 
+```bash
+# Scan a local directory (colored terminal table)
+quantumsafe scan --path ./myproject
+
+# Scan a public GitHub repo (shallow-cloned to a temp dir, then cleaned up)
+quantumsafe scan --repo https://github.com/org/app
+
+# Write a report: JSON, HTML, SARIF, CycloneDX CBOM, or an SVG risk badge
+quantumsafe scan --path ./myproject --output report.json
+quantumsafe scan --path ./myproject --output report.html
+quantumsafe scan --path ./myproject --output report.sarif       # GitHub code scanning
+quantumsafe scan --path ./myproject --output report.cbom.json   # CycloneDX CBOM
+quantumsafe scan --path ./myproject --output badge.svg          # embeddable risk badge
+
+# Also flag crypto reached through Python wrapper functions (data-flow analysis)
+quantumsafe scan --path ./myproject --taint
+
+# Skip paths with glob patterns (repeatable)
+quantumsafe scan --path . --exclude 'tests/*' --exclude 'vendor/*'
+
+# Fail the process (exit 1) if any HIGH finding exists — handy in CI
+quantumsafe scan --path . --fail-on-high
+
+# Try it on the bundled examples (from a clone of this repo)
+quantumsafe scan --path examples
+
+# Link the CLI to your dashboard, then scans auto-upload to your history
+quantumsafe auth --key qs_live_xxxxxxxx --api-url https://quantumsafe-api.onrender.com
+quantumsafe scan --path ./myproject            # prints results AND syncs to dashboard
+quantumsafe scan --path ./myproject --no-sync  # local only, don't upload
+
+# Version
+quantumsafe version
 ```
-score = min(100, 15*HIGH + 5*MEDIUM + 1*LOW)
+
+| Flag | Description |
+|------|-------------|
+| `--path` | Local directory or file to scan |
+| `--repo` | Public `https://github.com/<org>/<repo>` URL |
+| `--url` | Live HTTPS host — scans the TLS handshake and certificate chain |
+| `--origins` | With `--url`, also scan every third-party origin the page loads from |
+| `--output` | Write to `.json`, `.cbom.json` (CycloneDX CBOM), `.html`, `.sarif`, or `.svg` (risk badge); terminal summary still printed |
+| `--exclude` | Glob of paths to skip (repeatable) |
+| `--taint` | Also run interprocedural data-flow analysis (Python): flag quantum-vulnerable crypto reached through wrapper functions, **across files** (whole-program call graph with import resolution), not just direct calls |
+| `--no-deps` | Skip dependency scanning (on by default): parses manifests **and lockfiles** (`requirements.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `Gemfile`, `package-lock.json`, `poetry.lock`, `Pipfile.lock`, `Gemfile.lock`, `yarn.lock`, `go.sum`) and flags known quantum-vulnerable crypto libraries (with purl + direct/transitive scope) in the CBOM |
+| `--no-rank` | Skip reachability ranking (on by default): labels each source finding `reachable` / `test-example` / `unreferenced` so exploitable findings sort above dead or example code |
+| `--urls FILE` | Run the `--url` check on every host in a file, 8 at a time (one per line, `#` comments, up to 200; `ssh://host[:port]` lines get the `--ssh` check instead) and write one report with a per-host table: which use a post-quantum hybrid and which are classical-only |
+| `--ssh HOST` | Check a live SSH server (port 22 or 2222). Reads the key-exchange and host-key lists the server announces before login, the same one connection `ssh-keyscan` makes, and reports whether it offers a post-quantum hybrid (`mlkem768x25519-sha256`, `sntrup761x25519-sha512`). No login, no keys sent |
+| `--fail-on-high` | Exit non-zero on any HIGH finding (CI gate) |
+| `--fail-on-cnsa2` | Exit non-zero on any finding outside NSA's CNSA 2.0 suite (CI gate for the 1 Jan 2027 procurement rule) |
+| `--baseline` | Compare against a saved JSON report: fixed / new / unchanged |
+| `--fail-on-new` | With `--baseline`, exit non-zero only on NEW findings (the ratchet) |
+| `--secrecy-years` | How long the data must stay confidential — enables the migration horizon |
+| `--crqc-years` | The quantum-threat year you want to reason about (no default: nobody knows it) |
+| `--no-sync` | Don't upload the result to your linked dashboard |
+
+After `quantumsafe auth --key <key> --api-url <your-api>`, every `quantumsafe scan`
+also uploads its report to your dashboard (`POST /api/v1/scan/import`). Use
+`--no-sync` to keep a scan local.
+
+**Suppressing a finding:** add `# quantumsafe: ignore` (any comment style) to the
+line.
+
+## Use in CI (GitHub Action)
+
+Drop this in `.github/workflows/quantumsafe.yml`. Findings land in the repo's
+**Security → Code scanning** tab, annotated on the exact file and line.
+
+```yaml
+name: QuantumSafe
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write      # required for upload-sarif
+
+jobs:
+  quantumsafe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Danny-397/Quantum-Safe-Scan@v0.4.11
+        with:
+          path: .
+          exclude: tests/*,vendor/*
+          fail-on-high: "true"   # fail the build on any HIGH finding
+
+          # Or ratchet instead of gating on absolutes: tolerate the existing
+          # backlog and fail only when it grows. A missing baseline warns and
+          # skips the comparison, so the first run still works.
+          # baseline: quantumsafe-baseline.json
+          # fail-on-new: "true"
+
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: quantumsafe.sarif
+          category: quantumsafe
 ```
 
-| Score | Band | Meaning |
-|-------|------|---------|
-| 0–30 | Low | Good quantum hygiene |
-| 31–60 | Medium | Plan migration |
-| 61–80 | High | Prioritize migration |
-| 81–100 | Critical | Immediate action required |
+| Input | Default | Meaning |
+|---|---|---|
+| `path` | `.` | Directory to scan |
+| `output` | `quantumsafe.sarif` | Where to write the SARIF report |
+| `exclude` | *(none)* | Comma-separated globs to skip |
+| `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
+| `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
+| `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
+| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.11` |
 
-Any HIGH finding makes the band at least **Medium**: a score of 15 or 30 from one or two HIGH findings is still cryptography a quantum computer breaks.
-
----
+Pin to a released tag, as above, rather than `@main`, which changes under you.
+The tag fixes the Action itself; set `version` as well to fix the scanner it
+installs.
 
 ## Scanning a live website (`--url`)
 
@@ -325,8 +426,6 @@ connection goes to the address that was checked — private ranges, loopback,
 link-local (including cloud metadata at `169.254.169.254`), carrier-grade NAT
 and IPv4-mapped IPv6 forms of all of those are refused.
 
----
-
 ## Scan diffing: a ratchet for CI
 
 A single scan is a snapshot, and a snapshot is a poor gate. A repository with
@@ -378,8 +477,6 @@ GET /api/v1/scans/{id}/diff?against={other_id}   (JWT)
 Both scans are looked up scoped to the caller, so one account cannot diff
 against another's history; omit `against` to compare with the previous scan.
 
----
-
 ## Migration horizon (Mosca's inequality)
 
 The risk score says *how much* vulnerable cryptography you have. It cannot say
@@ -429,9 +526,7 @@ report under `horizon.assumptions` so you can disagree with a specific number
 rather than with the whole figure. Replace them with measurements from your own
 migration if you have them — that is strictly better.
 
----
-
-## Evaluation (does the detector actually work?)
+## How accurate is it?
 
 The scanner is measured against a labeled [benchmark](benchmark/) of 18 files
 across 9 languages, including adversarial decoys (crypto names in comments,
@@ -483,35 +578,16 @@ These charts are generated from **live scanner output** by
 **See real scan output** — terminal table, JSON, SARIF, HTML, and an SVG risk
 badge from an actual scan — in [docs/EXAMPLES.md](docs/EXAMPLES.md).
 
-### Real-world scan: paramiko (the SSH library)
+### Five well-known projects, checked by hand
 
-Run in July 2026 against a shallow clone of [`paramiko/paramiko`](https://github.com/paramiko/paramiko)
-— the SSH implementation behind Ansible, Fabric, and much of the Python ecosystem.
-SSH key exchange leans on RSA, ECDSA, and Diffie-Hellman, all broken by Shor's
-algorithm, which makes it a textbook "harvest now, decrypt later" target:
-
-```bash
-quantumsafe scan --repo https://github.com/paramiko/paramiko
-```
-
-| Metric | Result |
-|---|---|
-| Quantum Risk Score | **100 / 100 (Critical)** |
-| Findings (usage-aware) | **110** — 89 HIGH, 6 MEDIUM, 15 LOW |
-| Top algorithms | ECDSA ×23, ECC ×21, SHA-1 ×18, RSA ×15, MD5 ×10, 3DES ×6 |
-| Most-affected files | `paramiko/pkey.py`, `rsakey.py`, `transport.py`, `ecdsakey.py` |
-
-The usage-aware engine matters here: a naive line-regex reports **451 raw
-matches**, but most are the same algorithms repeated in docstrings, comments, and
-SSH protocol-name strings (`"ssh-rsa"`, `"ecdsa-sha2-nistp256"`). Focusing on real
-code brings that to **110** findings — a ~4× noise reduction. *Honest caveat: on a
-protocol library, a few of those suppressed string constants are arguably real
-signals, so 110 is a deliberately conservative, code-focused count — not a claim
-that the other 341 were all false positives.*
+[docs/scan-results.md](docs/scan-results.md) scans requests, paramiko,
+golang-jwt, forge and OpenSSH at fixed commits. Of 85 HIGH findings read by hand,
+78 were correct, 4 were false positives and 3 were unclear. It also lists what
+the scanner missed.
 
 ### Real-world benchmark — 37 of the most-downloaded PyPI packages
 
-`benchmark/realworld.py` scales the paramiko example up: it pulls the latest
+`benchmark/realworld.py` covers more projects without hand-checking: it pulls the latest
 sdist of 37 widely-used packages straight from the PyPI JSON API, extracts each
 (nothing is built or executed), and runs the real scanner. Fully reproducible:
 
@@ -553,12 +629,52 @@ _Charts are generated from `benchmark/realworld.json` by
 Scanning 8 widely-used open-source projects ([`study/`](study/), reproducible via
 `python study/run_study.py`):
 
-- **88%** contained at least one **HIGH-risk** (Shor-breakable) cryptographic usage.
+- **88%** contained at least one **HIGH** finding (which includes MD5 and SHA-1).
 - Average Quantum Risk Score: **61.4 / 100**.
 
 Full results and caveats: [study/REPORT.md](study/REPORT.md).
 
----
+## Why it matters
+
+RSA-2048 and elliptic-curve crypto secure almost everything — HTTPS/TLS,
+certificates, SSH, code signing, VPNs. **Shor's algorithm breaks all of it.** The
+math is settled; only the hardware is missing (RSA-2048 needs millions of
+error-corrected qubits, and today's machines have a few hundred noisy ones).
+
+That gap is the reason to act now, not later:
+
+- **"Harvest now, decrypt later":** an adversary can record encrypted traffic
+  today and decrypt it once the hardware exists. Anything that must stay secret
+  for 5–15 years is effectively at risk *now*.
+- **Migration is slow:** swapping cryptography across a large codebase takes years
+  — which is why NIST finalized the post-quantum standards (FIPS 203/204/205) in
+  2024.
+
+QuantumSafe makes that migration tractable: **find** the vulnerable crypto,
+**understand** why it's vulnerable, and **adopt** the quantum-safe replacement.
+
+## How it works
+
+The project has three parts: a demonstration of the attack, the scanner, and a
+demonstration of the fix.
+
+| Layer | Module | What it does |
+|-------|--------|--------------|
+| **1. Attack** | [`quantum/`](quantum/) | Shor's and Grover's algorithms in **Qiskit**, run on a quantum simulator. At simulator scale Shor factors a small number and reconstructs a toy RSA key — an educational demonstration of *why* RSA/ECC are rated HIGH (not a break of real key sizes). |
+| **2. Detection** | [`cli/`](cli/) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](benchmark/)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.4.2** (0.3.2 also scored 95% and 0.3.1 93% on earlier samples), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand**, unchanged on 0.4.2 — see [methodology](benchmark/RESULTS.md), [real-code precision](benchmark/RESULTS-precision-v04.md) and [real-code recall](benchmark/README.md#recall-on-real-code-recall_samplepy). |
+| **3. Fix** | [`pqc/`](pqc/) | A from-scratch **lattice (LWE) key-encapsulation mechanism** — the math behind CRYSTALS-Kyber / ML-KEM — so the recommended fix is runnable and provable. |
+
+The detection layer ships through three surfaces that share **one** engine:
+
+- A **free CLI** (`pip install quantumsafe-scan`) — scan local dirs or public GitHub
+  repos (and their **dependency manifests**); export JSON / HTML / SARIF / CBOM / SVG badge.
+- A **Flask REST API** — powers the dashboard, ingests scans, handles auth.
+- A **web dashboard** — scan history, findings, migration plans, and exports.
+
+![QuantumSafe architecture](docs/architecture.png)
+
+The CLI, the REST API and the web dashboard all use the same engine in `cli/`.
+Full write-up: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quantum demonstrations (Shor & Grover)
 
@@ -589,133 +705,37 @@ python pqc/benchmark.py   # measured latency + key/ciphertext sizes vs RSA & ML-
 Why a quantum computer can't break it: LWE has **no periodic structure** for Shor
 to exploit. See [pqc/README.md](pqc/README.md).
 
----
+## Dashboard
 
-## CLI: install & usage
+![Scanning pasted code in the dashboard](docs/demo.gif)
 
-```bash
-pip install quantumsafe-scan        # from PyPI once published
-# or, from this repo:
-pip install -e .
-```
+The dashboard, showing a July 2026 **scan of [paramiko](https://github.com/paramiko/paramiko)**
+(100/100 Critical, 110 findings; newer versions detect more, see
+[docs/scan-results.md](docs/scan-results.md)):
 
-### Commands
-
-```bash
-# Scan a local directory (colored terminal table)
-quantumsafe scan --path ./myproject
-
-# Scan a public GitHub repo (shallow-cloned to a temp dir, then cleaned up)
-quantumsafe scan --repo https://github.com/org/app
-
-# Write a report: JSON, HTML, SARIF, CycloneDX CBOM, or an SVG risk badge
-quantumsafe scan --path ./myproject --output report.json
-quantumsafe scan --path ./myproject --output report.html
-quantumsafe scan --path ./myproject --output report.sarif       # GitHub code scanning
-quantumsafe scan --path ./myproject --output report.cbom.json   # CycloneDX CBOM
-quantumsafe scan --path ./myproject --output badge.svg          # embeddable risk badge
-
-# Also flag crypto reached through Python wrapper functions (data-flow analysis)
-quantumsafe scan --path ./myproject --taint
-
-# Skip paths with glob patterns (repeatable)
-quantumsafe scan --path . --exclude 'tests/*' --exclude 'vendor/*'
-
-# Fail the process (exit 1) if any HIGH finding exists — handy in CI
-quantumsafe scan --path . --fail-on-high
-
-# Try it on the bundled examples
-quantumsafe scan --path examples
-
-# Link the CLI to your dashboard, then scans auto-upload to your history
-quantumsafe auth --key qs_live_xxxxxxxx --api-url https://quantumsafe-api.onrender.com
-quantumsafe scan --path ./myproject            # prints results AND syncs to dashboard
-quantumsafe scan --path ./myproject --no-sync  # local only, don't upload
-
-# Version
-quantumsafe version
-```
-
-| Flag | Description |
-|------|-------------|
-| `--path` | Local directory or file to scan |
-| `--repo` | Public `https://github.com/<org>/<repo>` URL |
-| `--url` | Live HTTPS host — scans the TLS handshake and certificate chain |
-| `--origins` | With `--url`, also scan every third-party origin the page loads from |
-| `--output` | Write to `.json`, `.cbom.json` (CycloneDX CBOM), `.html`, `.sarif`, or `.svg` (risk badge); terminal summary still printed |
-| `--exclude` | Glob of paths to skip (repeatable) |
-| `--taint` | Also run interprocedural data-flow analysis (Python): flag quantum-vulnerable crypto reached through wrapper functions, **across files** (whole-program call graph with import resolution), not just direct calls |
-| `--no-deps` | Skip dependency scanning (on by default): parses manifests **and lockfiles** (`requirements.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `Gemfile`, `package-lock.json`, `poetry.lock`, `Pipfile.lock`, `Gemfile.lock`, `yarn.lock`, `go.sum`) and flags known quantum-vulnerable crypto libraries (with purl + direct/transitive scope) in the CBOM |
-| `--no-rank` | Skip reachability ranking (on by default): labels each source finding `reachable` / `test-example` / `unreferenced` so exploitable findings sort above dead or example code |
-| `--urls FILE` | Run the `--url` check on every host in a file, 8 at a time (one per line, `#` comments, up to 200; `ssh://host[:port]` lines get the `--ssh` check instead) and write one report with a per-host table: which use a post-quantum hybrid and which are classical-only |
-| `--ssh HOST` | Check a live SSH server (port 22 or 2222). Reads the key-exchange and host-key lists the server announces before login, the same one connection `ssh-keyscan` makes, and reports whether it offers a post-quantum hybrid (`mlkem768x25519-sha256`, `sntrup761x25519-sha512`). No login, no keys sent |
-| `--fail-on-high` | Exit non-zero on any HIGH finding (CI gate) |
-| `--fail-on-cnsa2` | Exit non-zero on any finding outside NSA's CNSA 2.0 suite (CI gate for the 1 Jan 2027 procurement rule) |
-| `--baseline` | Compare against a saved JSON report: fixed / new / unchanged |
-| `--fail-on-new` | With `--baseline`, exit non-zero only on NEW findings (the ratchet) |
-| `--secrecy-years` | How long the data must stay confidential — enables the migration horizon |
-| `--crqc-years` | The quantum-threat year you want to reason about (no default: nobody knows it) |
-| `--no-sync` | Don't upload the result to your linked dashboard |
-
-After `quantumsafe auth --key <key> --api-url <your-api>`, every `quantumsafe scan`
-also uploads its report to your dashboard (`POST /api/v1/scan/import`). Use
-`--no-sync` to keep a scan local.
-
-**Suppressing a finding:** add `# quantumsafe: ignore` (any comment style) to the
-line.
-
-### Use in CI (GitHub Action)
-
-Drop this in `.github/workflows/quantumsafe.yml`. Findings land in the repo's
-**Security → Code scanning** tab, annotated on the exact file and line.
-
-```yaml
-name: QuantumSafe
-
-on: [push, pull_request]
-
-permissions:
-  contents: read
-  security-events: write      # required for upload-sarif
-
-jobs:
-  quantumsafe:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: Danny-397/Quantum-Safe-Scan@main
-        with:
-          path: .
-          exclude: tests/*,vendor/*
-          fail-on-high: "true"   # fail the build on any HIGH finding
-
-          # Or ratchet instead of gating on absolutes: tolerate the existing
-          # backlog and fail only when it grows. A missing baseline warns and
-          # skips the comparison, so the first run still works.
-          # baseline: quantumsafe-baseline.json
-          # fail-on-new: "true"
-
-      - uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: quantumsafe.sarif
-          category: quantumsafe
-```
-
-| Input | Default | Meaning |
+| Overview | Findings | Migration plan |
 |---|---|---|
-| `path` | `.` | Directory to scan |
-| `output` | `quantumsafe.sarif` | Where to write the SARIF report |
-| `exclude` | *(none)* | Comma-separated globs to skip |
-| `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
-| `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
-| `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
-| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.4.11` |
+| ![Overview](docs/screenshots/overview.png) | ![Findings](docs/screenshots/findings.png) | ![Migration plan](docs/screenshots/migration-plan.png) |
 
-Pin to a released tag rather than `@main` once one exists — `@main` moves under
-you, which is the same class of problem as an unpinned linter.
+A static site (`frontend/`) — no build step. Pages:
 
----
+- **Landing** — hero, in-browser live scanner, feature overview.
+- **Auth** — login, register, forgot/reset password.
+- **Dashboard** — Overview (risk score, totals, trend chart, recent scans),
+  Scans (paginated), Findings (filterable), Settings (API key + account).
+- **Scan detail** — full findings table, filter by risk, export JSON/HTML/CSV/SARIF/CBOM/SVG.
+- **Migration plan** — findings grouped by risk with NIST replacement, standard
+  reference, and estimated complexity.
+- **Research** — a public explainer of Shor/Grover/LWE/Kyber and the NIST standards.
+
+Point the dashboard at your API by editing one line in `frontend/config.js`:
+
+```js
+  : "https://quantumsafe-api.onrender.com";
+```
+
+(On localhost the dashboard always uses `http://localhost:5000`, so local
+development needs no change.)
 
 ## API documentation
 
@@ -774,45 +794,17 @@ All endpoints are rate-limited; CORS is restricted to `FRONTEND_ORIGIN`. GDPR-st
 endpoints (`/user/data` export, `/user/account` delete) let a user export or erase
 all of their data.
 
----
-
-## Dashboard
-
-The dashboard, showing a **real scan of [paramiko](https://github.com/paramiko/paramiko)**
-(100/100 Critical, 110 findings):
-
-| Overview | Findings | Migration plan |
-|---|---|---|
-| ![Overview](docs/screenshots/overview.png) | ![Findings](docs/screenshots/findings.png) | ![Migration plan](docs/screenshots/migration-plan.png) |
-
-A static site (`frontend/`) — no build step. Pages:
-
-- **Landing** — hero, in-browser live scanner, feature pillars (free, no paywall).
-- **Auth** — login, register, forgot/reset password.
-- **Dashboard** — Overview (risk score, totals, trend chart, recent scans),
-  Scans (paginated), Findings (filterable), Settings (API key + account).
-- **Scan detail** — full findings table, filter by risk, export JSON/HTML/CSV/SARIF/CBOM/SVG.
-- **Migration plan** — findings grouped by risk with NIST replacement, standard
-  reference, and estimated complexity.
-- **Research** — a public explainer of Shor/Grover/LWE/Kyber and the NIST standards.
-
-Point the dashboard at your API by editing one line in `frontend/config.js`:
-
-```js
-window.QUANTUMSAFE_API = "https://quantumsafe-api.onrender.com";
-```
-
-(Leave it `""` for local development — it falls back to `http://localhost:5000`.)
-
----
-
 ## Local development setup
 
-Requires Python 3.9+.
+Tested on Python 3.11 to 3.13 (the scanner alone runs on 3.9+).
 
 ```bash
 git clone https://github.com/Danny-397/Quantum-Safe-Scan
-cd Quantum-Safe
+cd Quantum-Safe-Scan
+
+# Use a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
 # 1) Install the shared scanner package (CLI) in editable mode
 pip install -e .
@@ -821,14 +813,16 @@ pip install -e .
 pip install -r backend/requirements.txt
 
 # 3) Configure environment
-cp .env.example .env          # fill in SECRET_KEY / JWT_SECRET_KEY at minimum
+cp .env.example .env
+# Then set SECRET_KEY and JWT_SECRET_KEY in .env. Run this once for each value:
+python -c "import secrets;print(secrets.token_hex(32))"
 
 # 4) Run the API (creates SQLite tables automatically)
 cd backend
 python app.py                 # http://localhost:5000  (health: /health)
 
-# 5) Serve the dashboard (any static server)
-cd ../frontend
+# 5) In a second terminal, from the repo root, serve the dashboard
+cd frontend
 python -m http.server 3000    # http://localhost:3000
 ```
 
@@ -843,10 +837,11 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 654 tests; in-memory DB, no setup
+pytest -q                     # 655 tests; in-memory DB, no setup
 ```
 
-Seed a demo account so the dashboard is populated:
+Seed a demo account so the dashboard is populated (from the repo root, with the
+virtual environment active):
 
 ```bash
 cd backend && python seed_demo.py     # demo@quantumsafe.dev / demodemo123
@@ -854,8 +849,6 @@ cd backend && python seed_demo.py     # demo@quantumsafe.dev / demodemo123
 
 Without `MAIL_SERVER` configured, verification/reset emails are printed to the
 server log instead of being sent — so you can develop without SMTP.
-
----
 
 ## Environment variables
 
@@ -874,8 +867,6 @@ See [`.env.example`](.env.example).
 | `MAIL_DEFAULT_SENDER` | email | The "from" address |
 | `RATELIMIT_STORAGE_URI` | optional | `memory://` (dev) or a Redis URL (prod) |
 
----
-
 ## Deployment
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Danny-397/Quantum-Safe-Scan)
@@ -888,18 +879,16 @@ See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full walkthrough. In short:
 - **Frontend → Vercel:** set Root Directory to `frontend/`; point
   `frontend/config.js` at your Render API URL.
 
----
-
 ## Project structure
 
 ```
-Quantum-Safe/
-├── quantum/              # REAL quantum computing (Qiskit): the attacks themselves
+Quantum-Safe-Scan/
+├── quantum/              # Qiskit demonstrations of the attacks
 │   ├── shor.py           #   Shor's algorithm — factors N, breaks RSA
 │   ├── grover.py         #   Grover's algorithm — key-search speedup
 │   ├── resources.py      #   qubit / depth / gate-count estimation
 │   └── README.md
-├── pqc/                  # Post-quantum SOLUTION: lattice (LWE) crypto from scratch
+├── pqc/                  # a small lattice (LWE) key exchange from scratch
 │   ├── lwe_kem.py        #   quantum-safe key encapsulation (the math behind Kyber)
 │   ├── benchmark.py      #   latency & sizes vs RSA / ML-KEM
 │   └── README.md
@@ -929,7 +918,19 @@ Quantum-Safe/
 └── render.yaml  .env.example  README.md
 ```
 
----
+## Documentation
+
+| Document | What's in it |
+|----------|--------------|
+| [docs/WHITEPAPER.md](docs/WHITEPAPER.md) | Full technical whitepaper: threat model, design, scoring, evaluation, limitations, future work |
+| [docs/scan-results.md](docs/scan-results.md) | Scans of five well-known projects, with findings checked by hand |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, the CLI→API→Scanner→Risk→Export pipeline, data flow, deployment topology |
+| [docs/architecture_diagram.txt](docs/architecture_diagram.txt) | One-screen ASCII system diagram |
+| [docs/EXAMPLES.md](docs/EXAMPLES.md) | Scan output — terminal table, JSON, SARIF, HTML, badge |
+| [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md) | Every detected family → its NIST PQC replacement, with the reasoning |
+| [docs/CVE_MAPPING.md](docs/CVE_MAPPING.md) | Findings mapped to general vulnerability classes (no invented CVEs) |
+| [benchmark/RESULTS.md](benchmark/RESULTS.md) | Precision/recall/F1, risk distribution, reproducible charts |
+| [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md) | Design decisions, quantum-threat background, honest limitations |
 
 ## NIST PQC references
 
@@ -941,22 +942,6 @@ Quantum-Safe/
 - **NIST IR 8547** — transition to post-quantum cryptography standards
 
 Full reasoning per algorithm: [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md).
-
----
-
-## If this were a product
-
-QuantumSafe is intentionally **free and open source** — the core scan needs no
-account, and the CLI / GitHub Action are the primary way it's meant to be used.
-That's a deliberate choice, not a missing feature: a login wall would only add
-friction to a tool whose value is instant.
-
-For the record, the productization thinking exists even though it isn't built:
-the free tier would stay everything shown here (scan, score, migration plan, all
-exports); a paid tier would be the things that only make sense for an
-organization — scheduled re-scans with drift alerts, multi-repo/org dashboards,
-SSO, and audit-ready CBOM history for compliance. Those are operational features,
-not gates on the core detection, which is the part that should always be open.
 
 ## Citing
 
