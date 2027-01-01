@@ -304,7 +304,6 @@ reviewer, an AI assistant (Claude), judged them.
 - **Test packages counted as shipped code.** rustls keeps tests in folders such as
   `rustls-provider-test/` and in `tests.rs` files. These now count as tests, which
   took its HIGH findings outside tests from 310 to 160.
-
 - **One hash reported four times.** tornado's WebSocket handshake hashes once, but
   every later use of the variable was flagged too. In Python, a hash kept in a
   variable is now reported once, where it is created.
@@ -319,6 +318,8 @@ rescanned (golang-jwt was not), and all five were mistakes or repeats.
 **Still wrong:**
 
 - A pattern that only recognises or rejects public keys can be flagged, as in ruby-jwt.
+- So can code that works with one half of a hybrid away from where the hybrid is
+  defined, as in one rustls test.
 - curl writes each cipher suite in two forms, for different builds, and both are
   counted.
 - SHA-1 is rated HIGH even where a standard requires it and it protects nothing.
