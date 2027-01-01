@@ -716,6 +716,12 @@ def _id_literal_scan_python(source: str, rel_path: str, lines: list[str]) -> lis
     return findings
 
 
+# Java, Kotlin and C# build text with StringBuilder.append("RSA"): a label, not a
+# choice of algorithm. Wire names such as "ssh-rsa" stay reported.
+_TEXT_LABEL_RE = re.compile(r"\.append\(\s*\"(?:RSA|DSA|DH|EC|ECC|ECDSA|ECDH)\"\s*\)", re.IGNORECASE)
+_TEXT_LABEL_EXTS = (".java", ".kt", ".kts", ".cs")
+
+
 def _id_literal_scan_generic(orig_lines: list[str], literals: list[tuple[int, str]],
                              rel_path: str) -> list[Finding]:
     """``literals`` comes from ``_mask_generic``, so it holds whole strings only:
@@ -724,7 +730,31 @@ def _id_literal_scan_generic(orig_lines: list[str], literals: list[tuple[int, st
         _id_literal_finding(family, rel_path, idx + 1, orig_lines[idx].strip())
         for idx, value in literals
         for family in _id_literal_families(value)
+        if not (rel_path.lower().endswith(_TEXT_LABEL_EXTS)
+                and _TEXT_LABEL_RE.search(orig_lines[idx]))
     ]
+
+
+_PY_HASH_VAR_RE = re.compile(
+    r"^\s*(\w+)\s*=\s*(?:hashlib\.)?(?:md5|sha1|sha224|sha256)\(", re.IGNORECASE)
+
+
+def _blank_hash_variables(match_lines: list[str]) -> list[str]:
+    """Report ``sha1 = hashlib.sha1()`` once, not again at ``sha1.update(...)``.
+
+    Only names assigned from a hash constructor above, in the same file, are blanked,
+    and only where a digest method is called on them.
+    """
+    out, names = [], set()
+    for line in match_lines:
+        if names:
+            line = re.sub(r"\b(%s)(?=\.(?:update|digest|hexdigest)\()" % "|".join(sorted(names)),
+                          lambda m: "_" * len(m.group(1)), line)
+        out.append(line)
+        m = _PY_HASH_VAR_RE.match(line)
+        if m:
+            names.add(re.escape(m.group(1)))
+    return out
 
 
 def _comment_start(line: str, lang: str) -> int | None:
@@ -757,6 +787,8 @@ def _regex_scan(match_lines: list[str], orig_lines: list[str],
                 lang: str, rel_path: str) -> list[Finding]:
     """Scan ``match_lines`` (possibly string-masked) but report the original code."""
     findings: list[Finding] = []
+    if lang == "python":
+        match_lines = _blank_hash_variables(match_lines)
     for i, raw in enumerate(match_lines, start=1):
         line = raw.rstrip("\n")
         if not line.strip() or _is_comment_line(line, lang):

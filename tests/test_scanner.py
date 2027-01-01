@@ -642,3 +642,37 @@ def test_classical_half_of_a_hybrid_struct_is_not_flagged(tmp_path):
 ])
 def test_classical_key_exchange_near_ml_kem_is_still_flagged(tmp_path, code):
     assert "ecc" in {family for _, family in _families(tmp_path, "kx.rs", code)}
+
+
+def test_a_hash_kept_in_a_variable_is_reported_once(tmp_path):
+    code = "import hashlib\nsha1 = hashlib.sha1()\nsha1.update(b'x')\nprint(sha1.hexdigest())\n"
+    assert _families(tmp_path, "a.py", code) == {(2, "sha1")}
+
+
+def test_a_hash_passed_in_or_created_later_is_still_reported(tmp_path):
+    code = "def f(sha1):\n    sha1.update(b'x')\nmd5.update(b'x')\nmd5 = hashlib.md5()\n"
+    assert _families(tmp_path, "a.py", code) == {(1, "sha1"), (2, "sha1"), (3, "md5"), (4, "md5")}
+
+
+def test_a_second_hash_on_the_same_line_is_still_reported(tmp_path):
+    code = "sha1 = hashlib.sha1()\nsha1.update(hashlib.md5(x).digest())\n"
+    assert _families(tmp_path, "a.py", code) == {(1, "sha1"), (2, "md5")}
+
+
+def test_a_label_added_to_java_text_is_not_a_finding(tmp_path):
+    code = 'sb.append("RSA");\nlist.append("ssh-rsa");\nKeyPairGenerator.getInstance("RSA");\n'
+    assert _families(tmp_path, "A.java", code) == {(2, "rsa"), (3, "rsa")}
+
+
+def test_an_algorithm_added_to_a_python_list_is_still_reported(tmp_path):
+    assert _families(tmp_path, "a.py", 'kinds.append("RSA")\n') == {(1, "rsa")}
+
+
+def test_inline_rust_test_module_counts_as_tests(tmp_path):
+    (tmp_path / "lib.rs").write_text(
+        "let a = Rsa::generate(1);\n#[cfg(test)]\nmod tests {\n    fn t() {\n"
+        "        let b = Rsa::generate(2);\n    }\n}\nlet c = Rsa::generate(3);\n")
+    found = scan_path(str(tmp_path), reachability=True)
+    found = getattr(found, "findings", found)
+    assert {f.line_number: f.reachability for f in found} == {
+        1: "reachable", 5: "test/example", 8: "reachable"}

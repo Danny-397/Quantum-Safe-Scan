@@ -64,6 +64,30 @@ def _is_test_path(rel_path: str) -> bool:
     )
 
 
+def _rust_test_ranges(source: str) -> list[tuple[int, int]]:
+    """Line ranges of ``#[cfg(test)] mod x { ... }`` blocks.
+
+    The end is the first line holding only the closing brace at the module's own
+    indentation, which is how rustfmt writes it. With no such line there is no range.
+    """
+    lines = source.splitlines()
+    ranges, i = [], 0
+    while i < len(lines):
+        if lines[i].strip() == "#[cfg(test)]":
+            j = i + 1
+            while j < len(lines) and lines[j].strip().startswith("#["):
+                j += 1
+            m = re.match(r"(\s*)(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{\s*$", lines[j]) if j < len(lines) else None
+            if m:
+                close = m.group(1) + "}"
+                end = next((k for k in range(j + 1, len(lines)) if lines[k].rstrip() == close), None)
+                if end is not None:
+                    ranges.append((i + 1, end + 1))
+                    i = end
+        i += 1
+    return ranges
+
+
 class _PyIndex(ast.NodeVisitor):
     """Collect, for one module: referenced names and top-level function ranges."""
 
@@ -129,11 +153,21 @@ def annotate_reachability(findings: list[Finding], root: str) -> list[Finding]:
         py_index[rel] = idx
         global_referenced |= idx.referenced
 
+    rust_tests: dict[str, list[tuple[int, int]]] = {}
+    for rel in {f.file_path for f in findings
+                if f.origin == "source" and f.file_path.lower().endswith(".rs")}:
+        try:
+            with open(os.path.join(root, rel), "r", encoding="utf-8", errors="ignore") as fh:
+                rust_tests[rel] = _rust_test_ranges(fh.read())
+        except OSError:
+            continue
+
     # Pass 2: label.
     for f in findings:
         if f.origin != "source":
             continue
-        if _is_test_path(f.file_path):
+        if _is_test_path(f.file_path) or any(
+                start <= f.line_number <= end for start, end in rust_tests.get(f.file_path, ())):
             f.reachability = TEST_EXAMPLE
             continue
         idx = py_index.get(f.file_path)
