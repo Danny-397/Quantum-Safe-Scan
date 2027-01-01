@@ -47,7 +47,8 @@ jobs:
   # The scanner supports Python 3.9. The web backend's packages do not, so this
   # job installs the scanner alone and skips the tests that need the backend.
   scanner-python-39:
-    runs-on: ubuntu-latest
+    # setup-python has no 3.9 build for Ubuntu 26.04, which ubuntu-latest now is.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
 
