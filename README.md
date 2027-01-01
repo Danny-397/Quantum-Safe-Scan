@@ -640,7 +640,7 @@ Scanning 8 widely-used open-source projects ([`study/`](study/), reproducible vi
 `python study/run_study.py`):
 
 - **88%** contained at least one **HIGH** finding (which includes MD5 and SHA-1).
-- Average Quantum Risk Score: **61.4 / 100**.
+- Average Quantum Risk Score: **61.4 / 100** (July 2026, when the score stopped at 100).
 
 Full results and caveats: [study/REPORT.md](study/REPORT.md).
 

@@ -194,7 +194,8 @@ the application/infrastructure code — `django`, `botocore`, `requests`, `scrap
 reaching for quantum-vulnerable primitives.)*
 
 **Empirical study.** Across **8** widely-used projects (`study/`), **88%** contained a
-HIGH-risk (Shor-breakable) usage, at an average Quantum Risk Score of **61.4/100**.
+HIGH-risk (Shor-breakable) usage, at an average Quantum Risk Score of **61.4/100**
+(July 2026, when the score stopped at 100).
 
 ## 5. The post-quantum fix, implemented
 
