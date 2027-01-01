@@ -42,7 +42,8 @@ Please add tests for new detection rules or features:
 
 - Match the surrounding code; keep functions small and documented.
 - No new runtime dependencies in the CLI unless necessary (it stays lightweight).
-- Run `pytest -q` before opening a PR. CI runs the suite on Python 3.11 and 3.12.
+- Run `pytest -q` before opening a PR. CI runs the suite on Python 3.10 to 3.14, and the
+  scanner's own tests on 3.9.
 
 ## Reporting a wrong or missed finding
 

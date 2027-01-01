@@ -886,7 +886,8 @@ def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
             f for f in findings
             if not (f.family == "ecc" and 0 < f.line_number <= len(lines)
                     and (hybrid_file or _PQ_KEM_RE.search(lines[f.line_number - 1])
-                         or _PQ_COMBINED_RE.search(lines[f.line_number - 1]))
+                         or _PQ_COMBINED_RE.search(lines[f.line_number - 1])
+                         or _in_hybrid_block(lines, f.line_number - 1))
                     and not _STANDALONE_ECC_RE.search(lines[f.line_number - 1]))
         ]
     # Identifier literals in an algorithm-disable list name what is turned OFF
@@ -925,6 +926,31 @@ _DISABLE_RE = re.compile(r"\bdisabled?_(?:algorithms|algos|ciphers|kex|keys|macs
 
 # Inline suppression marker, e.g.  key = rsa.generate(...)  # quantumsafe: ignore
 _SUPPRESS_RE = re.compile(r"quantumsafe:\s*ignore", re.IGNORECASE)
+
+
+def _in_hybrid_block(lines: list[str], idx: int) -> bool:
+    """Is this line directly inside a short ``Hybrid { ... }`` that names ML-KEM?
+
+    Rust spells a hybrid as a struct with one field per half, so the classical
+    half sits on its own line. Only the innermost block counts, and its opening
+    line must say "hybrid": being near ML-KEM is not enough to hide a finding.
+    """
+    depth, start = 0, None
+    for i in range(idx - 1, max(-1, idx - 13), -1):
+        depth += lines[i].count("}") - lines[i].count("{")
+        if depth < 0:
+            start = i
+            break
+    if start is None or not re.search(r"hybrid\w*\s*\{\s*$", lines[start], re.IGNORECASE):
+        return False
+    depth = 0
+    for i in range(start, min(len(lines), start + 13)):
+        depth += lines[i].count("{") - lines[i].count("}")
+        if _PQ_KEM_RE.search(lines[i]):
+            return True
+        if i > start and depth <= 0:
+            return False
+    return False
 
 
 def _is_excluded(rel_path: str, patterns: list[str] | None) -> bool:

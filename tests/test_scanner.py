@@ -599,3 +599,46 @@ def test_regress_folder_counts_as_tests(tmp_path):
     (tmp_path / "regress" / "a.c").write_text("RSA_free(rsa);\n")
     (f,) = scan_path(str(tmp_path), reachability=True)
     assert f.reachability == "test/example"
+
+
+
+@pytest.mark.parametrize("path, label", [
+    ("my-provider-test/src/kx.rs", "test/example"),
+    ("connect_tests/kx.rs", "test/example"),
+    ("src/hpke/tests.rs", "test/example"),
+    ("latest/kx.rs", "reachable"),
+    ("contest/kx.rs", "reachable"),
+])
+def test_rust_style_test_packages_count_as_tests(tmp_path, path, label):
+    target = tmp_path / path
+    target.parent.mkdir(parents=True)
+    target.write_text("let key = Rsa::generate(2048);\n")
+    found = scan_path(str(tmp_path), reachability=True)
+    found = getattr(found, "findings", found)
+    assert found and {f.reachability for f in found} == {label}
+
+
+HYBRID_STRUCT = """
+pub static X25519MLKEM768: &dyn SupportedKxGroup = &Hybrid {
+    classical: X25519,
+    post_quantum: MLKEM768,
+    layout: HybridLayout {
+        classical_share_len: X25519_LEN,
+        post_quantum_share_len: MLKEM768_LEN,
+    },
+};
+"""
+
+
+def test_classical_half_of_a_hybrid_struct_is_not_flagged(tmp_path):
+    """rustls spells a hybrid as a struct with one field per half."""
+    assert _families(tmp_path, "kx.rs", HYBRID_STRUCT) == set()
+
+
+@pytest.mark.parametrize("code", [
+    "let groups = Groups {\n    first: X25519,\n    second: MLKEM768,\n};\n",
+    "let a = Hybrid {\n    kem: MLKEM768,\n};\nlet b = Plain {\n    kx: X25519,\n};\n",
+    "let a = Hybrid {\n    first: X25519,\n    second: P256,\n};\nlet b = MLKEM768;\n",
+])
+def test_classical_key_exchange_near_ml_kem_is_still_flagged(tmp_path, code):
+    assert "ecc" in {family for _, family in _families(tmp_path, "kx.rs", code)}

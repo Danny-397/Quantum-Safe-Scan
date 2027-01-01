@@ -1,13 +1,16 @@
-# Scan results on five well-known projects
+# Scan results on ten well-known projects
 
 QuantumSafe 0.4.11 was run on five open-source projects on 1 January 2027, and
-openssh-portable of its HIGH findings were checked by reading the code. **78 were correct,
+85 of their HIGH findings were checked by reading the code. **78 were correct,
 4 were false positives and 3 were unclear.**
 
 A finding here is not a vulnerability report. These projects use RSA and elliptic
 curves because today's standards require them. Nothing in the findings we
 checked looked exploitable today. This was a check of the scanner, not a security audit of
 the projects.
+
+[Five more projects](#five-more-projects) were checked afterwards, with the corrected
+scanner.
 
 | Project | Commit | Score | All findings | HIGH, outside tests | Checked | Correct | False positive | Unclear |
 |---|---|--:|--:|--:|--:|--:|--:|--:|
@@ -140,7 +143,7 @@ choices for signatures are ML-DSA hybrids.
   suggested replacement may not apply.
 - **Limits:** one reviewer, an AI assistant (Claude), read each finding with its
   surrounding code. Nobody has repeated the check. Because the sample favours
-  variety over chance, 78 of openssh-portable is **not** an accuracy rate. For that, see the
+  variety over chance, 78 of 85 is **not** an accuracy rate. For that, see the
   [random-sample benchmark](../benchmark/RESULTS-precision-v04.md).
 - **Projects:** PyJWT was also scanned, then dropped for requests, because it
   overlaps with golang-jwt and we wanted one project that is not a cryptography
@@ -270,5 +273,172 @@ choices for signatures are ML-DSA hybrids.
 | [`sk-usbhid.c:1122`](https://github.com/openssh/openssh-portable/blob/af9946577240b05808a4b0da27a791525c003b5e/sk-usbhid.c#L1122) | ECC | Correct | Ed25519 security keys over USB |
 | [`regress/misc/ssh-verify-attestation/ssh-verify-attestation.c:340`](https://github.com/openssh/openssh-portable/blob/af9946577240b05808a4b0da27a791525c003b5e/regress/misc/ssh-verify-attestation/ssh-verify-attestation.c#L340) | ECC | Correct | Ed25519, but in a tool under `regress/` the scanner did not recognise as test code |
 | [`ssh-keygen.c:756`](https://github.com/openssh/openssh-portable/blob/af9946577240b05808a4b0da27a791525c003b5e/ssh-keygen.c#L756) | RSA | Correct | Converts RSA keys |
+
+</details>
+
+## Five more projects
+
+A second round, on 1 January 2027, used the scanner after the fixes above on five
+different projects. Of 88 HIGH findings read by hand, **75 were correct, 6 were
+false positives and 7 were unclear.** Nothing in them looked exploitable today.
+
+| Project | Commit | Score | All findings | HIGH, outside tests | Checked | Correct | False positive | Unclear |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| [tornado](https://github.com/tornadoweb/tornado) | [`e58d19f`](https://github.com/tornadoweb/tornado/tree/e58d19ff023d2454598251feac2c3162c1770c74) | 85 | 22 | 8 | 8 | 3 | 0 | 5 |
+| [jjwt](https://github.com/jwtk/jjwt) | [`fb71496`](https://github.com/jwtk/jjwt/tree/fb71496164c71442d08adec4571d9616ed5e1b8d) | 95 | 292 | 272 | 20 | 19 | 1 | 0 |
+| [ruby-jwt](https://github.com/jwt/ruby-jwt) | [`eebb177`](https://github.com/jwt/ruby-jwt/tree/eebb177ea4c5f56b756d4329a752c7eadff333a6) | 96 | 352 | 48 | 20 | 18 | 2 | 0 |
+| [rustls](https://github.com/rustls/rustls) | [`2ca1df7`](https://github.com/rustls/rustls/tree/2ca1df77470bf62c3ea8232de57baabf5a99e7c1) | 97 | 541 | 310 | 20 | 16 | 3 | 1 |
+| [curl](https://github.com/curl/curl) | [`5df4902`](https://github.com/curl/curl/tree/5df4902883f0fd4e31af57c439ad76cfd8afd5be) | 96 | 686 | 369 | 20 | 19 | 0 | 1 |
+
+This time the findings were a plain random sample of up to 20 per project, taken from HIGH
+findings in source code that the scanner had not marked as tests. tornado had only
+eight. The verdicts mean the same as in the first round, and the same single
+reviewer, an AI assistant (Claude), judged them.
+
+**What was wrong, and what changed:**
+
+- **Hybrids written as a struct.** rustls puts each half of a hybrid on its own
+  line, and the scanner flagged the classical half. Lines directly inside a short
+  `Hybrid { ... }` block that names ML-KEM are now skipped. That removed nine findings in
+  rustls and none in the other projects scanned.
+- **Test packages counted as shipped code.** rustls keeps tests in folders such as
+  `rustls-provider-test/` and in `tests.rs` files. These now count as tests, which
+  took its HIGH findings outside tests from 310 to 160.
+
+**Still wrong:**
+
+- Text that only mentions an algorithm can be flagged, such as a label for a key
+  type or a pattern that rejects public keys.
+- One use can be reported several times. tornado's WebSocket handshake hashes
+  once, on four lines. curl writes each cipher suite in two forms, for different
+  builds, and both are counted.
+- Rust tests inside a normal source file (`#[cfg(test)]`) still count as shipped code.
+- SHA-1 is rated HIGH even where a standard requires it and it protects nothing.
+
+<details>
+<summary>tornado: 8 findings</summary>
+
+| Finding | Algorithm | Verdict | Why |
+|---|---|---|---|
+| [`tornado/auth.py:1028`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/auth.py#L1028) | SHA-1 | Correct | HMAC-SHA1, which OAuth 1.0 requires. It is not broken, so HIGH overstates it |
+| [`tornado/auth.py:1061`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/auth.py#L1061) | SHA-1 | Correct | HMAC-SHA1, which OAuth 1.0a requires. It is not broken, so HIGH overstates it |
+| [`tornado/web.py:1979`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/web.py#L1979) | SHA-1 | Unclear | SHA-1 makes the ETag for a web page, not a security check |
+| [`tornado/web.py:4450`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/web.py#L4450) | SHA-1 | Correct | HMAC-SHA1 in the old version 1 signed cookies |
+| [`tornado/websocket.py:952`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L952) | SHA-1 | Unclear | SHA-1 in the WebSocket handshake, which the standard requires and which is not a security check |
+| [`tornado/websocket.py:953`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L953) | SHA-1 | Unclear | The same WebSocket hash, one line later |
+| [`tornado/websocket.py:954`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L954) | SHA-1 | Unclear | The same WebSocket hash again |
+| [`tornado/websocket.py:955`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L955) | SHA-1 | Unclear | The same WebSocket hash again |
+
+</details>
+
+<details>
+<summary>jjwt: 20 findings</summary>
+
+| Finding | Algorithm | Verdict | Why |
+|---|---|---|---|
+| [`api/src/main/java/io/jsonwebtoken/Jwts.java:240`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/api/src/main/java/io/jsonwebtoken/Jwts.java#L240) | RSA | Correct | Defines PS256 |
+| [`api/src/main/java/io/jsonwebtoken/Jwts.java:690`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/api/src/main/java/io/jsonwebtoken/Jwts.java#L690) | RSA | Correct | Defines RSA1_5 key encryption |
+| [`api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java:75`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java#L75) | RSA | Correct | Defines RS512 |
+| [`api/src/main/java/io/jsonwebtoken/security/EcPublicJwk.java:18`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/api/src/main/java/io/jsonwebtoken/security/EcPublicJwk.java#L18) | ECC | Correct | Imports the EC public key type it uses |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/DefaultEcPublicJwk.java:32`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/DefaultEcPublicJwk.java#L32) | ECC | Correct | EC key type |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/DefaultRsaPrivateJwk.java:35`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/DefaultRsaPrivateJwk.java#L35) | RSA | Correct | RSA private key class |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java:86`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java#L86) | ECC | Correct | Elliptic curve lookup |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java:123`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java#L123) | ECC | Correct | Loads EC private keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java:94`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java#L94) | ECC | Correct | Loads EC public keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java:55`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java#L55) | ECC | Correct | Lists X25519, X448, Ed25519 and Ed448 |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java:97`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java#L97) | RSA | **False positive** | The word "RSA" in text that describes a key type |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java:32`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java#L32) | RSA | Correct | Imports the RSA key type it uses |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java:90`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java#L90) | RSA | Correct | Loads RSA public keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java:107`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java#L107) | RSA | Correct | RSA private key handling |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java:25`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java#L25) | RSA | Correct | Imports the RSA key type it uses |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java:33`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java#L33) | RSA | Correct | Registers RSA public keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java:37`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java#L37) | RSA | Correct | Builds RSA public keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java:45`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPublicJwkFactory.java#L45) | RSA | Correct | Builds RSA public keys |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/StandardCurves.java:31`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/StandardCurves.java#L31) | ECC | Correct | Registers X25519 |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/X509BuilderSupport.java:124`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/X509BuilderSupport.java#L124) | SHA-1 | Correct | SHA-1 certificate thumbprint, part of the JWT standard |
+
+</details>
+
+<details>
+<summary>ruby-jwt: 20 findings</summary>
+
+| Finding | Algorithm | Verdict | Why |
+|---|---|---|---|
+| [`lib/jwt/jwa/ecdsa.rb:6`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/ecdsa.rb#L6) | ECDSA | Correct | ECDSA signing class |
+| [`lib/jwt/jwa/ecdsa.rb:43`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/ecdsa.rb#L43) | ECC | Correct | Defines ES256 |
+| [`lib/jwt/jwa/ecdsa.rb:50`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/ecdsa.rb#L50) | ECC | Correct | NIST P-384 |
+| [`lib/jwt/jwa/ecdsa.rb:54`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/ecdsa.rb#L54) | ECC | Correct | NIST P-521 |
+| [`lib/jwt/jwa/ecdsa.rb:59`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/ecdsa.rb#L59) | ECC | Correct | Defines ES256K |
+| [`lib/jwt/jwa/hmac.rb:18`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/hmac.rb#L18) | DSA | **False positive** | A pattern that stops public keys being used as HMAC secrets |
+| [`lib/jwt/jwa/hmac.rb:19`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/hmac.rb#L19) | RSA | **False positive** | The same safety check, for SSH keys |
+| [`lib/jwt/jwa/rsa.rb:6`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/rsa.rb#L6) | RSA | Correct | RSA signing class |
+| [`lib/jwt/jwa/rsa.rb:25`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/rsa.rb#L25) | RSA | Correct | RSA verification |
+| [`lib/jwt/jwa/rsa.rb:38`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwa/rsa.rb#L38) | RSA | Correct | Registers RS512 |
+| [`lib/jwt/jwk/ec.rb:9`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L9) | ECC | Correct | EC key type |
+| [`lib/jwt/jwk/ec.rb:110`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L110) | ECC | Correct | NIST P-521 |
+| [`lib/jwt/jwk/ec.rb:178`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L178) | ECDSA | Correct | Builds EC public keys |
+| [`lib/jwt/jwk/ec.rb:200`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L200) | ECDSA | Correct | Builds EC keys |
+| [`lib/jwt/jwk/ec.rb:253`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L253) | ECC | Correct | NIST P-521 |
+| [`lib/jwt/jwk/ec.rb:254`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/ec.rb#L254) | ECC | Correct | secp256k1 |
+| [`lib/jwt/jwk/rsa.rb:84`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/rsa.rb#L84) | RSA | Correct | Accepts RSA keys |
+| [`lib/jwt/jwk/rsa.rb:157`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/rsa.rb#L157) | RSA | Correct | Loads RSA keys |
+| [`lib/jwt/jwk/rsa.rb:163`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/rsa.rb#L163) | RSA | Correct | Builds RSA keys |
+| [`lib/jwt/jwk/rsa.rb:175`](https://github.com/jwt/ruby-jwt/blob/eebb177ea4c5f56b756d4329a752c7eadff333a6/lib/jwt/jwk/rsa.rb#L175) | RSA | Correct | Builds RSA keys |
+
+</details>
+
+<details>
+<summary>rustls: 20 findings</summary>
+
+| Finding | Algorithm | Verdict | Why |
+|---|---|---|---|
+| [`openssl-tests/src/validate_ffdhe_params.rs:48`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/openssl-tests/src/validate_ffdhe_params.rs#L48) | Diffie-Hellman | Correct | Finite-field Diffie-Hellman (test or benchmark code) |
+| [`rustls-aws-lc-rs/src/hpke/mod.rs:205`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-aws-lc-rs/src/hpke/mod.rs#L205) | ECC | Correct | HPKE with X25519 and no ML-KEM |
+| [`rustls-aws-lc-rs/src/hpke/tests.rs:111`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-aws-lc-rs/src/hpke/tests.rs#L111) | ECC | Correct | X25519 (test or benchmark code) |
+| [`rustls-aws-lc-rs/src/kx.rs:47`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-aws-lc-rs/src/kx.rs#L47) | ECC | **False positive** | X25519 half of the X25519 + ML-KEM-768 hybrid. Fixed |
+| [`rustls-aws-lc-rs/src/lib.rs:84`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-aws-lc-rs/src/lib.rs#L84) | ECC | Correct | Imports the Ed25519 and ECDSA verifiers |
+| [`rustls-bench/src/main.rs:1298`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-bench/src/main.rs#L1298) | RSA-2048 | Correct | RSA-2048 (test or benchmark code) |
+| [`rustls-bench/src/main.rs:1443`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-bench/src/main.rs#L1443) | ECC | Correct | Ed25519 (test or benchmark code) |
+| [`rustls-provider-test/src/kx.rs:299`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/kx.rs#L299) | ECDH | Correct | X25519 (test or benchmark code) |
+| [`rustls-provider-test/src/kx.rs:320`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/kx.rs#L320) | ECDH | **False positive** | P-384 half of the P-384 + ML-KEM-1024 hybrid (test or benchmark code). Fixed |
+| [`rustls-provider-test/src/kx.rs:337`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/kx.rs#L337) | ECDH | **False positive** | Classical half of a hybrid (test or benchmark code) |
+| [`rustls-provider-test/src/signing.rs:96`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/signing.rs#L96) | RSA-4096 | Correct | RSA-4096 (test or benchmark code) |
+| [`rustls-provider-test/src/signing.rs:371`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/signing.rs#L371) | ECC | Correct | Ed25519 (test or benchmark code) |
+| [`rustls-provider-test/src/sigver.rs:313`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/sigver.rs#L313) | ECC | Correct | Ed448 (test or benchmark code) |
+| [`rustls-provider-test/src/tls12.rs:113`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-provider-test/src/tls12.rs#L113) | ECDSA | Correct | ECDSA (test or benchmark code) |
+| [`rustls-test/src/lib.rs:287`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls-test/src/lib.rs#L287) | RSA-2048 | Correct | RSA-2048 (test or benchmark code) |
+| [`rustls/src/crypto/enums.rs:457`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls/src/crypto/enums.rs#L457) | MD5 | Unclear | The ID number for MD5 in the TLS standard |
+| [`rustls/src/crypto/hpke.rs:181`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls/src/crypto/hpke.rs#L181) | ECC | Correct | X25519 option for HPKE |
+| [`rustls/src/msgs/client_hello.rs:161`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls/src/msgs/client_hello.rs#L161) | ECC | Correct | Elliptic curve groups offered in the TLS handshake |
+| [`rustls/src/msgs/handshake.rs:849`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls/src/msgs/handshake.rs#L849) | Diffie-Hellman | Correct | Diffie-Hellman key exchange |
+| [`rustls/src/webpki/verify.rs:226`](https://github.com/rustls/rustls/blob/2ca1df77470bf62c3ea8232de57baabf5a99e7c1/rustls/src/webpki/verify.rs#L226) | ECC | Correct | Ed25519 (test or benchmark code) |
+
+</details>
+
+<details>
+<summary>curl: 20 findings</summary>
+
+| Finding | Algorithm | Verdict | Why |
+|---|---|---|---|
+| [`lib/curl_ed25519.c:97`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/curl_ed25519.c#L97) | ECC | Correct | Ed25519 signing |
+| [`lib/curl_ed25519.c:127`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/curl_ed25519.c#L127) | ECC | Correct | Ed25519 signing through wolfSSL |
+| [`lib/vssh/libssh.c:259`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vssh/libssh.c#L259) | ECDSA | Correct | ECDSA host key type |
+| [`lib/vtls/cipher_suite.c:214`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L214) | ECDSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:339`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L339) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:380`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L380) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:394`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L394) | ECDSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:398`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L398) | ECDSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:408`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L408) | ECDH | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:431`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L431) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:450`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L450) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:465`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L465) | ECDSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:487`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L487) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:500`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L500) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:507`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L507) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:513`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L513) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/cipher_suite.c:530`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/cipher_suite.c#L530) | RSA | Correct | Names a TLS cipher suite, so curl can recognise it |
+| [`lib/vtls/openssl.c:327`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/openssl.c#L327) | DSA | Correct | Prints the DSA key in a certificate |
+| [`lib/vtls/openssl.c:364`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/openssl.c#L364) | Diffie-Hellman | Correct | Prints the Diffie-Hellman key in a certificate |
+| [`lib/vtls/x509asn1.c:83`](https://github.com/curl/curl/blob/5df4902883f0fd4e31af57c439ad76cfd8afd5be/lib/vtls/x509asn1.c#L83) | MD5 | Unclear | The name for MD5 in a table used to print certificates |
 
 </details>

@@ -9,7 +9,7 @@
   <a href="https://pypi.org/project/quantumsafe-scan/"><img src="https://img.shields.io/pypi/v/quantumsafe-scan?style=flat-square&logo=pypi&logoColor=white&color=5b73e8" alt="PyPI version"></a>
   <img src="https://img.shields.io/pypi/pyversions/quantumsafe-scan?style=flat-square&logo=python&logoColor=white" alt="Python versions">
   <a href="https://github.com/Danny-397/Quantum-Safe-Scan/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Danny-397/Quantum-Safe-Scan/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/tests-681%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="681 tests passing">
+  <img src="https://img.shields.io/badge/tests-690%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="690 tests passing">
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
 </p>
 
@@ -132,7 +132,7 @@ example, it can flag the classical half of a post-quantum hybrid, which is alrea
 the fix, when nothing nearby names the hybrid. In the project's own hand-checked samples, [95 of 100 findings were
 correct](benchmark/RESULTS-precision-v04.md) and it found [23 of 26 real
 uses](benchmark/RESULTS-recall-holdout.md).
-[Results on five well-known projects](docs/scan-results.md) shows what it gets
+[Results on ten well-known projects](docs/scan-results.md) shows what it gets
 right and wrong.
 
 **No findings does not mean quantum-safe.** This is a tool for taking stock, not
@@ -585,12 +585,14 @@ These charts are generated from **live scanner output** by
 **See real scan output** — terminal table, JSON, SARIF, HTML, and an SVG risk
 badge from an actual scan — in [docs/EXAMPLES.md](docs/EXAMPLES.md).
 
-### Five well-known projects, checked by hand
+### Ten well-known projects, checked by hand
 
 [docs/scan-results.md](docs/scan-results.md) scans requests, paramiko,
 golang-jwt, forge and OpenSSH at fixed commits. Of 85 HIGH findings read by hand,
-78 were correct, 4 were false positives and 3 were unclear. It also lists what
-the scanner missed, and which of those mistakes have been fixed since.
+78 were correct, 4 were false positives and 3 were unclear. A second round on
+tornado, jjwt, ruby-jwt, rustls and curl found 75 correct, 6 false positives and
+7 unclear out of 88. The page also lists what the scanner missed, and which of those
+mistakes have been fixed since.
 
 Found a wrong or missed finding in your own code?
 [Report it here](https://github.com/Danny-397/Quantum-Safe-Scan/issues/new?template=1-wrong-finding.yml).
@@ -806,7 +808,7 @@ all of their data.
 
 ## Local development setup
 
-Tested on Python 3.11 to 3.13 (the scanner alone runs on 3.9+).
+Tested on Python 3.10 to 3.14 (the scanner alone is also tested on 3.9).
 
 ```bash
 git clone https://github.com/Danny-397/Quantum-Safe-Scan
@@ -847,7 +849,7 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 681 tests; in-memory DB, no setup
+pytest -q                     # 690 tests; in-memory DB, no setup
 ```
 
 Seed a demo account so the dashboard is populated (from the repo root, with the
@@ -933,7 +935,7 @@ Quantum-Safe-Scan/
 | Document | What's in it |
 |----------|--------------|
 | [docs/WHITEPAPER.md](docs/WHITEPAPER.md) | Full technical whitepaper: threat model, design, scoring, evaluation, limitations, future work |
-| [docs/scan-results.md](docs/scan-results.md) | Scans of five well-known projects, with findings checked by hand |
+| [docs/scan-results.md](docs/scan-results.md) | Scans of ten well-known projects, with findings checked by hand |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, the CLI→API→Scanner→Risk→Export pipeline, data flow, deployment topology |
 | [docs/architecture_diagram.txt](docs/architecture_diagram.txt) | One-screen ASCII system diagram |
 | [docs/EXAMPLES.md](docs/EXAMPLES.md) | Scan output — terminal table, JSON, SARIF, HTML, badge |
