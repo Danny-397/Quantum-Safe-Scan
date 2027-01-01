@@ -72,8 +72,8 @@ class Diff:
     def regressed(self) -> bool:
         """True when the situation got worse.
 
-        Driven by new findings rather than by the score: the score is capped at
-        100, so a codebase already at the cap can acquire new HIGH findings
+        Driven by new findings rather than by the score: the score is nearly
+        flat above 80, so a large codebase can acquire new HIGH findings
         without the number moving at all.
         """
         return bool(self.new)

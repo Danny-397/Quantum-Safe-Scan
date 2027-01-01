@@ -38,7 +38,7 @@ risk model and implement the recommended defense, not to serve API traffic.
 |------------------|--------------|-----------------------------------------------------------------------|
 | Scanner          | `cli/scanner.py`     | AST (Python) + regex (11 langs) detection; produces `Finding`s |
 | Taint analysis   | `cli/taint.py`       | Optional interprocedural data-flow pass: call graph + fixpoint taint to catch crypto reached through Python wrappers |
-| Risk scorer      | `cli/scorer.py`      | `15·HIGH + 5·MED + 1·LOW`, capped at 100; risk bands           |
+| Risk scorer      | `cli/scorer.py`      | `15·HIGH + 5·MED + 1·LOW`, log scale above 80; risk bands      |
 | Recommender      | `cli/recommender.py` | Maps each family → NIST replacement, FIPS ref, complexity      |
 | Reporter         | `cli/reporter.py`    | Terminal / JSON / HTML / SARIF / CycloneDX CBOM / SVG badge    |
 | CLI entry point  | `cli/cli.py`         | argparse: `scan`, `auth`, `version`; optional dashboard sync   |

@@ -116,7 +116,9 @@ scan already fired), so it extends coverage without ever regressing precision.
 **Risk score (computed from findings, never hardcoded):**
 
 ```
-score = min(100, 15·HIGH + 5·MEDIUM + 1·LOW)
+points = 15·HIGH + 5·MEDIUM + 1·LOW
+score = points                                        up to 80 points
+score = 81 + 19 · log(points / 81) / log(15000 / 81)  above 80, rounded down, at most 100
 ```
 
 HIGH (Shor-breakable: RSA/ECC/DSA/DH, MD5/SHA-1) is weighted 15× LOW (Grover-weakened
@@ -294,7 +296,7 @@ refused.
 
 ## 7. Engineering
 
-One shared engine behind CLI + API + dashboard; **655 automated tests**; CI; Docker and
+One shared engine behind CLI + API + dashboard; **681 automated tests**; CI; Docker and
 `docker-compose`; a reusable **GitHub Action** (`action.yml`) that fails a build over a
 risk threshold; multi-service deploy configs; and a published PyPI package
 (`pip install quantumsafe-scan`, v0.3.0). The benchmark, real-world study, seeded recall

@@ -520,7 +520,13 @@ function pausedUntil() {
     const counts = { HIGH: 0, MEDIUM: 0, LOW: 0 };
     let score = 0;
     findings.forEach((f) => { counts[f.risk]++; score += DEMO_POINTS[f.risk]; });
-    return { findings, counts, score: Math.min(100, score) };
+    return { findings, counts, score: scoreFromPoints(score) };
+  }
+
+  // Same curve as score_from_points in cli/scorer.py.
+  function scoreFromPoints(points) {
+    if (points <= 80) return points;
+    return Math.min(100, 81 + Math.floor(19 * Math.log(points / 81) / Math.log(15000 / 81) + 1e-9));
   }
 
   function demoBand(score, high) {

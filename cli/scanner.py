@@ -193,7 +193,10 @@ RULES: list[Rule] = [
        r"(?<!\w)TLSv1(?:\.1|_1)\b|PROTOCOL_TLSv1_1\b|(?<!NO_)TLS1_1\b|TLSv1_1_method\b"),
     _r("3des", "3DES / Triple DES", RISK_MEDIUM,
        "3DES is deprecated; Grover's algorithm halves its effective strength.",
-       r"\b3DES\b|Triple[\s_\-]?DES\b|DESede|DES3|TripleDES|des_ede3"),
+       # DES3 must start its own word and not run into more digits: matched
+       # anywhere, it also hit the middle of Go's SigningMethodES384.
+       r"\b3DES\b|Triple[\s_\-]?DES\b|DESede|TripleDES|des_ede3"
+       r"|(?<![a-z])DES3(?!\d)|(?-i:(?<=[a-z])DES3(?!\d))"),
     _r("rc4", "RC4", RISK_MEDIUM,
        "RC4 is insecure and prohibited in TLS.",
        r"\bRC4\b|\bARC4\b|Cipher\.getInstance\(\s*['\"]RC4['\"]"),
@@ -439,7 +442,8 @@ _LEX: dict[str, _LexConfig] = {
 _STRING_MASK_LANGS = {k for k, v in _LEX.items() if v.mask_string_content}
 
 
-def _mask_generic(lines: list[str], cfg: _LexConfig) -> list[str]:
+def _mask_generic(lines: list[str], cfg: _LexConfig,
+                  literals: list[tuple[int, str]] | None = None) -> list[str]:
     """Blank comment/string content across ``lines`` using a small state machine.
 
     Handles line comments (including trailing), block comments spanning lines,
@@ -447,13 +451,15 @@ def _mask_generic(lines: list[str], cfg: _LexConfig) -> list[str]:
     ``import_aware`` languages (Go), string content on import lines is preserved
     so import-path detection keeps working. Robust by design: anything it cannot
     classify is left as code, so a parse quirk can only cost precision, never a
-    crash.
+    crash. ``literals``, when given, collects ``(line index, content)`` for every
+    string literal that opens and closes on one line.
     """
     out: list[str] = []
     state = "code"          # "code" | "block" | "string"
     delim = ""              # active string delimiter when state == "string"
+    opened = (0, 0)         # (line index, column) where that string's content starts
     in_import = False       # inside a Go `import ( ... )` block
-    for line in lines:
+    for idx, line in enumerate(lines):
         buf = list(line)
         # Decide whether string content is masked on THIS line.
         mask_str = cfg.mask_string_content
@@ -480,6 +486,7 @@ def _mask_generic(lines: list[str], cfg: _LexConfig) -> list[str]:
                 ch = line[i]
                 if ch in cfg.strings or (cfg.backtick and ch == "`"):
                     state, delim = "string", ch
+                    opened = (idx, i + 1)
                     if mask_str:
                         buf[i] = " "
                     i += 1
@@ -502,6 +509,8 @@ def _mask_generic(lines: list[str], cfg: _LexConfig) -> list[str]:
                     i += 2
                     continue
                 if ch == delim:
+                    if literals is not None and opened[0] == idx:
+                        literals.append((idx, line[opened[1]:i]))
                     if mask_str:
                         buf[i] = " "
                     state, delim = "code", ""
@@ -644,22 +653,26 @@ def _string_arg_scan(orig_lines: list[str], masked_lines: list[str],
 # ("kty": "RSA", "alg": "RS256", "crv": "P-256"), curve names. Masking strings
 # hid every one of them (the recall sample on real code missed paramiko's key
 # negotiation and PyJWT's JWKs this way). A literal counts only when its whole
-# content is one of these identifiers, so a sentence that mentions RSA stays out.
+# content is one of these identifiers, or a comma-separated list of them
+# ("ssh-ed25519,rsa-sha2-512", how OpenSSH spells its defaults), so a sentence
+# that mentions RSA stays out.
 
 _ID_LITERALS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"ssh-rsa(?:-cert-v01@openssh\.com)?|rsa-sha2-(?:256|512)(?:-cert-v01@openssh\.com)?"
                 r"|(?i:rsa)|RS(?:256|384|512)|PS(?:256|384|512)|RSA-OAEP(?:-256)?|RSA1_5"), "rsa"),
     (re.compile(r"ecdsa-sha2-nistp(?:256|384|521)(?:-cert-v01@openssh\.com)?|ssh-ed(?:25519|448)(?:-cert-v01@openssh\.com)?"
+                # Hardware-backed (FIDO) SSH keys.
+                r"|(?:webauthn-)?sk-ecdsa-sha2-nistp(?:256|384)(?:-cert-v01)?@openssh\.com"
+                r"|sk-ssh-ed25519(?:-cert-v01)?@openssh\.com"
                 r"|(?i:ecdsa|ecdh)|EC|ES(?:256K?|384|512)|EdDSA|(?i:ed25519|ed448|x25519|x448)"
                 r"|ECDH-ES(?:\+A(?:128|192|256)KW)?|P-(?:256|384|521)|secp(?:256[rk]1|384r1|521r1)|prime256v1"
                 r"|ecdh-sha2-nistp(?:256|384|521)|curve25519-sha256(?:@libssh\.org)?|curve448-sha512"), "ecc"),
     (re.compile(r"ssh-dss|(?i:dsa)"), "dsa"),
     (re.compile(r"diffie-hellman-group[\w-]*|DH|ffdhe(?:2048|3072|4096|6144|8192)"), "dh"),
-    (re.compile(r"(?i:md5)|MD5-sess|hmac-md5(?:-96)?"), "md5"),
-    (re.compile(r"(?i:sha-?1)|SHA1-sess|hmac-sha1(?:-96)?"), "sha1"),
+    (re.compile(r"(?i:md5)|MD5-sess|hmac-md5(?:-96)?(?:-etm@openssh\.com)?"), "md5"),
+    (re.compile(r"(?i:sha-?1)|SHA1-sess|hmac-sha1(?:-96)?(?:-etm@openssh\.com)?"), "sha1"),
 ]
 _PY_STRING_PREFIX = re.compile(r"^[rRbBuU]{0,2}(['\"])")
-_QUOTED_ID_RE = re.compile(r"(['\"`])([A-Za-z0-9@._+\-]{2,48})\1")
 
 
 def _id_literal_family(value: str) -> str | None:
@@ -667,6 +680,12 @@ def _id_literal_family(value: str) -> str | None:
         if pattern.fullmatch(value):
             return family
     return None
+
+
+def _id_literal_families(value: str) -> list[str]:
+    """Families named by a literal: one identifier, or a comma-separated list."""
+    items = value.split(",")
+    return list(dict.fromkeys(f for f in map(_id_literal_family, items) if f))
 
 
 def _id_literal_finding(family: str, rel_path: str, lineno: int, snippet: str) -> Finding:
@@ -688,31 +707,24 @@ def _id_literal_scan_python(source: str, rel_path: str, lines: list[str]) -> lis
                 value = value.decode("latin-1")
             if not isinstance(value, str) or "\n" in value:
                 continue
-            family = _id_literal_family(value)
-            if family:
-                row = tok.start[0]
-                snippet = lines[row - 1].strip() if 0 < row <= len(lines) else ""
+            row = tok.start[0]
+            snippet = lines[row - 1].strip() if 0 < row <= len(lines) else ""
+            for family in _id_literal_families(value):
                 findings.append(_id_literal_finding(family, rel_path, row, snippet))
     except (tokenize.TokenError, IndentationError, SyntaxError, ValueError):
         pass
     return findings
 
 
-def _id_literal_scan_generic(orig_lines: list[str], masked_lines: list[str],
-                             lang: str, rel_path: str) -> list[Finding]:
-    findings: list[Finding] = []
-    for idx, orig in enumerate(orig_lines):
-        masked = masked_lines[idx] if idx < len(masked_lines) else orig
-        if not masked.strip():
-            continue  # the whole line was comment
-        cut = _comment_start(orig, lang)
-        for m in _QUOTED_ID_RE.finditer(orig):
-            if cut is not None and m.start() >= cut:
-                break
-            family = _id_literal_family(m.group(2))
-            if family:
-                findings.append(_id_literal_finding(family, rel_path, idx + 1, orig.strip()))
-    return findings
+def _id_literal_scan_generic(orig_lines: list[str], literals: list[tuple[int, str]],
+                             rel_path: str) -> list[Finding]:
+    """``literals`` comes from ``_mask_generic``, so it holds whole strings only:
+    nothing from comments, and no quoted word inside a longer error message."""
+    return [
+        _id_literal_finding(family, rel_path, idx + 1, orig_lines[idx].strip())
+        for idx, value in literals
+        for family in _id_literal_families(value)
+    ]
 
 
 def _comment_start(line: str, lang: str) -> int | None:
@@ -836,10 +848,11 @@ def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
     # plus the AST engine; every other language uses the generic lexer masker
     # plus the string-argument recovery pass (its AST-engine analogue).
     cfg = _LEX.get(lang)
+    literals: list[tuple[int, str]] = []
     if lang == "python":
         match_lines = _mask_python_strings(source, lines) if mask_strings else lines
     elif mask_strings and cfg is not None:
-        match_lines = _mask_generic(lines, cfg)
+        match_lines = _mask_generic(lines, cfg, literals)
     else:
         match_lines = lines
 
@@ -856,17 +869,25 @@ def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
         # Recover genuine crypto usages whose algorithm was named inside a
         # (now-masked) string literal — e.g. getInstance("SHA-1").
         findings += _string_arg_scan(lines, match_lines, lang, rel_path)
-        findings += _id_literal_scan_generic(lines, match_lines, lang, rel_path)
+        findings += _id_literal_scan_generic(lines, literals, rel_path)
 
-    # A post-quantum hybrid (ML-KEM-768 + X25519, X25519Kyber768) is the
+    # A post-quantum hybrid (ML-KEM-768 + X25519, ML-DSA-44 + Ed25519) is the
     # migration target, not exposure: its classical half is there on purpose.
     # Flagging it HIGH would tell users to replace the fix. The TLS scanner
     # already treats X25519MLKEM768 as quantum-safe; the code scanner agrees.
-    if findings:
+    # A file named after a post-quantum algorithm (kex_mlkem.py) that also spells
+    # out a combined name (mlkem768x25519) implements the hybrid, so the whole
+    # file counts; mldsa.py that merely uses Ed25519 somewhere does not. A complete classical algorithm name ("ssh-ed25519") is a real
+    # fallback wherever it appears and stays reported.
+    if any(f.family == "ecc" for f in findings):
+        hybrid_file = bool(_PQ_HYBRID_RE.search(os.path.basename(rel_path))
+                           and any(_PQ_COMBINED_RE.search(ln) for ln in lines))
         findings = [
             f for f in findings
             if not (f.family == "ecc" and 0 < f.line_number <= len(lines)
-                    and _PQ_HYBRID_RE.search(lines[f.line_number - 1]))
+                    and (hybrid_file or _PQ_KEM_RE.search(lines[f.line_number - 1])
+                         or _PQ_COMBINED_RE.search(lines[f.line_number - 1]))
+                    and not _STANDALONE_ECC_RE.search(lines[f.line_number - 1]))
         ]
     # Identifier literals in an algorithm-disable list name what is turned OFF
     # (paramiko's disabled_algorithms), the same mitigation OP_NO_* flags are.
@@ -887,7 +908,19 @@ def scan_file(abs_path: str, rel_path: str, mask_strings: bool = True,
 
 
 _PY_TEST_NAME_RE = re.compile(r"\s*(?:async\s+def|def|class)\s+(?:test_?|Test)\w*\s*[(:]")
-_PQ_HYBRID_RE = re.compile(r"ml[-_]?kem|kyber", re.IGNORECASE)
+# ML-KEM next to X25519 on one line is a hybrid. ML-DSA next to ECC is often just
+# an import of both, so signatures need the joined name (_PQ_COMBINED_RE).
+_PQ_KEM_RE = re.compile(r"ml[-_]?kem|kyber", re.IGNORECASE)
+_PQ_HYBRID_RE = re.compile(r"ml[-_]?kem|kyber|ml[-_]?dsa|dilithium|sntrup", re.IGNORECASE)
+# One name that joins both halves: mlkem768x25519, MLDSA44_ED25519, X25519MLKEM768.
+_PQ_COMBINED_RE = re.compile(
+    r"(?:ml[-_]?kem|kyber|ml[-_]?dsa|dilithium|sntrup)[-_]?\d*[-_]?x?(?:x?25519|ed(?:25519|448)|x448|nistp\d|p[-_]?(?:256|384|521)|ecdh|ecdsa)"
+    r"|(?:25519|448|p[-_]?(?:256|384|521)|secp\d+r1)[-_]?(?:ml[-_]?kem|kyber|ml[-_]?dsa|dilithium)", re.IGNORECASE)
+# SSH wire names for a classical algorithm used on its own, as a whole quoted
+# item. A hybrid is spelled as one name ("mlkem768x25519-sha256") and never matches.
+_STANDALONE_ECC_RE = re.compile(
+    r"['\"`,](?:(?:webauthn-)?sk-)?(?:ssh-ed(?:25519|448)|ecdsa-sha2-nistp\d+|ecdh-sha2-nistp\d+"
+    r"|curve25519-sha256|curve448-sha512)(?:-cert-v01)?(?:@[\w.]+)?['\"`,]")
 _DISABLE_RE = re.compile(r"\bdisabled?_(?:algorithms|algos|ciphers|kex|keys|macs)\b", re.IGNORECASE)
 
 # Inline suppression marker, e.g.  key = rsa.generate(...)  # quantumsafe: ignore

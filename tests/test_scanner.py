@@ -526,3 +526,76 @@ def test_urls_file_scans_each_host_into_one_report(tmp_path, monkeypatch):
     assert "1 post-quantum, 1 classical-only, 1 not checked" in to_html(r)
     (tmp_path / "empty.txt").write_text("# nothing\n")
     assert main(["scan", "--no-sync", "--urls", str(tmp_path / "empty.txt")]) == 1
+
+
+# --------------------------------------------------------------------------- #
+# Mistakes found by checking five well-known projects (docs/scan-results.md)
+# --------------------------------------------------------------------------- #
+def _families(tmp_path, name, code):
+    path = tmp_path / name
+    path.write_text(code)
+    return {(f.line_number, f.family) for f in scan_path(str(tmp_path))}
+
+
+def test_es384_is_not_3des(tmp_path):
+    assert _families(tmp_path, "a.go", "var m = SigningMethodES384\n") == set()
+
+
+@pytest.mark.parametrize("code", [
+    "c = DES3.new(key)", "x = CKM_DES3_CBC", "x = useDES3", "x = EVP_des_ede3_cbc()", "c = TripleDES(key)",
+])
+def test_real_3des_is_still_found(tmp_path, code):
+    assert (1, "3des") in _families(tmp_path, "a.py", code + "\n")
+
+
+@pytest.mark.parametrize("name", ["myproposal.h", "a.js"])
+def test_comma_separated_algorithm_list_is_found(tmp_path, name):
+    code = ('x = f("mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha256",\n'
+            '  "ecdh-sha2-nistp256",\n'
+            '  "hmac-sha1-etm@openssh.com,",\n'
+            '  "sk-ssh-ed25519@openssh.com,")\n')
+    assert _families(tmp_path, name, code) == {(1, "ecc"), (1, "dh"), (2, "ecc"), (3, "sha1"), (4, "ecc")}
+
+
+def test_comma_separated_algorithm_list_is_found_in_python(tmp_path):
+    assert _families(tmp_path, "a.py", 'KEX = "rsa-sha2-512,ssh-ed25519"\n') == {(1, "rsa"), (1, "ecc")}
+
+
+def test_prose_and_comments_with_commas_stay_out(tmp_path):
+    code = ('/* "ssh-ed25519" */\nx = "Supports RSA, DSA and MD5";\n'
+            "throw new Error('Key algorithm must be \"RSA\".');\n")
+    assert _families(tmp_path, "a.js", code) == set()
+
+
+def test_ml_dsa_and_sntrup_hybrids_are_not_flagged(tmp_path):
+    code = ("name = _PATH_SSH_CLIENT_ID_MLDSA44_ED25519;\n"
+            "k = kex_sntrup761_x25519(a);\n")
+    assert _families(tmp_path, "a.c", code) == set()
+
+
+def test_file_that_implements_a_hybrid_is_not_flagged(tmp_path):
+    code = ("from cryptography.hazmat.primitives.asymmetric import mlkem\n"
+            'name = "mlkem768x25519-sha256"\n'
+            "k = X25519PrivateKey.generate()\n")
+    assert _families(tmp_path, "kex_mlkem.py", code) == set()
+
+
+def test_separate_classical_use_in_a_post_quantum_file_is_still_flagged(tmp_path):
+    code = "a = mldsa.generate()\nk = Ed25519PrivateKey.generate()\n"
+    assert _families(tmp_path, "mldsa.py", code) == {(2, "ecc")}
+
+
+def test_importing_ecc_and_ml_dsa_on_one_line_is_still_flagged(tmp_path):
+    assert _families(tmp_path, "a.py", "from Crypto.PublicKey import ECC, MLDSA\n") == {(1, "ecc")}
+
+
+def test_classical_fallback_next_to_a_hybrid_is_still_flagged(tmp_path):
+    code = 'KEYS = ["ssh-mldsa44-ed25519", "ssh-ed25519"]\n'
+    assert _families(tmp_path, "a.py", code) == {(1, "ecc")}
+
+
+def test_regress_folder_counts_as_tests(tmp_path):
+    (tmp_path / "regress").mkdir()
+    (tmp_path / "regress" / "a.c").write_text("RSA_free(rsa);\n")
+    (f,) = scan_path(str(tmp_path), reachability=True)
+    assert f.reachability == "test/example"

@@ -111,6 +111,10 @@ Re-scored with **0.4.2** (whose only detection change is the wallet rule), the
 held-out sample gives the same result, 23 of 26 with the same three misses. Its
 misses never drove a fix, so the re-score is still a fair measurement.
 
+Support for comma-separated algorithm lists was added after 0.4.11 and finds one of those three
+misses, so the sample now re-scores at 24 of 26 (92%). That miss was already
+listed here when the fix was written, so 88% stays the number to quote.
+
 The first sample's nine misses were patterns the scanner had no rule for:
 algorithm names inside identifiers (`RSAKey`, `ECDSAKey`, `X25519PrivateKey`;
 Curve25519 / Curve448 were not matched at all) and string literals that *are* the

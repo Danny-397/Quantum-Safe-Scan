@@ -171,7 +171,9 @@ Each finding carries a severity (`HIGH`, `MEDIUM`, `LOW`). The aggregate **Quant
 Risk Score** is computed directly from findings — never hardcoded:
 
 ```
-score = min(100, 15·HIGH + 5·MEDIUM + 1·LOW)
+points = 15·HIGH + 5·MEDIUM + 1·LOW
+score = points                                        up to 80 points
+score = 81 + 19 · log(points / 81) / log(15000 / 81)  above 80, rounded down, at most 100
 ```
 
 | Score  | Band     | Interpretation                |

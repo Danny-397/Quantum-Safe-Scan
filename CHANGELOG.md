@@ -12,6 +12,26 @@ All notable changes to QuantumSafe are documented here. This project follows
 - **A local dashboard talks to the local API.** `frontend/config.js` always
   pointed at the hosted API, including under `docker compose up`. On localhost it
   now uses `http://localhost:5000`.
+- **Post-quantum hybrids are recognised in more places.** ML-DSA and sntrup761
+  hybrids (`MLDSA44_ED25519`, `sntrup761x25519`) are no longer flagged as ECC,
+  nor is the classical half in a file that implements a hybrid
+  (`kex_mlkem.py`). A classical algorithm named on its own, such as
+  `"ssh-ed25519"`, is still reported.
+- **`ES384` is no longer read as 3DES**, and neither is `nodes3`.
+- **Comma-separated algorithm lists are read.** `"ssh-ed25519,rsa-sha2-512"` and
+  C strings ending in a comma used to be missed, as did a string alone on its
+  line. This covers OpenSSH's `myproposal.h`. FIDO key types (`sk-ssh-ed25519@openssh.com`)
+  and `-etm` HMAC names are recognised too.
+- **A quoted word inside an error message is no longer a finding** in languages
+  other than Python (`'Key algorithm must be "RSA".'`).
+- **`regress/` and `testdata/` count as test code** in the ranking.
+
+### Changed
+- **Scores above 80 rise slowly instead of stopping at 100.** Seven HIGH findings
+  and 1,000 used to score the same. Scores up to 80 and all risk bands are
+  unchanged; 100 now takes about 1,000 HIGH findings. A project that scored
+  82 to 100 will show a lower number with the same findings, so a comparison with an
+  older report shows a drop that is not an improvement.
 
 ## [0.4.11] — 2026-12-29
 
