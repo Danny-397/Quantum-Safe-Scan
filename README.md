@@ -592,6 +592,9 @@ golang-jwt, forge and OpenSSH at fixed commits. Of 85 HIGH findings read by hand
 78 were correct, 4 were false positives and 3 were unclear. It also lists what
 the scanner missed, and which of those mistakes have been fixed since.
 
+Found a wrong or missed finding in your own code?
+[Report it here](https://github.com/Danny-397/Quantum-Safe-Scan/issues/new?template=1-wrong-finding.yml).
+
 ### Real-world benchmark — 37 of the most-downloaded PyPI packages
 
 `benchmark/realworld.py` covers more projects without hand-checking: it pulls the latest

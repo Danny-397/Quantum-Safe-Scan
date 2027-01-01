@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability in QuantumSafe
+    url: https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/SECURITY.md
+    about: Please report these privately, not in a public issue.

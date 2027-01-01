@@ -1,0 +1,69 @@
+name: Wrong or missed finding
+description: The scanner flagged something it shouldn't have, or missed something it should have caught.
+title: "[Finding] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks, these reports are the best way to make the scanner more accurate.
+        Issues are public, so please don't paste real keys, passwords or private code. A small made-up example is fine.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - It flagged something that isn't a problem
+        - It missed something
+        - It found the right line but named the wrong algorithm
+        - The risk level or suggested fix is wrong
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language or file type
+      options:
+        - Python
+        - JavaScript or TypeScript
+        - Java
+        - Kotlin
+        - Go
+        - Rust
+        - C
+        - C++
+        - C#
+        - Ruby
+        - PHP
+        - Swift
+        - Dependency or lock file
+        - Certificate, TLS or SSH check
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The code
+      description: The line in question, plus a few lines around it. No need for backticks.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did it report, and what should it have said?
+      placeholder: "Reported 3DES on line 2. ES384 is an ECDSA signature, so it should say ECC."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `quantumsafe version`. If you used the website, write "website".
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the code, if it's public
