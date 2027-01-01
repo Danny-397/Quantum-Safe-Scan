@@ -354,3 +354,16 @@ def test_oversized_manifest_is_counted_in_coverage(tmp_path, monkeypatch):
     coverage = {}
     assert scanner.scan_path(str(tmp_path), scan_deps=True, coverage=coverage) == []
     assert coverage["skipped"]["manifest_too_large"] == 1
+
+
+def test_blank_database_url_falls_back_to_sqlite(monkeypatch):
+    """`cp .env.example .env` sets DATABASE_URL to "", which is not a valid URL."""
+    import importlib.util
+
+    import config
+
+    monkeypatch.setenv("DATABASE_URL", "")
+    spec = importlib.util.spec_from_file_location("config_blank_db", config.__file__)
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    assert fresh.Config.SQLALCHEMY_DATABASE_URI == "sqlite:///quantumsafe.db"

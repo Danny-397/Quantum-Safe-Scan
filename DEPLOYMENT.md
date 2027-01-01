@@ -37,9 +37,10 @@ QuantumSafe is free with no payments, so there's nothing billing-related to set 
 2. Deploy. Note your URL (e.g. `https://quantumsafe.vercel.app`).
 3. Point the dashboard at your API: edit **one line** in `frontend/config.js`:
    ```js
-   window.QUANTUMSAFE_API = "https://quantumsafe-api.onrender.com";
+     : "https://quantumsafe-api.onrender.com";
    ```
-   Commit + push and Vercel redeploys automatically. (Leave it `""` for local dev.)
+   Commit + push and Vercel redeploys automatically. (Nothing to change for local
+   dev: on localhost the dashboard uses `http://localhost:5000`.)
 4. Go back to Render and set `FRONTEND_ORIGIN` and `DASHBOARD_URL` to your Vercel
    URL (this is what the API's CORS allows). Redeploy the API.
 

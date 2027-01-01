@@ -45,7 +45,9 @@ class Config:
     MAX_CONTENT_LENGTH = 26 * 1024 * 1024
 
     SQLALCHEMY_DATABASE_URI = _normalize_db_url(
-        os.environ.get("DATABASE_URL", "sqlite:///quantumsafe.db")
+        # `or`, not a default: .env.example ships DATABASE_URL= blank, which
+        # sets it to "" and would otherwise reach SQLAlchemy as an invalid URL.
+        os.environ.get("DATABASE_URL") or "sqlite:///quantumsafe.db"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # Neon closes connections when it goes to sleep. Without the ping, the first

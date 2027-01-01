@@ -5,6 +5,14 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Fixed
+- **The API starts with a blank `DATABASE_URL`.** `.env.example` ships it blank,
+  so following the local setup steps crashed on start with "Could not parse
+  SQLAlchemy URL". Blank now means the SQLite default, as documented.
+- **A local dashboard talks to the local API.** `frontend/config.js` always
+  pointed at the hosted API, including under `docker compose up`. On localhost it
+  now uses `http://localhost:5000`.
+
 ## [0.4.11] — 2026-12-29
 
 ### Security
