@@ -258,10 +258,10 @@ Detection quality is measured on a hand-labeled corpus rather than asserted.
 Ground truth (`benchmark/labels.json`) is defined at **(file, detection-family)**
 granularity:
 
-- **`benchmark/positive/`** — nine known-vulnerable files spanning nine languages
+- **`benchmark/positive/`** — ten known-vulnerable files spanning nine languages
   (Python, Java, JavaScript, Go, C#, PHP, Swift, Rust, Ruby).
-- **`benchmark/negative/`** — three files of safe code plus **adversarial
-  decoys**: crypto names that appear only in *comments*, and **word-boundary
+- **`benchmark/negative/`** — eight files of safe code plus **adversarial
+  decoys**: crypto names that appear only in *comments*, docstrings or messages, and **word-boundary
   traps** (`md5sumLabel`, `rc4legacyName`, `dsaCount`) that must *not* match.
 
 ### 8.2 Metric definitions
@@ -280,26 +280,27 @@ enforced by `tests/test_benchmark.py`.
 
 | Metric            | Value                                   |
 |-------------------|-----------------------------------------|
-| Files             | 12 (9 positive, 3 negative/decoy)       |
+| Files             | 18 (10 positive, 8 negative/decoy)      |
 | Languages         | 9 (engine supports 11)                  |
-| Labeled findings  | 24                                      |
-| True positives    | 24                                      |
+| Labeled findings  | 26                                      |
+| True positives    | 26                                      |
 | False positives   | 0                                       |
 | False negatives   | 0                                       |
 | **Precision**     | **100%**                                |
 | **Recall**        | **100%**                                |
 | **F1**            | **100%**                                |
 
-The comment decoys yield zero false positives because the engine skips
-comment-only lines; the word-boundary traps are excluded by anchored patterns.
+The comment decoys yield zero false positives because the engine masks
+comments and ordinary strings; the word-boundary traps are excluded by anchored patterns.
 Per-family and severity distributions, plus reproducible charts, are in
 [../benchmark/RESULTS.md](../benchmark/RESULTS.md).
 
 ### 8.4 Empirical study
 
 Scanning eight widely-used open-source projects (`study/`, reproducible via
-`python study/run_study.py`) found **88%** contained at least one HIGH-risk
-(Shor-breakable) primitive, with an average Quantum Risk Score of **72.9/100**.
+`python study/run_study.py`) found **88%** had at least one HIGH finding
+(Shor-breakable, or MD5/SHA-1), with an average Quantum Risk Score of **61.4/100**
+(July 2026, when the score stopped at 100).
 The most common quantum-vulnerable primitives were RSA, ECC, legacy TLS, and
 MD5/SHA-1.
 
@@ -315,13 +316,13 @@ plainly:
 - **Regex outside Python.** Only Python receives AST-level precision. Other
   languages are regex-based, so unconventional crypto wrappers, aliasing, or
   dynamic dispatch can produce false negatives.
-- **Comments and string literals.** Comment-*only* lines are skipped, but a crypto
-  name in a *trailing* comment or inside a string literal can still false-positive;
-  block comments are only partially handled.
-- **No dependency / transitive analysis.** Cryptography invoked indirectly through
-  third-party libraries (rather than named in the scanned source) is not detected
-  — which is also why a clean scan is not a guarantee of safety.
-- **Benchmark scale.** The labeled corpus (12 files, 24 findings) is a regression
+- **Strings are ambiguous.** Comments and ordinary strings are masked, but a string
+  that is exactly an algorithm name is reported because it is often a setting. Some
+  of those turn out to be labels.
+- **Dependencies are matched by name.** Manifests and lockfiles are checked against a
+  list of known cryptography packages. Cryptography inside any other library is not
+  detected, which is also why a clean scan is not a guarantee of safety.
+- **Benchmark scale.** The labeled corpus (18 files, 26 findings) is a regression
   benchmark, not a large-scale field study; 100% on it is not a claim of 100% on
   arbitrary code.
 - **Demonstration scale.** Shor runs on `N = 15` and Grover on small key spaces —
@@ -336,8 +337,8 @@ plainly:
 - **Tree-sitter / multi-language AST.** Replace regex for non-Python languages
   with concrete-syntax-tree parsing to recover AST-level precision across the
   board.
-- **Dependency-aware detection.** Resolve cryptographic usage through imported
-  libraries and package manifests, not only first-party source.
+- **Deeper dependency analysis.** Follow calls into third-party libraries instead of
+  matching package names.
 - **Data-flow and reachability.** Distinguish live, reachable cryptographic calls
   from dead code and test fixtures to sharpen the risk score.
 - **Hybrid-PQC guidance.** Emit concrete hybrid (classical + PQC) migration
