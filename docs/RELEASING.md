@@ -14,7 +14,7 @@ Change the version in every place that names it:
 | `cli/__init__.py` | `__version__` |
 | `CITATION.cff` | `version` and `date-released` |
 | `action.yml` | the example in the `version` input's description |
-| `README.md` | the same example in the Action table |
+| `README.md` | the same example in the Action table, and the tag in the `uses:` line above it |
 | `CHANGELOG.md` | move the `[Unreleased]` entries under `[X.Y.Z] — date`, and update the compare links at the bottom |
 
 If the release adds tests, `python tools/check_test_count.py --fix` updates the

@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.5.0] — 2027-01-01
+
 ### Fixed
 - **The API starts with a blank `DATABASE_URL`.** `.env.example` ships it blank,
   so following the local setup steps crashed on start with "Could not parse
@@ -32,6 +34,9 @@ All notable changes to QuantumSafe are documented here. This project follows
   unchanged; 100 now takes about 1,000 HIGH findings. A project that scored
   82 to 100 will show a lower number with the same findings, so a comparison with an
   older report shows a drop that is not an improvement.
+- **Save a new baseline if you use `--fail-on-new`.** Algorithm lists that older
+  versions missed count as new findings against an older baseline and can fail
+  the build, even though your code has not changed.
 
 ## [0.4.11] — 2026-12-29
 
@@ -485,7 +490,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.11...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.11...v0.5.0
 [0.4.11]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...v0.4.11
 [0.4.10]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...v0.4.10
 [0.4.9]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.8...v0.4.9
