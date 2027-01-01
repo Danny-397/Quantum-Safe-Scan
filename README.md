@@ -9,7 +9,7 @@
   <a href="https://pypi.org/project/quantumsafe-scan/"><img src="https://img.shields.io/pypi/v/quantumsafe-scan?style=flat-square&logo=pypi&logoColor=white&color=5b73e8" alt="PyPI version"></a>
   <img src="https://img.shields.io/pypi/pyversions/quantumsafe-scan?style=flat-square&logo=python&logoColor=white" alt="Python versions">
   <a href="https://github.com/Danny-397/Quantum-Safe-Scan/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Danny-397/Quantum-Safe-Scan/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/tests-690%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="690 tests passing">
+  <img src="https://img.shields.io/badge/tests-696%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="696 tests passing">
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
 </p>
 
@@ -849,7 +849,7 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 690 tests; in-memory DB, no setup
+pytest -q                     # 696 tests; in-memory DB, no setup
 ```
 
 Seed a demo account so the dashboard is populated (from the repo root, with the

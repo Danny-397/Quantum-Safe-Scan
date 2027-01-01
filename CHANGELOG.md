@@ -27,9 +27,12 @@ All notable changes to QuantumSafe are documented here. This project follows
 - **A quoted word inside an error message is no longer a finding** in languages
   other than Python (`'Key algorithm must be "RSA".'`).
 - **More folders count as test code** in the ranking: `regress/`, `testdata/`,
-  `bench/`, `fuzz/`, folders ending in `-test` or `-bench`, and `tests.rs` files.
+  `bench/`, `fuzz/`, folders ending in `-test` or `-bench`, `tests.rs` files and Rust `#[cfg(test)]` modules.
 - **Hybrids written as a struct are recognised.** The classical half of a
   `Hybrid { ... }` block that names ML-KEM, as rustls writes it, is no longer flagged.
+- **A hash kept in a variable is reported once** in Python, where it is created, not
+  again at every `.update()` and `.digest()`.
+- **Labels in Java, Kotlin and C# text** (`sb.append("RSA")`) are no longer flagged.
 
 ### Added
 - **Python 3.14 is supported**, and the automatic tests now cover Python 3.9 to

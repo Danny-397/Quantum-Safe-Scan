@@ -304,15 +304,24 @@ reviewer, an AI assistant (Claude), judged them.
 - **Test packages counted as shipped code.** rustls keeps tests in folders such as
   `rustls-provider-test/` and in `tests.rs` files. These now count as tests, which
   took its HIGH findings outside tests from 310 to 160.
+- **One hash reported four times.** tornado's WebSocket handshake hashes once, but
+  every later use of the variable was flagged too. In Python, a hash kept in a
+  variable is now reported once, where it is created.
+- **Labels in Java text.** `sb.append("RSA")` only builds a description, so it is no
+  longer flagged in Java, Kotlin or C#.
+- **Rust tests inside a normal source file.** Modules marked `#[cfg(test)]` now count
+  as tests, which took rustls from 160 to 141.
+
+Together, the last three changes removed five findings across the nine projects
+rescanned (golang-jwt was not), and all five were mistakes or repeats.
 
 **Still wrong:**
 
-- Text that only mentions an algorithm can be flagged, such as a label for a key
-  type or a pattern that rejects public keys.
-- One use can be reported several times. tornado's WebSocket handshake hashes
-  once, on four lines. curl writes each cipher suite in two forms, for different
-  builds, and both are counted.
-- Rust tests inside a normal source file (`#[cfg(test)]`) still count as shipped code.
+- A pattern that only recognises or rejects public keys can be flagged, as in ruby-jwt.
+- So can code that works with one half of a hybrid away from where the hybrid is
+  defined, as in one rustls test.
+- curl writes each cipher suite in two forms, for different builds, and both are
+  counted.
 - SHA-1 is rated HIGH even where a standard requires it and it protects nothing.
 
 <details>
@@ -325,9 +334,9 @@ reviewer, an AI assistant (Claude), judged them.
 | [`tornado/web.py:1979`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/web.py#L1979) | SHA-1 | Unclear | SHA-1 makes the ETag for a web page, not a security check |
 | [`tornado/web.py:4450`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/web.py#L4450) | SHA-1 | Correct | HMAC-SHA1 in the old version 1 signed cookies |
 | [`tornado/websocket.py:952`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L952) | SHA-1 | Unclear | SHA-1 in the WebSocket handshake, which the standard requires and which is not a security check |
-| [`tornado/websocket.py:953`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L953) | SHA-1 | Unclear | The same WebSocket hash, one line later |
-| [`tornado/websocket.py:954`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L954) | SHA-1 | Unclear | The same WebSocket hash again |
-| [`tornado/websocket.py:955`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L955) | SHA-1 | Unclear | The same WebSocket hash again |
+| [`tornado/websocket.py:953`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L953) | SHA-1 | Unclear | The same WebSocket hash, one line later. Fixed |
+| [`tornado/websocket.py:954`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L954) | SHA-1 | Unclear | The same WebSocket hash again. Fixed |
+| [`tornado/websocket.py:955`](https://github.com/tornadoweb/tornado/blob/e58d19ff023d2454598251feac2c3162c1770c74/tornado/websocket.py#L955) | SHA-1 | Unclear | The same WebSocket hash again. Fixed |
 
 </details>
 
@@ -346,7 +355,7 @@ reviewer, an AI assistant (Claude), judged them.
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java:123`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EcPrivateJwkFactory.java#L123) | ECC | Correct | Loads EC private keys |
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java:94`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EcPublicJwkFactory.java#L94) | ECC | Correct | Loads EC public keys |
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java:55`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java#L55) | ECC | Correct | Lists X25519, X448, Ed25519 and Ed448 |
-| [`impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java:97`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java#L97) | RSA | **False positive** | The word "RSA" in text that describes a key type |
+| [`impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java:97`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/JwkConverter.java#L97) | RSA | **False positive** | The word "RSA" in text that describes a key type. Fixed |
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java:32`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/KeysBridge.java#L32) | RSA | Correct | Imports the RSA key type it uses |
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java:90`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java#L90) | RSA | Correct | Loads RSA public keys |
 | [`impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java:107`](https://github.com/jwtk/jjwt/blob/fb71496164c71442d08adec4571d9616ed5e1b8d/impl/src/main/java/io/jsonwebtoken/impl/security/RsaPrivateJwkFactory.java#L107) | RSA | Correct | RSA private key handling |
