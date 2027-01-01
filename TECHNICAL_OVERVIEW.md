@@ -76,7 +76,9 @@ times. This is what makes the score meaningful instead of pattern-spam.
 The Quantum Risk Score is derived purely from findings (never hardcoded):
 
 ```
-score = min(100, 15 * HIGH + 5 * MEDIUM + 1 * LOW)
+points = 15·HIGH + 5·MEDIUM + 1·LOW
+score = points                                        up to 80 points
+score = 81 + 19 · log(points / 81) / log(15000 / 81)  above 80, rounded down, at most 100
 ```
 
 Bands: 0–30 Low, 31–60 Medium, 61–80 High, 81–100 Critical. The weights encode

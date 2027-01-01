@@ -1,7 +1,7 @@
 # Scan results on five well-known projects
 
 QuantumSafe 0.4.11 was run on five open-source projects on 1 January 2027, and
-85 of its HIGH findings were checked by reading the code. **78 were correct,
+openssh-portable of its HIGH findings were checked by reading the code. **78 were correct,
 4 were false positives and 3 were unclear.**
 
 A finding here is not a vulnerability report. These projects use RSA and elliptic
@@ -16,6 +16,10 @@ the projects.
 | [golang-jwt](https://github.com/golang-jwt/jwt) | [`fbcecfe`](https://github.com/golang-jwt/jwt/tree/fbcecfe98dc2c57aade2cf21eea0ff1e757ae201) | 100 | 155 | 89 | 20 | 20 | 0 | 0 |
 | [forge](https://github.com/digitalbazaar/forge) | [`54bc271`](https://github.com/digitalbazaar/forge/tree/54bc271171cfc54909fe9305f6115721bbb160b9) | 100 | 669 | 173 | 20 | 18 | 1 | 1 |
 | [OpenSSH](https://github.com/openssh/openssh-portable) | [`af99465`](https://github.com/openssh/openssh-portable/tree/af9946577240b05808a4b0da27a791525c003b5e) | 100 | 1,172 | 999 | 20 | 18 | 2 | 0 |
+
+The tables and project notes describe version 0.4.11. All the points below except the
+second have been
+changed since; see [After the fixes](#after-the-fixes).
 
 ## What we learned about the scanner
 
@@ -36,6 +40,29 @@ the projects.
    comma and no longer matches the exact name.
 6. **It does not know that `regress/` holds tests.** 103 HIGH findings in
    OpenSSH's test folder are counted as shipped code.
+
+## After the fixes
+
+The same commits, scanned with the corrected code:
+
+| Project | Score before | Score after | Findings before | Findings after | HIGH, outside tests, before | After |
+|---|--:|--:|--:|--:|--:|--:|
+| requests | 91 | 81 | 7 | 7 | 5 | 5 |
+| paramiko | 100 | 97 | 506 | 495 | 174 | 161 |
+| golang-jwt | 100 | 93 | 155 | 151 | 89 | 89 |
+| forge | 100 | 97 | 669 | 666 | 173 | 169 |
+| OpenSSH | 100 | 100 | 1,172 | 1,068 | 999 | 799 |
+
+- All four false positives in the checked sample are gone, and the other 81
+  findings are still reported.
+- OpenSSH lost 228 findings from hybrids and gained 124 that were missed before,
+  including 44 in `myproposal.h`. It still scores 100, with more than 1,000 HIGH
+  findings once tests are counted.
+- Scores up to 80 are unchanged. Above that the score now rises slowly, so four
+  projects that all showed 100 now show 93 to 100.
+- HIGH still covers both quantum risks and old weaknesses such as MD5. That is a
+  deliberate choice, explained in the
+  [README](../README.md#what-the-score-means).
 
 ## requests (Python HTTP library)
 
@@ -113,7 +140,7 @@ choices for signatures are ML-DSA hybrids.
   suggested replacement may not apply.
 - **Limits:** one reviewer, an AI assistant (Claude), read each finding with its
   surrounding code. Nobody has repeated the check. Because the sample favours
-  variety over chance, 78 of 85 is **not** an accuracy rate. For that, see the
+  variety over chance, 78 of openssh-portable is **not** an accuracy rate. For that, see the
   [random-sample benchmark](../benchmark/RESULTS-precision-v04.md).
 - **Projects:** PyJWT was also scanned, then dropped for requests, because it
   overlaps with golang-jwt and we wanted one project that is not a cryptography

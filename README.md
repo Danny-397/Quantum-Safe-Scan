@@ -6,7 +6,7 @@
   <a href="https://pypi.org/project/quantumsafe-scan/"><img src="https://img.shields.io/pypi/v/quantumsafe-scan?style=flat-square&logo=pypi&logoColor=white&color=5b73e8" alt="PyPI version"></a>
   <img src="https://img.shields.io/pypi/pyversions/quantumsafe-scan?style=flat-square&logo=python&logoColor=white" alt="Python versions">
   <a href="https://github.com/Danny-397/Quantum-Safe-Scan/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Danny-397/Quantum-Safe-Scan/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/tests-655%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="655 tests passing">
+  <img src="https://img.shields.io/badge/tests-681%20passing-3fb950?style=flat-square&logo=pytest&logoColor=white" alt="681 tests passing">
   <img src="https://img.shields.io/github/license/Danny-397/Quantum-Safe-Scan?style=flat-square&color=3fb950" alt="License: MIT">
 </p>
 
@@ -42,12 +42,13 @@ your own, point it at a public GitHub repository (this needs `git`):
 quantumsafe scan --repo https://github.com/psf/requests
 ```
 
-Output from that command on 1 January 2027 (version 0.4.11, `requests` at
-commit `c184a0a`; the closing notes are left out here):
+Output from that command on 1 January 2027 (`requests` at commit `c184a0a`; the
+closing notes are left out here). Versions up to 0.4.11 show the same findings
+with a score of 91:
 
 ```text
 ╭────────────────────────────────── QuantumSafe Scan ──────────────────────────────────╮
-│ Quantum Risk Score: 91/100  (Critical)                                               │
+│ Quantum Risk Score: 81/100  (Critical)                                               │
 │ Immediate action required.                                                           │
 │                                                                                      │
 │ Target: https://github.com/psf/requests                                              │
@@ -76,14 +77,17 @@ score.
 
 ## What the score means
 
-**0 is the lowest risk and 100 is the highest.** Each finding adds points, and
-the total stops at 100:
+**0 is the lowest risk and 100 is the highest.** Each finding adds points:
 
 | Level | Points each | What gets this level |
 |---|--:|---|
 | HIGH | 15 | RSA, elliptic curves, DSA, Diffie-Hellman, MD5, SHA-1 |
 | MEDIUM | 5 | 3DES, RC4, TLS 1.0 and 1.1, a bare key size under 2048 bits |
 | LOW | 1 | SHA-256, AES-128, TLS 1.2 |
+
+Up to 80, the score is the total. Above that it rises slowly, so big projects
+can still be compared: 10 HIGH findings score 83, 100 score 91, and it takes
+about 1,000 to reach 100.
 
 | Score | Band |
 |---|---|
@@ -97,8 +101,8 @@ Three things to know when you read it:
 - **It measures how much there is to migrate, not whether you can be hacked
   today.** RSA-2048 is HIGH because a future quantum computer breaks it. No
   such computer exists yet.
-- **Seven HIGH findings already reach 100.** Most projects that do any real
-  cryptography score 100, so compare the number of findings, not the score.
+- **Six HIGH findings are enough for Critical.** Most projects that do any real
+  cryptography end up there, so look at the number of findings too.
 - **MD5 and SHA-1 are HIGH because ordinary computers can already break them**
   for signatures and certificates. Some uses, such as a cache key, are harmless.
   Add `# quantumsafe: ignore` to a line to accept it.
@@ -110,9 +114,8 @@ Three things to know when you read it:
   certificate checks or known CVEs.
 - **Algorithms chosen while the program runs**, for example from a config file,
   a plugin or a server's reply.
-- **Lists of algorithms packed into one string**, such as
-  `"ecdh-sha2-nistp256,curve25519-sha256"`. It misses OpenSSH's list of default
-  algorithms for this reason.
+- **OpenSSL cipher strings**, such as `"ECDHE-RSA-AES128-GCM-SHA256:!aNULL"`.
+  Comma-separated lists of SSH algorithms are read.
 - **Crypto behind your own wrapper functions**, unless you add `--taint`
   (Python only).
 - **Anything outside [the 11 supported languages](#what-it-detects) and
@@ -121,9 +124,9 @@ Three things to know when you read it:
 - **Keys held elsewhere**, such as in a cloud key service or a hardware module.
 - **Some old algorithms**, including single DES.
 
-It also makes mistakes in the other direction. The main one in our
-latest check was flagging the classical half of a post-quantum hybrid, which is
-already the fix. In the project's own hand-checked samples, [95 of 100 findings were
+It also makes mistakes in the other direction. For
+example, it can flag the classical half of a post-quantum hybrid, which is already
+the fix, when nothing nearby names the hybrid. In the project's own hand-checked samples, [95 of 100 findings were
 correct](benchmark/RESULTS-precision-v04.md) and it found [23 of 26 real
 uses](benchmark/RESULTS-recall-holdout.md).
 [Results on five well-known projects](docs/scan-results.md) shows what it gets
@@ -452,8 +455,9 @@ Since baseline  REGRESSED
 | no regression, `--fail-on-new` | **0** — the 19-finding backlog is tolerated |
 | same scan, `--fail-on-high` | **1** — fails on the backlog |
 
-Note `score 100 -> 100 (+0)` above. The risk score caps at 100, so a codebase
-already at the cap can acquire new HIGH findings with the number unmoved. The
+Note `score 100 -> 100 (+0)` above, from a version that capped the score sooner.
+The score still moves little above 80, so a large codebase can acquire new HIGH
+findings with the number unmoved. The
 verdict is therefore driven by new findings, never by the score delta — a
 score-driven gate would have waved that DSA file straight through.
 
@@ -583,7 +587,7 @@ badge from an actual scan — in [docs/EXAMPLES.md](docs/EXAMPLES.md).
 [docs/scan-results.md](docs/scan-results.md) scans requests, paramiko,
 golang-jwt, forge and OpenSSH at fixed commits. Of 85 HIGH findings read by hand,
 78 were correct, 4 were false positives and 3 were unclear. It also lists what
-the scanner missed.
+the scanner missed, and which of those mistakes have been fixed since.
 
 ### Real-world benchmark — 37 of the most-downloaded PyPI packages
 
@@ -837,7 +841,7 @@ docker compose up --build
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                     # 655 tests; in-memory DB, no setup
+pytest -q                     # 681 tests; in-memory DB, no setup
 ```
 
 Seed a demo account so the dashboard is populated (from the repo root, with the

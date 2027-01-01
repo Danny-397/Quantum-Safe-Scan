@@ -41,6 +41,7 @@ _TEST_DIRS = {
     "test", "tests", "__tests__", "spec", "specs", "example", "examples",
     "doc", "docs", "sample", "samples", "fixture", "fixtures",
     "benchmark", "benchmarks", "demo", "demos",
+    "regress", "testdata",   # OpenSSH / OpenBSD, and Go's convention
 }
 _ENTRYPOINTS = {"main", "__main__", "handler", "lambda_handler", "setup", "run"}
 

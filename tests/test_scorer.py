@@ -8,6 +8,7 @@ from quantumsafe.scorer import (
     calculate_score,
     count_by_severity,
     risk_band,
+    score_from_points,
 )
 
 
@@ -20,9 +21,38 @@ def test_score_formula():
     assert calculate_score(findings) == 21
 
 
-def test_score_is_capped_at_100():
-    findings = [_f(RISK_HIGH) for _ in range(20)]  # 300 -> capped
-    assert calculate_score(findings) == 100
+@pytest.mark.parametrize("points,score", [
+    (80, 80), (81, 81), (105, 81), (1_335, 91), (7_500, 97), (14_999, 99), (15_000, 100), (10**9, 100),
+])
+def test_score_rises_slowly_above_80(points, score):
+    assert score_from_points(points) == score
+
+
+def test_score_never_falls_as_points_grow():
+    scores = [score_from_points(p) for p in range(0, 16_000)]
+    assert scores == sorted(scores)
+
+
+def test_large_codebases_get_different_scores():
+    assert calculate_score([_f(RISK_HIGH)] * 20) < calculate_score([_f(RISK_HIGH)] * 200) < 100
+
+
+def test_dashboard_demo_uses_the_same_curve():
+    """frontend/app.js repeats the formula, so the landing page must agree."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    js = (Path(__file__).parent.parent / "frontend" / "app.js").read_text(encoding="utf-8")
+    func = re.search(r"  function scoreFromPoints\(points\) \{.*?\n  \}", js, re.S).group(0)
+    points = [0, 15, 80, 81, 105, 106, 1_335, 7_500, 14_999, 15_000, 20_000]
+    out = subprocess.run([node, "-e", f"{func}; console.log({points}.map(scoreFromPoints).join())"],
+                         capture_output=True, text=True, check=True).stdout
+    assert [int(x) for x in out.split(",")] == [score_from_points(p) for p in points]
 
 
 def test_empty_score_is_zero():
