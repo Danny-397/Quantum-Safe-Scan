@@ -18,12 +18,21 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-jwt-secret-key-that-is-long-enough
 
 import pytest  # noqa: E402
 
-from app import create_app  # noqa: E402
-from config import Config  # noqa: E402
+# The scanner supports Python 3.9 but the web backend's packages need 3.10+, so
+# there the backend's tests are left out. This goes by Python version, not by
+# whether Flask is missing, so a broken install elsewhere still fails loudly.
+BACKEND = sys.version_info >= (3, 10)
+if BACKEND:
+    from app import create_app  # noqa: E402
+    from config import Config  # noqa: E402
+else:
+    collect_ignore = ["test_cors.py", "test_schema.py", "test_security_hardening.py"]
 
 
 @pytest.fixture
 def app():
+    if not BACKEND:
+        pytest.skip("the backend needs Python 3.10 or newer")
     application = create_app(Config)
     application.config["RATELIMIT_ENABLED"] = False
     return application

@@ -14,6 +14,8 @@ in its chain is signed SHA-256 with RSA. A checker that reads only the server
 certificate reports "modern ECDSA" and misses the RSA signature above it.
 """
 
+from __future__ import annotations
+
 import pytest
 
 from quantumsafe.certchain import (

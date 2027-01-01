@@ -25,6 +25,7 @@ whole pass only ever *demotes* confidence in ranking — it never drops a findin
 from __future__ import annotations
 
 import ast
+import re
 import os
 
 from .scanner import EXT_TO_LANG, Finding
@@ -40,19 +41,21 @@ RANK = {REACHABLE: 0, "": 0, TEST_EXAMPLE: 1, UNREFERENCED: 2}
 _TEST_DIRS = {
     "test", "tests", "__tests__", "spec", "specs", "example", "examples",
     "doc", "docs", "sample", "samples", "fixture", "fixtures",
-    "benchmark", "benchmarks", "demo", "demos",
+    "benchmark", "benchmarks", "bench", "benches", "fuzz", "demo", "demos",
     "regress", "testdata",   # OpenSSH / OpenBSD, and Go's convention
 }
+# Packages named for their job, common in Rust workspaces: rustls-provider-test/.
+_TEST_DIR_SUFFIX_RE = re.compile(r"[-_](?:tests?|bench(?:es|marks?)?)$")
 _ENTRYPOINTS = {"main", "__main__", "handler", "lambda_handler", "setup", "run"}
 
 
 def _is_test_path(rel_path: str) -> bool:
     parts = rel_path.replace("\\", "/").lower().split("/")
-    if any(seg in _TEST_DIRS for seg in parts[:-1]):
+    if any(seg in _TEST_DIRS or _TEST_DIR_SUFFIX_RE.search(seg) for seg in parts[:-1]):
         return True
     fname = parts[-1]
     return (
-        fname == "conftest.py"
+        fname in ("conftest.py", "tests.rs", "test.rs")
         or fname.startswith("test_")
         or fname.startswith("test.")
         or "_test." in fname

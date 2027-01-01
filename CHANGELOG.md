@@ -26,7 +26,14 @@ All notable changes to QuantumSafe are documented here. This project follows
   and `-etm` HMAC names are recognised too.
 - **A quoted word inside an error message is no longer a finding** in languages
   other than Python (`'Key algorithm must be "RSA".'`).
-- **`regress/` and `testdata/` count as test code** in the ranking.
+- **More folders count as test code** in the ranking: `regress/`, `testdata/`,
+  `bench/`, `fuzz/`, folders ending in `-test` or `-bench`, and `tests.rs` files.
+- **Hybrids written as a struct are recognised.** The classical half of a
+  `Hybrid { ... }` block that names ML-KEM, as rustls writes it, is no longer flagged.
+
+### Added
+- **Python 3.14 is supported**, and the automatic tests now cover Python 3.9 to
+  3.14. Python 3.9 runs the scanner only, because the web backend needs 3.10.
 
 ### Changed
 - **Scores above 80 rise slowly instead of stopping at 100.** Seven HIGH findings

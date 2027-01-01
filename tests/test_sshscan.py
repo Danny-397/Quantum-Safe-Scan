@@ -167,7 +167,8 @@ def test_a_dripping_ssh_server_cannot_stall_the_scan():
     from tests.test_tlsscan import _drip_server
     srv, port = _drip_server(b"x" * 100 + b"\r\nSSH-2.0-slow\r\n")
     start = time.monotonic()
-    with pytest.raises(TimeoutError):
+    # On Python 3.9 socket.timeout is not yet a TimeoutError.
+    with pytest.raises((TimeoutError, socket.timeout)):
         sshscan.server_kexinit("127.0.0.1", port, timeout=1.0)
     assert time.monotonic() - start < 3
     srv.close()
