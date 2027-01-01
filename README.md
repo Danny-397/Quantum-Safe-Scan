@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/banner.png" alt="QuantumSafe" width="760">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/banner-still.svg">
+    <img src="https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/banner.svg" alt="QuantumSafe finds the cryptography in your code that quantum computers will break. A scan marks RSA, ECC and MD5 in five lines of Python and suggests ML-KEM, ML-DSA and SHA3-256." width="100%">
+  </picture>
 </p>
 
 <p align="center">
