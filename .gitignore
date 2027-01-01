@@ -43,5 +43,7 @@ _scratch/
 report.json
 report.html
 report.sarif
+# except the samples that docs/EXAMPLES.md links to
+!docs/examples/report.*
 quantumsafe.sarif
 *.log

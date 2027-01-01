@@ -33,7 +33,7 @@ QuantumSafe is free with no payments, so there's nothing billing-related to set 
 ## 2. Frontend → Vercel
 
 1. On [Vercel](https://vercel.com): **Add New → Project**, import this repo.
-   [`vercel.json`](vercel.json) serves the `frontend/` directory statically.
+   [`frontend/vercel.json`](frontend/vercel.json) serves the `frontend/` directory statically.
 2. Deploy. Note your URL (e.g. `https://quantumsafe.vercel.app`).
 3. Point the dashboard at your API: edit **one line** in `frontend/config.js`:
    ```js

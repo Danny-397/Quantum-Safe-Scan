@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantumSafe Report — examples</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0A0A0F; color:#E0E0E0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; margin:0; padding:32px; }
+  .mono { font-family:"SFMono-Regular",ui-monospace,Consolas,Menlo,monospace; }
+  .num { text-align:right; }
+  .muted { color:#7a7a8c; font-size:12px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .score { font-size:56px; font-weight:700; color:#FF4444; font-family:"SFMono-Regular",ui-monospace,Consolas,monospace; }
+  .card { background:#12121a; border:1px solid #23232f; border-radius:10px; padding:24px; margin-bottom:24px; }
+  .pills span { display:inline-block; margin-right:16px; font-family:ui-monospace,monospace; }
+  .high { color:#FF4444; } .medium { color:#FFB800; } .low { color:#00FF88; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #23232f; vertical-align:top; }
+  th { color:#9a9aae; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .badge { border:1px solid; border-radius:4px; padding:2px 8px; font-size:12px; font-family:ui-monospace,monospace; }
+  .fix { margin-top:8px; padding:8px 10px; background:#0e0e16; border:1px solid #23232f; border-radius:6px; font-size:12px; }
+  .fixtag { display:inline-block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#9a9aae; border:1px solid #33334a; border-radius:3px; padding:0 5px; margin-right:6px; }
+  .ba { margin-top:6px; display:flex; flex-direction:column; gap:2px; }
+  .ba .minus { color:#FF7A7A; } .ba .plus { color:#00FF88; }
+  .footer { color:#7a7a8c; font-size:12px; margin-top:24px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>QuantumSafe Scan Report</h1>
+    <div class="muted mono">Target: examples · Generated 2027-01-01T21:10:20.456887+00:00 · v0.5.0</div>
+    <div class="score">84/100</div>
+    <div style="color:#FF4444;font-weight:600;">Critical risk — Immediate action required.</div>
+    <div class="pills" style="margin-top:16px;">
+      <span class="high">HIGH: 14</span>
+      <span class="medium">MEDIUM: 3</span>
+      <span class="low">LOW: 2</span>
+      <span>TOTAL: 19</span>
+    </div>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>File</th><th>Line</th><th>Algorithm</th><th>Risk</th><th>Why</th><th>Recommendation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">client.js</td>
+          <td class="mono num">6</td>
+          <td>RSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>RSA public-key cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- const { publicKey } = crypto.generateKeyPairSync(&quot;rsa&quot;, { modulusLength: 4096 });</span><span class="plus mono">+ ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: @open-quantum-safe / liboqs Node bindings</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">client.js</td>
+          <td class="mono num">9</td>
+          <td>MD5</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>MD5 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- crypto.createHash(&quot;md5&quot;)</span><span class="plus mono">+ crypto.createHash(&quot;sha256&quot;)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">legacy/Crypto.java</td>
+          <td class="mono num">9</td>
+          <td>SHA-1</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>SHA-1 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- MessageDigest.getInstance(&quot;MD5&quot;)</span><span class="plus mono">+ MessageDigest.getInstance(&quot;SHA-256&quot;)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py</td>
+          <td class="mono num">5</td>
+          <td>RSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>RSA public-key cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- from cryptography.hazmat.primitives.asymmetric import dsa, ec, rsa</span><span class="plus mono">+ ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py</td>
+          <td class="mono num">5</td>
+          <td>DSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>DSA signatures are broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Dilithium (ML-DSA)<br><span class="muted mono">FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- from cryptography.hazmat.primitives.asymmetric import dsa, ec, rsa</span><span class="plus mono">+ ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">safe.py</td>
+          <td class="mono num">9</td>
+          <td>MD5</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>MD5 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- hashlib.md5(data)</span><span class="plus mono">+ hashlib.sha256(data)  # or hashlib.sha3_256(data)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">wrapped_crypto.py</td>
+          <td class="mono num">19</td>
+          <td>RSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>RSA public-key cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- from cryptography.hazmat.primitives.asymmetric import rsa</span><span class="plus mono">+ ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">wrapped_crypto.py</td>
+          <td class="mono num">24</td>
+          <td>MD5</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>MD5 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- hashlib.md5(data)</span><span class="plus mono">+ hashlib.sha256(data)  # or hashlib.sha3_256(data)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">wrapped_crypto.py</td>
+          <td class="mono num">34</td>
+          <td>RSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>RSA public-key cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- return rsa.generate_private_key(public_exponent=65537, key_size=2048)</span><span class="plus mono">+ ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">9</td>
+          <td>RSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>RSA public-key cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # HIGH: RSA</span><span class="plus mono">+ ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">10</td>
+          <td>ECC</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>Elliptic-curve cryptography is broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA<br><span class="muted mono">FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-KEM (Kyber) for ECDH, ML-DSA (Dilithium) for ECDSA. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- ec_key = ec.generate_private_key(ec.SECP256R1())                          # HIGH: ECC</span><span class="plus mono">+ ML-KEM (Kyber) for ECDH, ML-DSA (Dilithium) for ECDSA (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">11</td>
+          <td>DSA</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>DSA signatures are broken by Shor&#x27;s algorithm.</td>
+          <td>CRYSTALS-Dilithium (ML-DSA)<br><span class="muted mono">FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+) · Complexity: High</span><div class="fix"><span class="fixtag">migration</span> Migrate to ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option. This is a design change, not a drop-in.<div class="ba"><span class="minus mono">- dsa_key = dsa.generate_private_key(key_size=2048)                         # HIGH: DSA</span><span class="plus mono">+ ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option (deploy in a hybrid with the existing classical scheme during transition)</span></div><div class="muted">Library: liboqs-python (`oqs`) for ML-KEM/ML-DSA; pyca/cryptography for the hybrid classical half</div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">16</td>
+          <td>MD5</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>MD5 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- hashlib.md5(data)</span><span class="plus mono">+ hashlib.sha256(data)  # or hashlib.sha3_256(data)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">20</td>
+          <td>SHA-1</td>
+          <td><span class="badge" style="color:#FF4444;border-color:#FF4444">HIGH</span></td>
+          <td>SHA-1 is collision-broken and weakened by Grover&#x27;s algorithm.</td>
+          <td>SHA-3 (SHA3-256) or SHA-256<br><span class="muted mono">FIPS 202 (SHA-3), FIPS 180-4 (SHA-2) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this weak hash with SHA-256 or SHA3-256.<div class="ba"><span class="minus mono">- hashlib.md5(data)</span><span class="plus mono">+ hashlib.sha256(data)  # or hashlib.sha3_256(data)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">client.js</td>
+          <td class="mono num">12</td>
+          <td>TLS 1.0/1.1</td>
+          <td><span class="badge" style="color:#FFB800;border-color:#FFB800">MEDIUM</span></td>
+          <td>Deprecated TLS versions use quantum-vulnerable key exchange.</td>
+          <td>TLS 1.3<br><span class="muted mono">NIST SP 800-52 Rev. 2 · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Require TLS 1.3 as the minimum protocol version.<div class="ba"><span class="minus mono">- secureProtocol: &quot;TLSv1_method&quot;</span><span class="plus mono">+ minVersion: &quot;TLSv1.3&quot;</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">legacy/Crypto.java</td>
+          <td class="mono num">7</td>
+          <td>3DES / Triple DES</td>
+          <td><span class="badge" style="color:#FFB800;border-color:#FFB800">MEDIUM</span></td>
+          <td>3DES is deprecated; Grover&#x27;s algorithm halves its effective strength.</td>
+          <td>AES-256<br><span class="muted mono">FIPS 197 (AES), NIST SP 800-131A Rev. 2 · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this legacy cipher with AES-256 in an AEAD mode (GCM).<div class="ba"><span class="minus mono">- Cipher.getInstance(&quot;DESede/CBC/PKCS5Padding&quot;)</span><span class="plus mono">+ Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;)   // 256-bit key</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">legacy/Crypto.java</td>
+          <td class="mono num">8</td>
+          <td>RC4</td>
+          <td><span class="badge" style="color:#FFB800;border-color:#FFB800">MEDIUM</span></td>
+          <td>RC4 is insecure and prohibited in TLS.</td>
+          <td>AES-256 (GCM)<br><span class="muted mono">FIPS 197 (AES), NIST SP 800-131A Rev. 2 · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Replace this legacy cipher with AES-256 in an AEAD mode (GCM).<div class="ba"><span class="minus mono">- Cipher.getInstance(&quot;DESede/CBC/PKCS5Padding&quot;)</span><span class="plus mono">+ Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;)   // 256-bit key</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">client.js</td>
+          <td class="mono num">15</td>
+          <td>AES-128</td>
+          <td><span class="badge" style="color:#00FF88;border-color:#00FF88">LOW</span></td>
+          <td>Grover&#x27;s algorithm halves AES-128 to ~64-bit security.</td>
+          <td>AES-256<br><span class="muted mono">FIPS 197 (AES) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> Move AES-128 to a 256-bit key (Grover halves the effective strength).<div class="ba"><span class="minus mono">- crypto.createCipheriv(&quot;aes-128-gcm&quot;, key, iv)</span><span class="plus mono">+ crypto.createCipheriv(&quot;aes-256-gcm&quot;, key, iv)</span></div></div></td>
+        </tr>
+        <tr>
+          <td class="mono">payments.py [unreferenced]</td>
+          <td class="mono num">24</td>
+          <td>SHA-256</td>
+          <td><span class="badge" style="color:#00FF88;border-color:#00FF88">LOW</span></td>
+          <td>Grover&#x27;s algorithm weakens SHA-256 to ~128-bit security (still safe).</td>
+          <td>SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term<br><span class="muted mono">FIPS 180-4 (SHA-2), FIPS 202 (SHA-3) · Complexity: Low</span><div class="fix"><span class="fixtag">drop-in fix</span> No change required — SHA-256 stays ~128-bit secure under Grover.</div></td>
+        </tr></tbody>
+    </table><p>CNSA 2.0: 19 finding(s) use algorithms it does not allow (3DES / Triple DES, AES-128, DSA, ECC, MD5, RC4, RSA, SHA-1, SHA-256, TLS 1.0/1.1).<br><span class="muted">NSA&#x27;s CNSA 2.0 suite allows only ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256 and SHA-384/512. New US national security system purchases must use it from 1 January 2027 (NSA advisory, December 2026).</span></p>
+  </div>
+  <div class="card">
+    <h2>Coverage</h2>
+    <p>5 files scanned (python 3, javascript 1, java 1). Skipped: 6 unsupported type.</p>
+    <p class="muted">Not inspected:</p>
+    <ul><li>Compiled binaries, and files in languages the scanner does not support</li><li>Crypto chosen at runtime (config-selected algorithms, plugins, reflection)</li><li>Live services: the TLS, SSH and VPN settings actually negotiated (run --url for a live TLS check)</li><li>Key management: cloud KMS, HSMs, TPMs and stored keys</li><li>Indirect dependencies that no lockfile pins</li><li>Crypto reached through wrapper functions (--taint, Python only, was off)</li></ul>
+    <p class="muted">No findings does not mean quantum-safe. Static scanning sees the code in this target, not the services it talks to or crypto chosen at runtime.</p>
+  </div>
+  <div class="footer">
+    Based on NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205).
+    This report is for awareness and is not a substitute for a professional cryptographic audit.
+  </div>
+</body>
+</html>

@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "QuantumSafe",
+          "version": "0.5.0",
+          "informationUri": "https://github.com/Danny-397/Quantum-Safe-Scan",
+          "rules": [
+            {
+              "id": "rsa",
+              "name": "RSA",
+              "shortDescription": {
+                "text": "RSA"
+              },
+              "fullDescription": {
+                "text": "RSA public-key cryptography is broken by Shor's algorithm."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "RSA public-key cryptography is broken by Shor's algorithm. Recommended replacement: CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures (FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)). Fix: Migrate to ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures. This is a design change, not a drop-in. (e.g. `const { publicKey } = crypto.generateKeyPairSync(\"rsa\", { modulusLength: 4096 });` \u2192 `ML-KEM (Kyber) for key transport, ML-DSA (Dilithium) for signatures (deploy in a hybrid with the existing classical scheme during transition)`)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "md5",
+              "name": "MD5",
+              "shortDescription": {
+                "text": "MD5"
+              },
+              "fullDescription": {
+                "text": "MD5 is collision-broken and weakened by Grover's algorithm."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "MD5 is collision-broken and weakened by Grover's algorithm. Recommended replacement: SHA-3 (SHA3-256) or SHA-256 (FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)). Fix: Replace this weak hash with SHA-256 or SHA3-256. (e.g. `crypto.createHash(\"md5\")` \u2192 `crypto.createHash(\"sha256\")`)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "sha1",
+              "name": "SHA-1",
+              "shortDescription": {
+                "text": "SHA-1"
+              },
+              "fullDescription": {
+                "text": "SHA-1 is collision-broken and weakened by Grover's algorithm."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "SHA-1 is collision-broken and weakened by Grover's algorithm. Recommended replacement: SHA-3 (SHA3-256) or SHA-256 (FIPS 202 (SHA-3), FIPS 180-4 (SHA-2)). Fix: Replace this weak hash with SHA-256 or SHA3-256. (e.g. `MessageDigest.getInstance(\"MD5\")` \u2192 `MessageDigest.getInstance(\"SHA-256\")`)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "dsa",
+              "name": "DSA",
+              "shortDescription": {
+                "text": "DSA"
+              },
+              "fullDescription": {
+                "text": "DSA signatures are broken by Shor's algorithm."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "DSA signatures are broken by Shor's algorithm. Recommended replacement: CRYSTALS-Dilithium (ML-DSA) (FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA / SPHINCS+)). Fix: Migrate to ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option. This is a design change, not a drop-in. (e.g. `from cryptography.hazmat.primitives.asymmetric import dsa, ec, rsa` \u2192 `ML-DSA (Dilithium), or SLH-DSA (SPHINCS+) for a hash-based option (deploy in a hybrid with the existing classical scheme during transition)`)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "ecc",
+              "name": "ECC",
+              "shortDescription": {
+                "text": "ECC"
+              },
+              "fullDescription": {
+                "text": "Elliptic-curve cryptography is broken by Shor's algorithm."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "Elliptic-curve cryptography is broken by Shor's algorithm. Recommended replacement: CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA (FIPS 203 (ML-KEM), FIPS 204 (ML-DSA)). Fix: Migrate to ML-KEM (Kyber) for ECDH, ML-DSA (Dilithium) for ECDSA. This is a design change, not a drop-in. (e.g. `ec_key = ec.generate_private_key(ec.SECP256R1())                          # HIGH: ECC` \u2192 `ML-KEM (Kyber) for ECDH, ML-DSA (Dilithium) for ECDSA (deploy in a hybrid with the existing classical scheme during transition)`)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "tls_old",
+              "name": "TLS 1.0/1.1",
+              "shortDescription": {
+                "text": "TLS 1.0/1.1"
+              },
+              "fullDescription": {
+                "text": "Deprecated TLS versions use quantum-vulnerable key exchange."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "Deprecated TLS versions use quantum-vulnerable key exchange. Recommended replacement: TLS 1.3 (NIST SP 800-52 Rev. 2). Fix: Require TLS 1.3 as the minimum protocol version. (e.g. `secureProtocol: \"TLSv1_method\"` \u2192 `minVersion: \"TLSv1.3\"`)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "3des",
+              "name": "3DES / Triple DES",
+              "shortDescription": {
+                "text": "3DES / Triple DES"
+              },
+              "fullDescription": {
+                "text": "3DES is deprecated; Grover's algorithm halves its effective strength."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "3DES is deprecated; Grover's algorithm halves its effective strength. Recommended replacement: AES-256 (FIPS 197 (AES), NIST SP 800-131A Rev. 2). Fix: Replace this legacy cipher with AES-256 in an AEAD mode (GCM). (e.g. `Cipher.getInstance(\"DESede/CBC/PKCS5Padding\")` \u2192 `Cipher.getInstance(\"AES/GCM/NoPadding\")   // 256-bit key`)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "rc4",
+              "name": "RC4",
+              "shortDescription": {
+                "text": "RC4"
+              },
+              "fullDescription": {
+                "text": "RC4 is insecure and prohibited in TLS."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "RC4 is insecure and prohibited in TLS. Recommended replacement: AES-256 (GCM) (FIPS 197 (AES), NIST SP 800-131A Rev. 2). Fix: Replace this legacy cipher with AES-256 in an AEAD mode (GCM). (e.g. `Cipher.getInstance(\"DESede/CBC/PKCS5Padding\")` \u2192 `Cipher.getInstance(\"AES/GCM/NoPadding\")   // 256-bit key`)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "aes128",
+              "name": "AES-128",
+              "shortDescription": {
+                "text": "AES-128"
+              },
+              "fullDescription": {
+                "text": "Grover's algorithm halves AES-128 to ~64-bit security."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "Grover's algorithm halves AES-128 to ~64-bit security. Recommended replacement: AES-256 (FIPS 197 (AES)). Fix: Move AES-128 to a 256-bit key (Grover halves the effective strength). (e.g. `crypto.createCipheriv(\"aes-128-gcm\", key, iv)` \u2192 `crypto.createCipheriv(\"aes-256-gcm\", key, iv)`)"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "sha256",
+              "name": "SHA-256",
+              "shortDescription": {
+                "text": "SHA-256"
+              },
+              "fullDescription": {
+                "text": "Grover's algorithm weakens SHA-256 to ~128-bit security (still safe)."
+              },
+              "helpUri": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+              "help": {
+                "text": "Grover's algorithm weakens SHA-256 to ~128-bit security (still safe). Recommended replacement: SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term (FIPS 180-4 (SHA-2), FIPS 202 (SHA-3)). Fix: No change required \u2014 SHA-256 stays ~128-bit secure under Grover."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "rsa",
+          "level": "error",
+          "message": {
+            "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "client.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "md5",
+          "level": "error",
+          "message": {
+            "text": "MD5: MD5 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "client.js"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sha1",
+          "level": "error",
+          "message": {
+            "text": "SHA-1: SHA-1 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy/Crypto.java"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "rsa",
+          "level": "error",
+          "message": {
+            "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "dsa",
+          "level": "error",
+          "message": {
+            "text": "DSA: DSA signatures are broken by Shor's algorithm. Replace with CRYSTALS-Dilithium (ML-DSA)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "md5",
+          "level": "error",
+          "message": {
+            "text": "MD5: MD5 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "safe.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "rsa",
+          "level": "error",
+          "message": {
+            "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrapped_crypto.py"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "md5",
+          "level": "error",
+          "message": {
+            "text": "MD5: MD5 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrapped_crypto.py"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "rsa",
+          "level": "error",
+          "message": {
+            "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrapped_crypto.py"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "rsa",
+          "level": "error",
+          "message": {
+            "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ecc",
+          "level": "error",
+          "message": {
+            "text": "ECC: Elliptic-curve cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for ECDH / CRYSTALS-Dilithium (ML-DSA) for ECDSA."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "dsa",
+          "level": "error",
+          "message": {
+            "text": "DSA: DSA signatures are broken by Shor's algorithm. Replace with CRYSTALS-Dilithium (ML-DSA)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "md5",
+          "level": "error",
+          "message": {
+            "text": "MD5: MD5 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sha1",
+          "level": "error",
+          "message": {
+            "text": "SHA-1: SHA-1 is collision-broken and weakened by Grover's algorithm. Replace with SHA-3 (SHA3-256) or SHA-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "tls_old",
+          "level": "warning",
+          "message": {
+            "text": "TLS 1.0/1.1: Deprecated TLS versions use quantum-vulnerable key exchange. Replace with TLS 1.3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "client.js"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "3des",
+          "level": "warning",
+          "message": {
+            "text": "3DES / Triple DES: 3DES is deprecated; Grover's algorithm halves its effective strength. Replace with AES-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy/Crypto.java"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "rc4",
+          "level": "warning",
+          "message": {
+            "text": "RC4: RC4 is insecure and prohibited in TLS. Replace with AES-256 (GCM)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy/Crypto.java"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "aes128",
+          "level": "note",
+          "message": {
+            "text": "AES-128: Grover's algorithm halves AES-128 to ~64-bit security. Replace with AES-256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "client.js"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sha256",
+          "level": "note",
+          "message": {
+            "text": "SHA-256: Grover's algorithm weakens SHA-256 to ~128-bit security (still safe). Replace with SHA-256 (acceptable) - consider SHA-384/512 or SHA3 for long-term."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "payments.py"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

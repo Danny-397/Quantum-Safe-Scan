@@ -10,44 +10,67 @@ python -m quantumsafe.cli scan --path examples --no-sync
 ```
 
 The sample artifacts referenced below live in [`docs/examples/`](examples/) and
-were generated the same way with `--output`.
+were generated the same way with `--output`. Everything here comes from version
+0.5.0 (1 January 2027), with the folder path shortened to `examples`.
 
 ---
 
 ## 1. Terminal output
 
-```
-┌───────────────────────────── QuantumSafe Scan ──────────────────────────────┐
-│ Quantum Risk Score: 100/100  (Critical)                                     │
-│ Immediate action required.                                                  │
-│                                                                             │
-│ Target: examples                                                            │
-│ HIGH: 11   MEDIUM: 3   LOW: 2   Total: 16                                   │
-└─────────────────────────────────────────────────────────────────────────────┘
-┌────────────────────┬──────┬───────────────────┬────────┬────────────────────┐
-│ File               │ Line │ Algorithm         │ Risk   │ Recommendation     │
-├────────────────────┼──────┼───────────────────┼────────┼────────────────────┤
-│ client.js          │    6 │ RSA               │ HIGH   │ CRYSTALS-Kyber     │
-│ client.js          │    9 │ MD5               │ HIGH   │ SHA-3 / SHA-256    │
-│ legacy/Crypto.java │    9 │ SHA-1             │ HIGH   │ SHA-3 / SHA-256    │
-│ payments.py        │    5 │ RSA               │ HIGH   │ CRYSTALS-Kyber     │
-│ payments.py        │    5 │ DSA               │ HIGH   │ CRYSTALS-Dilithium │
-│ payments.py        │    9 │ RSA               │ HIGH   │ CRYSTALS-Kyber     │
-│ payments.py        │   10 │ ECC               │ HIGH   │ CRYSTALS-Kyber     │
-│ payments.py        │   11 │ DSA               │ HIGH   │ CRYSTALS-Dilithium │
-│ payments.py        │   16 │ MD5               │ HIGH   │ SHA-3 / SHA-256    │
-│ payments.py        │   20 │ SHA-1             │ HIGH   │ SHA-3 / SHA-256    │
-│ safe.py            │    9 │ MD5               │ HIGH   │ SHA-3 / SHA-256    │
-│ client.js          │   12 │ TLS 1.0           │ MEDIUM │ TLS 1.3            │
-│ legacy/Crypto.java │    7 │ 3DES / Triple DES │ MEDIUM │ AES-256            │
-│ legacy/Crypto.java │    8 │ RC4               │ MEDIUM │ AES-256 (GCM)      │
-│ client.js          │   15 │ AES-128           │ LOW    │ AES-256            │
-│ payments.py        │   24 │ SHA-256           │ LOW    │ SHA-256 (size up)  │
-└────────────────────┴──────┴───────────────────┴────────┴────────────────────┘
+```text
+╭──────────────────────────────────────── QuantumSafe Scan ────────────────────────────────────────╮
+│ Quantum Risk Score: 84/100  (Critical)                                                           │
+│ Immediate action required.                                                                       │
+│                                                                                                  │
+│ Target: examples                                                                                 │
+│ HIGH: 14   MEDIUM: 3   LOW: 2   Total: 19                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ File               ┃ Line ┃ Algorithm         ┃ Risk   ┃ Recommendation                          ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ client.js          │    6 │ RSA               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for key         │
+│                    │      │                   │        │ exchange / CRYSTALS-Dilithium (ML-DSA)  │
+│                    │      │                   │        │ for signatures                          │
+│ client.js          │    9 │ MD5               │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ legacy/Crypto.java │    9 │ SHA-1             │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ payments.py        │    5 │ RSA               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for key         │
+│                    │      │                   │        │ exchange / CRYSTALS-Dilithium (ML-DSA)  │
+│                    │      │                   │        │ for signatures                          │
+│ payments.py        │    5 │ DSA               │ HIGH   │ CRYSTALS-Dilithium (ML-DSA)             │
+│ safe.py            │    9 │ MD5               │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ wrapped_crypto.py  │   19 │ RSA               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for key         │
+│                    │      │                   │        │ exchange / CRYSTALS-Dilithium (ML-DSA)  │
+│                    │      │                   │        │ for signatures                          │
+│ wrapped_crypto.py  │   24 │ MD5               │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ wrapped_crypto.py  │   34 │ RSA               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for key         │
+│                    │      │                   │        │ exchange / CRYSTALS-Dilithium (ML-DSA)  │
+│                    │      │                   │        │ for signatures                          │
+│ payments.py        │    9 │ RSA               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for key         │
+│                    │      │                   │        │ exchange / CRYSTALS-Dilithium (ML-DSA)  │
+│                    │      │                   │        │ for signatures                          │
+│ payments.py        │   10 │ ECC               │ HIGH   │ CRYSTALS-Kyber (ML-KEM) for ECDH /      │
+│                    │      │                   │        │ CRYSTALS-Dilithium (ML-DSA) for ECDSA   │
+│ payments.py        │   11 │ DSA               │ HIGH   │ CRYSTALS-Dilithium (ML-DSA)             │
+│ payments.py        │   16 │ MD5               │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ payments.py        │   20 │ SHA-1             │ HIGH   │ SHA-3 (SHA3-256) or SHA-256             │
+│ client.js          │   12 │ TLS 1.0/1.1       │ MEDIUM │ TLS 1.3                                 │
+│ legacy/Crypto.java │    7 │ 3DES / Triple DES │ MEDIUM │ AES-256                                 │
+│ legacy/Crypto.java │    8 │ RC4               │ MEDIUM │ AES-256 (GCM)                           │
+│ client.js          │   15 │ AES-128           │ LOW    │ AES-256                                 │
+│ payments.py        │   24 │ SHA-256           │ LOW    │ SHA-256 (acceptable) - consider         │
+│                    │      │                   │        │ SHA-384/512 or SHA3 for long-term       │
+└────────────────────┴──────┴───────────────────┴────────┴─────────────────────────────────────────┘
+
+CNSA 2.0: 19 finding(s) use algorithms it does not allow (3DES / Triple DES, AES-128, DSA, ECC, MD5,
+RC4, RSA, SHA-1, SHA-256, TLS 1.0/1.1).
+NSA's CNSA 2.0 suite allows only ML-KEM-1024, ML-DSA-87, LMS/XMSS, AES-256 and SHA-384/512. New US 
+national security system purchases must use it from 1 January 2027 (NSA advisory, December 2026).
+
+Coverage: 5 files scanned (python 3, javascript 1, java 1); skipped: 6 unsupported type
 ```
 
-(Recommendation column abbreviated here for width; the live table prints the full
-NIST guidance and the score/recommendation are colorized.)
+The closing notes about what was not inspected are left out here. In a terminal the
+score and risk levels are in color.
 
 ---
 
@@ -56,15 +79,22 @@ NIST guidance and the score/recommendation are colorized.)
 `quantumsafe scan --path examples --output report.json` →
 [`docs/examples/report.json`](examples/report.json):
 
+Shortened to one finding and its main fields:
+
 ```json
 {
   "tool": "quantumsafe",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "target": "examples",
-  "risk_score": 100,
+  "risk_score": 84,
   "risk_band": "Critical",
   "risk_message": "Immediate action required.",
-  "summary": { "total_findings": 16, "high": 11, "medium": 3, "low": 2 },
+  "summary": {
+    "total_findings": 19,
+    "high": 14,
+    "medium": 3,
+    "low": 2
+  },
   "findings": [
     {
       "file_path": "client.js",
@@ -92,20 +122,24 @@ repo's **Security** tab. One result:
   "ruleId": "rsa",
   "level": "error",
   "message": {
-    "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) ..."
+    "text": "RSA: RSA public-key cryptography is broken by Shor's algorithm. Replace with CRYSTALS-Kyber (ML-KEM) for key exchange / CRYSTALS-Dilithium (ML-DSA) for signatures."
   },
   "locations": [
     {
       "physicalLocation": {
-        "artifactLocation": { "uri": "client.js" },
-        "region": { "startLine": 6 }
+        "artifactLocation": {
+          "uri": "client.js"
+        },
+        "region": {
+          "startLine": 6
+        }
       }
     }
   ]
 }
 ```
 
-The full file declares 10 rules and 16 results for this scan.
+The full file declares 10 rules and 19 results for this scan.
 
 ---
 
