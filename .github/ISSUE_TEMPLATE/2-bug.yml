@@ -1,0 +1,44 @@
+name: Something is broken
+description: A crash, an error, an install problem, or trouble with the website or GitHub Action.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public, so please remove API keys, passwords and private paths from anything you paste.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Command line
+        - Installing
+        - GitHub Action
+        - Website or dashboard
+        - Running my own server
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: Include the exact command if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message or output
+      description: No need for backticks.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `quantumsafe version`. Skip this for website or install problems.
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12

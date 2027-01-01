@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest an algorithm, language, library or feature.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like it to do, and what would that help you with?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: Code it should detect, a link to the library's docs, or the output you'd like to see.

@@ -5,8 +5,8 @@ Thanks for your interest in improving QuantumSafe!
 ## Development setup
 
 ```bash
-git clone https://github.com/Danny-397/Quantum-Safe
-cd Quantum-Safe
+git clone https://github.com/Danny-397/Quantum-Safe-Scan
+cd Quantum-Safe-Scan
 pip install -e .                       # the shared scanner package (CLI)
 pip install -r backend/requirements.txt
 pip install -r requirements-dev.txt    # pytest
@@ -43,6 +43,12 @@ Please add tests for new detection rules or features:
 - Match the surrounding code; keep functions small and documented.
 - No new runtime dependencies in the CLI unless necessary (it stays lightweight).
 - Run `pytest -q` before opening a PR. CI runs the suite on Python 3.11 and 3.12.
+
+## Reporting a wrong or missed finding
+
+Use the [wrong or missed finding form](https://github.com/Danny-397/Quantum-Safe-Scan/issues/new?template=1-wrong-finding.yml).
+The line of code and your version are usually enough. You don't need to fix it
+yourself. Please don't paste real keys or private code, because issues are public.
 
 ## Reporting security issues
 
