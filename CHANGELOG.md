@@ -37,6 +37,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 - **Save a new baseline if you use `--fail-on-new`.** Algorithm lists that older
   versions missed count as new findings against an older baseline and can fail
   the build, even though your code has not changed.
+- **The README banner is animated.** It shows a short scan, with a still version
+  for people who have reduced motion switched on. `tools/build_banner.py` builds both.
 
 ## [0.4.11] — 2026-12-29
 
