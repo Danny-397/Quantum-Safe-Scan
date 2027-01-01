@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Source for assets/social-preview.png (1280x640) and frontend/og-image.png
+     (2400x1260). Rebuild both with: node tools/build_social_card.cjs
+     The findings and 45/100 score match the README banner. -->
+<html lang="en"><meta charset="utf-8"><title>QuantumSafe social card</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(../frontend/fonts/inter-latin.woff2)}
+@font-face{font-family:Mono;font-weight:400 800;src:url(../frontend/fonts/jetbrains-mono-latin.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:100vw;height:100vh;overflow:hidden;background:#0d1117;color:#e6edf3;font-family:Inter;position:relative;
+  display:flex;align-items:center;justify-content:space-between;padding:0 72px 0 68px}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(91,115,232,.2),transparent 50%)}
+body:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(142,160,242,.34) 1.3px,transparent 1.6px) 0 0/32px 32px;
+  -webkit-mask:radial-gradient(circle at 80% 50%,#000,transparent 52%)}
+body>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:18px;font-size:42px;font-weight:700;letter-spacing:-.03em;margin-bottom:44px}
+h1{font-size:77px;line-height:1.05;font-weight:700;letter-spacing:-.045em;white-space:nowrap}
+h1 b{color:#8ea0f2;font-weight:700}
+.cmd{display:inline-block;margin-top:46px;font:500 25px Mono;color:#c5cffc;background:#131a2b;border:1.5px solid #35427a;border-radius:12px;padding:15px 24px}
+.cmd i{font-style:normal;color:#7f8fdc;margin-right:12px}
+.panel{width:392px;background:#0a0e15;border:1.5px solid #2f3744;border-radius:16px;padding:30px 30px 26px}
+.c{position:absolute;width:30px;height:30px;border:4px solid #8ea0f2}
+.c1{top:-18px;left:-18px;border-right:0;border-bottom:0}.c2{top:-18px;right:-18px;border-left:0;border-bottom:0}
+.c3{bottom:-18px;left:-18px;border-right:0;border-top:0}.c4{bottom:-18px;right:-18px;border-left:0;border-top:0}
+.lab{font-size:23px;color:#9aa4b0;font-weight:500}
+.score{display:flex;align-items:baseline;margin-top:4px;font-size:74px;font-weight:750;letter-spacing:-.04em;line-height:1.1}
+.score small{font-size:30px;color:#9aa4b0;font-weight:500;letter-spacing:0;margin-left:4px}
+.score em{font-style:normal;font-size:30px;font-weight:650;letter-spacing:0;color:#d29922;margin-left:auto}
+.bar{height:10px;border-radius:5px;background:#232a34;margin:14px 0 26px}.bar i{display:block;width:45%;height:100%;border-radius:5px;background:#d29922}
+.row{display:flex;justify-content:space-between;align-items:center;font:700 26px Mono;padding:13px 0;border-top:1.5px solid #1e2530}
+.row span{color:#ff7b72}.row u{text-decoration:none;color:#56d364}
+.row svg{margin-left:auto;margin-right:14px}
+</style>
+<div>
+  <div class="brand"><svg width="62" height="62" viewBox="-2 -2 52 52" fill="none" stroke="#8ea0f2" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="3.4" d="M0 12V0h12M36 0h12v12M48 36v12H36M12 48H0V36"/><circle cx="23.5" cy="23" r="12.5" stroke-width="4.2"/><path stroke-width="4.2" d="M29 29l7.5 7.5"/></svg>QuantumSafe</div>
+  <h1>Find the encryption<br>quantum computers<br>will <b>break</b>.</h1>
+  <div class="cmd"><i>$</i>pip install quantumsafe-scan</div>
+</div>
+<div class="panel"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div>
+  <div class="lab">Risk score</div>
+  <div class="score">45<small>/100</small><em>Medium</em></div>
+  <div class="bar"><i></i></div>
+  <div class="row"><span>RSA</span><svg width="30" height="18" fill="none" stroke="#56d364" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h23m-7-6l7 6l-7 6"/></svg><u>ML-KEM</u></div>
+  <div class="row"><span>ECC</span><svg width="30" height="18" fill="none" stroke="#56d364" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h23m-7-6l7 6l-7 6"/></svg><u>ML-DSA</u></div>
+  <div class="row"><span>MD5</span><svg width="30" height="18" fill="none" stroke="#56d364" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h23m-7-6l7 6l-7 6"/></svg><u>SHA3-256</u></div>
+</div>
+</html>
