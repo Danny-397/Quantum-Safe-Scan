@@ -39,6 +39,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   the build, even though your code has not changed.
 - **The README banner is animated.** It shows a short scan, with a still version
   for people who have reduced motion switched on. `tools/build_banner.py` builds both.
+- **The website and GitHub share images use one design** that matches the
+  homepage. `tools/build_social_card.cjs` builds both from `assets/social-card.html`.
 
 ## [0.4.11] — 2026-12-29
 
