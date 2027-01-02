@@ -263,6 +263,24 @@ def test_repo_too_large_to_clone_gets_a_clear_message_and_leaves_nothing(client,
     assert beats and (tmp_path / "heartbeat").stat().st_size == beats
 
 
+# Git marks its object files read-only, and Windows won't delete those as they are.
+_READ_ONLY_CLONE = """
+import os, pathlib, sys
+pack = next(pathlib.Path(sys.argv[1]).parent.glob("quantumsafe_*")) / ".git" / "objects" / "pack"
+pack.mkdir(parents=True)
+(pack / "pack-1.idx").write_text("x")
+os.chmod(pack / "pack-1.idx", 0o444)
+"""
+
+
+def test_finished_clone_is_deleted_even_with_read_only_files(client, monkeypatch, tmp_path):
+    """On Windows every repo scan left its clone in the temp folder."""
+    _fake_git(monkeypatch, tmp_path, _READ_ONLY_CLONE)
+    resp = client.post("/api/v1/scan", json={"repo_url": "https://github.com/a/small"})
+    assert resp.status_code == 201
+    assert not list(tmp_path.glob("quantumsafe_*"))
+
+
 def _login(client, email, password):
     r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     return r.get_json()["token"]

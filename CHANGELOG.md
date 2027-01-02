@@ -10,6 +10,9 @@ All notable changes to QuantumSafe are documented here. This project follows
   the command line tool. The website answered "Internal server error" and the
   command line printed a traceback. The website also stops git's download
   helpers, which used to keep running and filling the disk after the timeout.
+- **Scanning a GitHub link on Windows no longer leaves the clone behind** in the
+  temp folder. Clones left by older versions are in `%TEMP%`, in folders starting
+  with `quantumsafe_`, and can be deleted.
 - **The Docker image runs four server threads**, as the hosted API does. With one,
   a scan longer than 120 seconds was killed and left its files behind.
 
