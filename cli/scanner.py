@@ -15,11 +15,13 @@ so a single line of code never inflates the risk score twice.
 from __future__ import annotations
 
 import ast
+import contextlib
 import io
 import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import tempfile
 import tokenize
@@ -1098,6 +1100,18 @@ def _git_clone(url: str, dest: str, own_session: bool) -> tuple[int, str]:
         return proc.returncode, stderr
 
 
+def _delete_clone(path: str) -> None:
+    """Delete a clone. Git makes its own files read-only, and Windows refuses to
+    delete those until that is cleared. Only .git is touched: a link elsewhere in
+    the repository could lead to a file outside it."""
+    if os.name == "nt":
+        for folder, _, names in os.walk(os.path.join(path, ".git")):
+            for name in names:
+                with contextlib.suppress(OSError):
+                    os.chmod(os.path.join(folder, name), stat.S_IWRITE)
+    shutil.rmtree(path, ignore_errors=True)
+
+
 def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
               scan_deps: bool = False, reachability: bool = False,
               coverage: dict | None = None, own_session: bool = False) -> list[Finding]:
@@ -1129,4 +1143,4 @@ def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
         return scan_path(tmp, exclude=exclude, taint=taint, scan_deps=scan_deps,
                          reachability=reachability, coverage=coverage)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        _delete_clone(tmp)
