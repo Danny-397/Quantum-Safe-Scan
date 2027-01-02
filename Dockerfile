@@ -23,4 +23,4 @@ COPY backend/ ./backend/
 ENV PYTHONUNBUFFERED=1
 EXPOSE 5000
 WORKDIR /app/backend
-CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:5000", "--timeout", "120"]
+CMD ["gunicorn", "app:app", "--threads", "4", "--bind", "0.0.0.0:5000", "--timeout", "120"]
