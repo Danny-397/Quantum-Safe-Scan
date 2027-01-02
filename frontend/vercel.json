@@ -1,9 +1,9 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "quantamn-safe\\.vercel\\.app" }],
-      "destination": "https://quantumsafescan.com/:path*",
+      "destination": "https://quantumsafescan.com/$1",
       "permanent": true
     }
   ],
