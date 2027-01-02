@@ -960,8 +960,8 @@ Full reasoning per algorithm: [docs/NIST_MAPPING.md](https://github.com/Danny-39
 
 Every release is archived on Zenodo. To cite QuantumSafe, use
 [10.5281/zenodo.23843488](https://doi.org/10.5281/zenodo.23843488), which always
-resolves to the newest version; v0.5.1 on its own is
-[10.5281/zenodo.25887142](https://doi.org/10.5281/zenodo.25887142). GitHub's
+resolves to the newest version; v0.5.2 on its own is
+[10.5281/zenodo.25888223](https://doi.org/10.5281/zenodo.25888223). GitHub's
 "Cite this repository" button reads the same details from
 [CITATION.cff](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/CITATION.cff).
 
