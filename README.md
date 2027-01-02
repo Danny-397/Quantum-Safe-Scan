@@ -130,9 +130,9 @@ Three things to know when you read it:
 It also makes mistakes in the other direction. For
 example, it can flag the classical half of a post-quantum hybrid, which is already
 the fix, when nothing nearby names the hybrid. In the project's own hand-checked samples, [95 of 100 findings were
-correct](benchmark/RESULTS-precision-v04.md) and it found [23 of 26 real
-uses](benchmark/RESULTS-recall-holdout.md).
-[Results on ten well-known projects](docs/scan-results.md) shows what it gets
+correct](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS-precision-v04.md) and it found [23 of 26 real
+uses](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS-recall-holdout.md).
+[Results on ten well-known projects](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/scan-results.md) shows what it gets
 right and wrong.
 
 **No findings does not mean quantum-safe.** This is a tool for taking stock, not
@@ -184,7 +184,7 @@ replacement:
 | 3DES, RC4, AES-128 | AES-256 |
 | TLS 1.0, 1.1 | TLS 1.3 |
 
-The reasoning for each is in [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md).
+The reasoning for each is in [docs/NIST_MAPPING.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/NIST_MAPPING.md).
 SARIF output is validated against the official OASIS 2.1.0 schema, and CBOM
 output against the CycloneDX 1.6 crypto structure, in the test suite.
 
@@ -273,7 +273,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: Danny-397/Quantum-Safe-Scan@v0.5.1
+      - uses: Danny-397/Quantum-Safe-Scan@v0.5.2
         with:
           path: .
           exclude: tests/*,vendor/*
@@ -299,7 +299,7 @@ jobs:
 | `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
 | `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
 | `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
-| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.5.1` |
+| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.5.2` |
 
 Pin to a released tag, as above, rather than `@main`, which changes under you.
 The tag fixes the Action itself; set `version` as well to fix the scanner it
@@ -535,7 +535,7 @@ migration if you have them — that is strictly better.
 
 ## How accurate is it?
 
-The scanner is measured against a labeled [benchmark](benchmark/) of 18 files
+The scanner is measured against a labeled [benchmark](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/benchmark) of 18 files
 across 9 languages, including adversarial decoys (crypto names in comments,
 docstrings, log strings, trailing/block comments, and word-boundary traps like
 `md5sumLabel`) designed to trip a naive matcher. `evaluate.py` runs the scanner
@@ -564,15 +564,15 @@ by `tests/test_benchmark.py`.
 construction — 50 real quantum-vulnerable API calls (many idiomatic variants
 per family, 7 languages) that must be detected, plus 50 comment/string decoys
 that must not be. Latest run: **100% recall, 100% mutation precision**
-([RESULTS-seeded.md](benchmark/RESULTS-seeded.md)), enforced by
+([RESULTS-seeded.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS-seeded.md)), enforced by
 `tests/test_seeded.py`. Seeded cases only test the patterns someone thought to
 write, so recall is also measured on **real code**: random files from 37 pinned
 PyPI packages, every quantum-vulnerable usage labeled by hand before scanning. The
 first sample found 68%, and its misses drove the fixes; a held-out sample labeled
 afterwards finds **88% (95% CI 71–96%)**, unchanged when re-scored with 0.4.2
-([how, and every miss](benchmark/README.md#recall-on-real-code-recall_samplepy)).
+([how, and every miss](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/README.md#recall-on-real-code-recall_samplepy)).
 Honest limits are documented in
-[benchmark/README.md](benchmark/README.md) — these are regression benchmarks, not
+[benchmark/README.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/README.md) — these are regression benchmarks, not
 a claim of perfection on arbitrary code.
 
 These charts are generated from **live scanner output** by
@@ -580,14 +580,14 @@ These charts are generated from **live scanner output** by
 
 | Vulnerabilities by family | Severity split | Scan time vs. files |
 |---|---|---|
-| ![by type](benchmark/graphs/vulnerabilities_by_type.png) | ![severity](benchmark/graphs/severity_distribution.png) | ![scan time](benchmark/graphs/scan_time_vs_size.png) |
+| ![by type](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/benchmark/graphs/vulnerabilities_by_type.png) | ![severity](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/benchmark/graphs/severity_distribution.png) | ![scan time](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/benchmark/graphs/scan_time_vs_size.png) |
 
 **See real scan output** — terminal table, JSON, SARIF, HTML, and an SVG risk
-badge from an actual scan — in [docs/EXAMPLES.md](docs/EXAMPLES.md).
+badge from an actual scan — in [docs/EXAMPLES.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/EXAMPLES.md).
 
 ### Ten well-known projects, checked by hand
 
-[docs/scan-results.md](docs/scan-results.md) scans requests, paramiko,
+[docs/scan-results.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/scan-results.md) scans requests, paramiko,
 golang-jwt, forge and OpenSSH at fixed commits. Of 85 HIGH findings read by hand,
 78 were correct, 4 were false positives and 3 were unclear. A second round on
 tornado, jjwt, ruby-jwt, rustls and curl found 75 correct, 6 false positives and
@@ -619,11 +619,11 @@ python benchmark/realworld.py
 Every finding is a concrete `file:line` an auditor can open — e.g. Diffie-Hellman
 in `twisted/conch/ssh/transport.py`, MD5 in `requests/auth.py` (HTTP Digest), and
 ECDSA throughout `paramiko`. Full per-package table and examples:
-[benchmark/RESULTS-realworld.md](benchmark/RESULTS-realworld.md).
+[benchmark/RESULTS-realworld.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS-realworld.md).
 
 | Findings by family (colored by risk tier) | Packages with the most HIGH-risk findings |
 |---|---|
-| ![by family](benchmark/graphs/realworld_by_family.png) | ![top packages](benchmark/graphs/realworld_top_packages.png) |
+| ![by family](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/benchmark/graphs/realworld_by_family.png) | ![top packages](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/benchmark/graphs/realworld_top_packages.png) |
 
 _Charts are generated from `benchmark/realworld.json` by
 `python benchmark/graphs/generate_realworld_graphs.py` — not hand-drawn._
@@ -638,13 +638,13 @@ _Charts are generated from `benchmark/realworld.json` by
 
 ### Empirical study — how widespread is the problem?
 
-Scanning 8 widely-used open-source projects ([`study/`](study/), reproducible via
+Scanning 8 widely-used open-source projects ([`study/`](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/study), reproducible via
 `python study/run_study.py`):
 
 - **88%** contained at least one **HIGH** finding (which includes MD5 and SHA-1).
 - Average Quantum Risk Score: **61.4 / 100** (July 2026, when the score stopped at 100).
 
-Full results and caveats: [study/REPORT.md](study/REPORT.md).
+Full results and caveats: [study/REPORT.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/study/REPORT.md).
 
 ## Why it matters
 
@@ -672,9 +672,9 @@ demonstration of the fix.
 
 | Layer | Module | What it does |
 |-------|--------|--------------|
-| **1. Attack** | [`quantum/`](quantum/) | Shor's and Grover's algorithms in **Qiskit**, run on a quantum simulator. At simulator scale Shor factors a small number and reconstructs a toy RSA key — an educational demonstration of *why* RSA/ECC are rated HIGH (not a break of real key sizes). |
-| **2. Detection** | [`cli/`](cli/) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](benchmark/)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.4.2** (0.3.2 also scored 95% and 0.3.1 93% on earlier samples), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand**, unchanged on 0.4.2 — see [methodology](benchmark/RESULTS.md), [real-code precision](benchmark/RESULTS-precision-v04.md) and [real-code recall](benchmark/README.md#recall-on-real-code-recall_samplepy). |
-| **3. Fix** | [`pqc/`](pqc/) | A from-scratch **lattice (LWE) key-encapsulation mechanism** — the math behind CRYSTALS-Kyber / ML-KEM — so the recommended fix is runnable and provable. |
+| **1. Attack** | [`quantum/`](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/quantum) | Shor's and Grover's algorithms in **Qiskit**, run on a quantum simulator. At simulator scale Shor factors a small number and reconstructs a toy RSA key — an educational demonstration of *why* RSA/ECC are rated HIGH (not a break of real key sizes). |
+| **2. Detection** | [`cli/`](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/cli) | A hybrid **AST + regex** static-analysis engine over 11 languages, with cross-language usage-awareness, **dependency + lockfile scanning**, **reachability ranking**, and **call-site-specific fixes**, that scores risk and produces a NIST-aligned migration plan. **100% precision on the labeled [benchmark](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/benchmark)** (18 files), **100% recall on 50 seeded cases**, and **95% precision (95% CI 89–98%) on a fresh random, hand-labeled sample of 100 findings in real PyPI packages, scanned with 0.4.2** (0.3.2 also scored 95% and 0.3.1 93% on earlier samples), and **88% recall (95% CI 71–96%) on a held-out random sample of real files with every usage labeled by hand**, unchanged on 0.4.2 — see [methodology](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS.md), [real-code precision](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS-precision-v04.md) and [real-code recall](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/README.md#recall-on-real-code-recall_samplepy). |
+| **3. Fix** | [`pqc/`](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/pqc) | A from-scratch **lattice (LWE) key-encapsulation mechanism** — the math behind CRYSTALS-Kyber / ML-KEM — so the recommended fix is runnable and provable. |
 
 The detection layer ships through three surfaces that share **one** engine:
 
@@ -683,10 +683,10 @@ The detection layer ships through three surfaces that share **one** engine:
 - A **Flask REST API** — powers the dashboard, ingests scans, handles auth.
 - A **web dashboard** — scan history, findings, migration plans, and exports.
 
-![QuantumSafe architecture](docs/architecture.png)
+![QuantumSafe architecture](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/architecture.png)
 
 The CLI, the REST API and the web dashboard all use the same engine in `cli/`.
-Full write-up: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full write-up: [docs/ARCHITECTURE.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/ARCHITECTURE.md).
 
 ## Quantum demonstrations (Shor & Grover)
 
@@ -704,9 +704,9 @@ python quantum/resources.py   # qubit count, circuit depth, gate counts vs. RSA-
   queries, halving effective key strength — the reason AES-128/SHA-256 are **LOW**.
 
 Honest scope: these run at small scale (factoring 15), the genuine state of the art
-for end-to-end Shor. See [quantum/README.md](quantum/README.md).
+for end-to-end Shor. See [quantum/README.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/quantum/README.md).
 
-## Post-quantum solution ([`pqc/`](pqc/))
+## Post-quantum solution ([`pqc/`](https://github.com/Danny-397/Quantum-Safe-Scan/tree/main/pqc))
 
 ```bash
 pip install -r pqc/requirements.txt
@@ -715,20 +715,20 @@ python pqc/benchmark.py   # measured latency + key/ciphertext sizes vs RSA & ML-
 ```
 
 Why a quantum computer can't break it: LWE has **no periodic structure** for Shor
-to exploit. See [pqc/README.md](pqc/README.md).
+to exploit. See [pqc/README.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/pqc/README.md).
 
 ## Dashboard
 
-![Pasting code into the home page scanner: the risk score climbs from 0 to 66 as RSA, ECC, MD5, old TLS and SHA-256 appear](docs/demo.gif)
+![Pasting code into the home page scanner: the risk score climbs from 0 to 66 as RSA, ECC, MD5, old TLS and SHA-256 appear](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/demo.gif)
 
 The dashboard after scanning six public projects on 1 January 2027, ending with
 **[paramiko](https://github.com/paramiko/paramiko)** (97/100 Critical, 495 findings; see
-[docs/scan-results.md](docs/scan-results.md)). The trend line shows one point per project.
+[docs/scan-results.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/scan-results.md)). The trend line shows one point per project.
 `python tools/capture_dashboard.py` retakes these pictures:
 
 | Overview | Findings | Migration plan |
 |---|---|---|
-| ![Overview: a risk score of 97 out of 100, scan counts and a risk trend](docs/screenshots/overview.png) | ![Findings: file, line, algorithm, risk and recommended replacement](docs/screenshots/findings.png) | ![Migration plan: what to replace first, with the NIST standard for each](docs/screenshots/migration-plan.png) |
+| ![Overview: a risk score of 97 out of 100, scan counts and a risk trend](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/screenshots/overview.png) | ![Findings: file, line, algorithm, risk and recommended replacement](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/screenshots/findings.png) | ![Migration plan: what to replace first, with the NIST standard for each](https://raw.githubusercontent.com/Danny-397/Quantum-Safe-Scan/main/docs/screenshots/migration-plan.png) |
 
 A static site (`frontend/`) — no build step. Pages:
 
@@ -865,7 +865,7 @@ server log instead of being sent — so you can develop without SMTP.
 
 ## Environment variables
 
-See [`.env.example`](.env.example).
+See [`.env.example`](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/.env.example).
 
 | Variable | Required | Where to get it |
 |----------|----------|-----------------|
@@ -884,10 +884,10 @@ See [`.env.example`](.env.example).
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Danny-397/Quantum-Safe-Scan)
 
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full walkthrough. In short:
+See **[DEPLOYMENT.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/DEPLOYMENT.md)** for the full walkthrough. In short:
 
 - **CLI → PyPI:** `python -m build && twine upload dist/*`
-- **Backend → Render:** push the repo; Render reads [`render.yaml`](render.yaml)
+- **Backend → Render:** push the repo; Render reads [`render.yaml`](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/render.yaml)
   (web service + Postgres). Set the `sync: false` env vars in the dashboard.
 - **Frontend → Vercel:** set Root Directory to `frontend/`; point
   `frontend/config.js` at your Render API URL.
@@ -935,15 +935,15 @@ Quantum-Safe-Scan/
 
 | Document | What's in it |
 |----------|--------------|
-| [docs/WHITEPAPER.md](docs/WHITEPAPER.md) | Full technical whitepaper: threat model, design, scoring, evaluation, limitations, future work |
-| [docs/scan-results.md](docs/scan-results.md) | Scans of ten well-known projects, with findings checked by hand |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, the CLI→API→Scanner→Risk→Export pipeline, data flow, deployment topology |
-| [docs/architecture_diagram.txt](docs/architecture_diagram.txt) | One-screen ASCII system diagram |
-| [docs/EXAMPLES.md](docs/EXAMPLES.md) | Scan output — terminal table, JSON, SARIF, HTML, badge |
-| [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md) | Every detected family → its NIST PQC replacement, with the reasoning |
-| [docs/CVE_MAPPING.md](docs/CVE_MAPPING.md) | Findings mapped to general vulnerability classes (no invented CVEs) |
-| [benchmark/RESULTS.md](benchmark/RESULTS.md) | Precision/recall/F1, risk distribution, reproducible charts |
-| [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md) | Design decisions, quantum-threat background, honest limitations |
+| [docs/WHITEPAPER.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/WHITEPAPER.md) | Full technical whitepaper: threat model, design, scoring, evaluation, limitations, future work |
+| [docs/scan-results.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/scan-results.md) | Scans of ten well-known projects, with findings checked by hand |
+| [docs/ARCHITECTURE.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/ARCHITECTURE.md) | Components, the CLI→API→Scanner→Risk→Export pipeline, data flow, deployment topology |
+| [docs/architecture_diagram.txt](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/architecture_diagram.txt) | One-screen ASCII system diagram |
+| [docs/EXAMPLES.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/EXAMPLES.md) | Scan output — terminal table, JSON, SARIF, HTML, badge |
+| [docs/NIST_MAPPING.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/NIST_MAPPING.md) | Every detected family → its NIST PQC replacement, with the reasoning |
+| [docs/CVE_MAPPING.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/CVE_MAPPING.md) | Findings mapped to general vulnerability classes (no invented CVEs) |
+| [benchmark/RESULTS.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS.md) | Precision/recall/F1, risk distribution, reproducible charts |
+| [TECHNICAL_OVERVIEW.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/TECHNICAL_OVERVIEW.md) | Design decisions, quantum-threat background, honest limitations |
 
 ## NIST PQC references
 
@@ -954,7 +954,7 @@ Quantum-Safe-Scan/
 - **NIST SP 800-131A Rev. 2** — transitioning cryptographic algorithms/key lengths
 - **NIST IR 8547** — transition to post-quantum cryptography standards
 
-Full reasoning per algorithm: [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md).
+Full reasoning per algorithm: [docs/NIST_MAPPING.md](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/docs/NIST_MAPPING.md).
 
 ## Citing
 
@@ -963,8 +963,8 @@ Every release is archived on Zenodo. To cite QuantumSafe, use
 resolves to the newest version; v0.5.1 on its own is
 [10.5281/zenodo.25887142](https://doi.org/10.5281/zenodo.25887142). GitHub's
 "Cite this repository" button reads the same details from
-[CITATION.cff](CITATION.cff).
+[CITATION.cff](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/CITATION.cff).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/LICENSE).
