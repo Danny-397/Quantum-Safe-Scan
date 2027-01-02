@@ -5,6 +5,17 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.5.2] — 2027-01-01
+
+The scanner is unchanged from 0.5.1.
+
+### Fixed
+- **Pictures and file links in the README work on PyPI.** They used paths that
+  only GitHub could follow, so the project page showed broken images.
+
+### Changed
+- **The README's dashboard pictures and architecture diagram are current.**
+
 ## [0.5.1] — 2027-01-01
 
 ### Fixed
@@ -517,7 +528,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.11...v0.5.0
 [0.4.11]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...v0.4.11

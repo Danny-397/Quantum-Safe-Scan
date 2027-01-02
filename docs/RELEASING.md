@@ -20,6 +20,10 @@ Change the version in every place that names it:
 If the release adds tests, `python tools/check_test_count.py --fix` updates the
 counts in `README.md` and `docs/TECHNICAL_REPORT.md`; CI fails when they are wrong.
 
+`README.md` is also the PyPI page, where relative paths do not work. Use full
+URLs in it: `raw.githubusercontent.com/.../main/...` for images and
+`github.com/.../blob/main/...` for files.
+
 Check the build, then merge once CI is green:
 
 ```bash
