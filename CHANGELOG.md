@@ -5,6 +5,8 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+## [0.5.1] — 2027-01-01
+
 ### Fixed
 - **A repository too large to clone in 3 minutes gets a clear message** pointing to
   the command line tool. The website answered "Internal server error" and the
@@ -515,7 +517,8 @@ All notable changes to QuantumSafe are documented here. This project follows
   security disclosure policy (SECURITY.md + security.txt).
 - **Quality:** 45-test pytest suite, GitHub Actions CI, demo seed script.
 
-[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.11...v0.5.0
 [0.4.11]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.10...v0.4.11
 [0.4.10]: https://github.com/Danny-397/Quantum-Safe-Scan/compare/v0.4.9...v0.4.10
