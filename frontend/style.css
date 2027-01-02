@@ -1062,3 +1062,11 @@ table.tl td:first-child { width: 90px; white-space: nowrap; }
 .move-qr-frame { background: #fff; border-radius: var(--r-sm); padding: 8px; max-width: 320px; }
 .move-qr-frame svg { display: block; width: 100%; height: auto; }
 .testnet-note { color: var(--accent); }
+/* Phones: 16px fields (no iOS zoom on focus), and the "who is moving" table fits
+   the screen instead of hiding its date column. */
+@media (max-width: 640px) {
+  .batch textarea, .move input, .move textarea, .xpub-row select { font-size: 16px; }
+  .table-wrap table.tbl.move-tbl { min-width: 0; }
+  .move-tbl td:first-child, .move-tbl td:last-child { white-space: normal; }
+  .move-tbl th, .move-tbl td { padding: 10px 8px; }
+}
