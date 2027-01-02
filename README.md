@@ -273,7 +273,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: Danny-397/Quantum-Safe-Scan@v0.5.0
+      - uses: Danny-397/Quantum-Safe-Scan@v0.5.1
         with:
           path: .
           exclude: tests/*,vendor/*
@@ -299,7 +299,7 @@ jobs:
 | `fail-on-high` | `"false"` | Exit non-zero if any HIGH finding is present |
 | `ssh` | `""` | Check this live SSH server (host or host:port) instead of scanning `path`; pair with `fail-on-high` to fail while it offers only classical algorithms (quantumsafe-scan 0.4.3+) |
 | `fail-on-cnsa2` | `"false"` | Exit non-zero if any finding is outside NSA's CNSA 2.0 suite (quantumsafe-scan 0.4.1+) |
-| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.5.0` |
+| `version` | *(latest)* | Pin `quantumsafe-scan`, e.g. `0.5.1` |
 
 Pin to a released tag, as above, rather than `@main`, which changes under you.
 The tag fixes the Action itself; set `version` as well to fix the scanner it
