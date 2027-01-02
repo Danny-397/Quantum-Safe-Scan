@@ -249,7 +249,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; font-weight: 6
 /* ---------- Auth ---------- */
 .auth-shell { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
 .auth-card {
-  width: 100%; max-width: 384px; background: var(--panel); border: 1px solid var(--border);
+  flex-shrink: 0; width: 100%; max-width: 384px; background: var(--panel); border: 1px solid var(--border);
   border-radius: var(--r); padding: 32px; position: relative; overflow: hidden;
   box-shadow: 0 30px 70px -45px rgba(0,0,0,.7);
 }
