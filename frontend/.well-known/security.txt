@@ -1,5 +1,5 @@
 # QuantumSafe security contact (RFC 9116)
-Contact: mailto:dlichtenberger91@gmail.com
+Contact: https://github.com/Danny-397/Quantum-Safe-Scan/security/advisories/new
 Expires: 2027-06-27T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://quantumsafescan.com/.well-known/security.txt

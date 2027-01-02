@@ -5,7 +5,11 @@
 If you discover a security vulnerability in QuantumSafe, please report it
 responsibly. **Do not open a public issue for security problems.**
 
-- Email: **dlichtenberger91@gmail.com**
+- Use the [private report form](https://github.com/Danny-397/Quantum-Safe-Scan/security/advisories/new).
+  Only the maintainer can see what you send.
+- If GitHub doesn't show you that form,
+  [open an issue](https://github.com/Danny-397/Quantum-Safe-Scan/issues/new)
+  that only asks for a private way to get in touch, and leave out the details.
 - Please include: a description, steps to reproduce, affected component
   (CLI / backend / dashboard), and impact.
 - We aim to acknowledge reports within **3 business days** and to provide a
