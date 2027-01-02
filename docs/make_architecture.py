@@ -1,9 +1,7 @@
-"""Render the QuantumSafe architecture diagram to docs/architecture.png.
+"""Render the QuantumSafe architecture diagram to docs/architecture.png and .svg.
 
-Pure matplotlib (no seaborn, no native SVG libs), so it runs anywhere matplotlib
-is installed. The hand-authored vector source lives alongside it as
-docs/architecture.svg; this script produces the raster version embedded in the
-README.
+Pure matplotlib, in the colours of the site (frontend/style.css). The README
+embeds the PNG.
 
 Usage:  python docs/make_architecture.py
 """
@@ -18,127 +16,99 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-BG = "#070912"
-PANEL = "#0b1120"
-BOX = "#0e1426"
-BOX2 = "#141c30"
-STROKE = "#27324d"
-CYAN = "#34d6ff"
-VIOLET = "#9d7bff"
-TXT = "#e8eefc"
-SUB = "#8aa0c4"
-EDGE = "#5b6b80"
+plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
+plt.rcParams["svg.hashsalt"] = "quantumsafe"    # same input, same file
+
+BG = "#0d1117"
+PANEL = "#10151d"
+BOX = "#161b22"
+STROKE = "#2b3442"
+ACCENT = "#5b73e8"
+HEAD = "#8ea0f2"
+TXT = "#e6edf3"
+SUB = "#9aa6b5"
+EDGE = "#6b7787"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def box(ax, x, y, w, h, title, sub="", *, fc=BOX, ec=STROKE, accent=False):
-    ax.add_patch(
-        FancyBboxPatch(
-            (x, y), w, h,
-            boxstyle="round,pad=0.0,rounding_size=0.12",
-            linewidth=1.8 if accent else 1.4,
-            edgecolor=CYAN if accent else ec, facecolor=fc, zorder=2,
-        )
-    )
-    ax.text(x + 0.18, y + h - 0.34, title, color=TXT, fontsize=11,
+def box(ax, x, y, w, h, title, sub="", *, accent=False):
+    ax.add_patch(FancyBboxPatch(
+        (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.14",
+        linewidth=1.5 if accent else 1.1,
+        edgecolor=ACCENT if accent else STROKE, facecolor=BOX, zorder=2))
+    ax.text(x + 0.25, y + h / 2 + 0.05, title, color=TXT, fontsize=11.5,
+            fontweight="bold", zorder=3, va="bottom")
+    ax.text(x + 0.25, y + h / 2 - 0.08, sub, color=SUB, fontsize=9, zorder=3, va="top")
+
+
+def panel(ax, x, y, w, h, title):
+    ax.add_patch(FancyBboxPatch(
+        (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.2",
+        linewidth=1.1, edgecolor=STROKE, facecolor=PANEL, zorder=0))
+    ax.text(x + 0.4, y + h - 0.35, title, color=HEAD, fontsize=10.5,
             fontweight="bold", zorder=3, va="top")
-    if sub:
-        ax.text(x + 0.18, y + h - 0.66, sub, color=SUB, fontsize=8.2,
-                zorder=3, va="top")
 
 
-def arrow(ax, p1, p2, color=EDGE, lw=1.6, style="-|>", rad=0.0):
-    ax.add_patch(
-        FancyArrowPatch(
-            p1, p2, arrowstyle=style, mutation_scale=12, lw=lw,
-            color=color, zorder=1,
-            connectionstyle=f"arc3,rad={rad}",
-        )
-    )
-
-
-def grp(ax, x, y, text):
-    ax.text(x, y, text, color=CYAN, fontsize=9.5, fontweight="bold", zorder=3)
+def arrow(ax, p1, p2, color=EDGE):
+    ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="-|>", mutation_scale=13,
+                                 lw=1.5, color=color, zorder=1, shrinkA=0, shrinkB=0))
 
 
 def main() -> None:
-    fig, ax = plt.subplots(figsize=(13, 8.2))
+    fig, ax = plt.subplots(figsize=(13, 7.6))
+    fig.subplots_adjust(0, 0, 1, 1)
     fig.patch.set_facecolor(BG)
-    ax.set_facecolor(BG)
     ax.set_xlim(0, 26)
-    ax.set_ylim(0, 16.5)
+    ax.set_ylim(0, 15.2)
     ax.axis("off")
 
-    # Title
-    ax.text(0.5, 15.9, "QuantumSafe — System Architecture", color=CYAN,
-            fontsize=20, fontweight="bold")
-    ax.text(0.5, 15.3, "Attack ➔ Detection ➔ Fix  ·  one shared engine behind three surfaces",
-            color=SUB, fontsize=10.5)
+    ax.text(0.6, 14.2, "QuantumSafe architecture", color=TXT, fontsize=20, fontweight="bold")
+    ax.text(0.6, 13.55, "One detection engine behind the CLI, the API and the dashboard",
+            color=SUB, fontsize=11)
 
-    # Entry points
-    grp(ax, 0.5, 14.4, "ENTRY POINTS")
-    box(ax, 0.5, 12.7, 4.6, 1.4, "CLI", "pip install quantumsafe")
-    box(ax, 0.5, 10.9, 4.6, 1.4, "Web dashboard", "static site · vanilla JS")
-    box(ax, 0.5, 9.1, 4.6, 1.4, "REST API", "Flask · JWT · API keys")
+    # How a scan starts
+    panel(ax, 0.6, 7.0, 5.8, 5.9, "Entry points")
+    box(ax, 1.0, 10.5, 5.0, 1.4, "CLI", "pip install quantumsafe-scan")
+    box(ax, 1.0, 8.9, 5.0, 1.4, "Web dashboard", "static site, vanilla JS")
+    box(ax, 1.0, 7.3, 5.0, 1.4, "REST API", "Flask, JWT, API keys")
+    arrow(ax, (3.5, 8.9), (3.5, 8.7))
 
-    # Shared engine panel
-    grp(ax, 6.2, 14.4, "SHARED DETECTION ENGINE · cli/ (quantumsafe)")
-    ax.add_patch(FancyBboxPatch((6.2, 8.6), 12.4, 5.4,
-                 boxstyle="round,pad=0,rounding_size=0.18", linewidth=1.8,
-                 edgecolor=VIOLET, facecolor=PANEL, zorder=0))
-    box(ax, 6.8, 12.3, 5.4, 1.25, "scanner", "AST (Python) + regex · 11 langs", accent=True)
-    box(ax, 12.9, 12.3, 5.1, 1.25, "scorer", "0–100 risk + band", accent=True)
-    box(ax, 6.8, 10.6, 5.4, 1.25, "recommender", "NIST / FIPS mapping", accent=True)
-    box(ax, 12.9, 10.6, 5.1, 1.25, "reporter", "json·html·sarif·cbom·svg", accent=True)
-    box(ax, 9.4, 9.0, 6.0, 1.05, "Findings", "file · line · family · severity", fc=BOX2)
+    # The engine
+    panel(ax, 7.6, 7.0, 10.8, 5.9, "Shared detection engine (cli/)")
+    box(ax, 8.0, 10.1, 4.6, 1.6, "scanner", "AST + regex, 11 languages", accent=True)
+    box(ax, 13.4, 10.1, 4.6, 1.6, "scorer", "0\u2013100 risk and band", accent=True)
+    box(ax, 13.4, 7.5, 4.6, 1.6, "recommender", "NIST / FIPS mapping", accent=True)
+    box(ax, 8.0, 7.5, 4.6, 1.6, "reporter", "findings, fixes, export", accent=True)
+    arrow(ax, (12.6, 10.9), (13.4, 10.9), HEAD)
+    arrow(ax, (15.7, 10.1), (15.7, 9.1), HEAD)
+    arrow(ax, (13.4, 8.3), (12.6, 8.3), HEAD)
+    arrow(ax, (6.4, 9.95), (7.6, 9.95))
 
-    # internal flow
-    arrow(ax, (12.2, 12.9), (12.9, 12.9), CYAN, 1.8)
-    arrow(ax, (15.45, 12.3), (15.45, 11.85), CYAN, 1.8)
-    arrow(ax, (12.9, 11.2), (12.2, 11.2), CYAN, 1.8)
-    arrow(ax, (9.5, 10.6), (10.5, 10.05), CYAN, 1.8)
+    # What comes out
+    panel(ax, 19.6, 7.0, 5.8, 5.9, "Output")
+    box(ax, 20.0, 9.9, 5.0, 1.8, "Reports", "JSON, HTML, SARIF, CBOM, SVG")
+    box(ax, 20.0, 7.5, 5.0, 1.8, "Database", "users, scans, findings")
+    arrow(ax, (18.4, 9.95), (19.6, 9.95))
 
-    # entry -> engine
-    arrow(ax, (5.1, 13.4), (6.8, 13.0), EDGE, rad=-0.12)
-    arrow(ax, (5.1, 11.6), (6.2, 12.6), EDGE, rad=-0.1)
-    arrow(ax, (5.1, 9.8), (6.2, 12.4), EDGE, rad=-0.25)
+    # Off the request path
+    panel(ax, 0.6, 2.4, 12.1, 3.9, "quantum/: why the findings matter")
+    box(ax, 1.0, 2.8, 3.5, 2.3, "shor.py", "breaks RSA / ECC")
+    box(ax, 4.9, 2.8, 3.5, 2.3, "grover.py", "halves key strength")
+    box(ax, 8.8, 2.8, 3.5, 2.3, "resources.py", "cost vs. RSA-2048")
+    panel(ax, 13.3, 2.4, 12.1, 3.9, "pqc/: what the fix looks like")
+    box(ax, 13.7, 2.8, 5.5, 2.3, "lwe_kem.py", "lattice KEM, the idea behind ML-KEM")
+    box(ax, 19.5, 2.8, 5.5, 2.3, "benchmark.py", "sizes and speed vs. RSA, ML-KEM")
 
-    # Output + DB
-    grp(ax, 19.2, 14.4, "OUTPUT")
-    box(ax, 19.2, 12.4, 6.2, 1.6, "Reports", "JSON · HTML · SARIF · CBOM · SVG")
-    box(ax, 19.2, 10.4, 6.2, 1.6, "Database", "users · scans · findings (SQLite/PG)")
-    arrow(ax, (18.0, 11.2), (19.2, 11.2), EDGE)
-    arrow(ax, (15.4, 9.6), (19.2, 12.9), EDGE, rad=-0.2)
+    ax.text(0.6, 1.2, "Runs on:  Vercel (site)  \u2192  Render (API)  \u2192  Postgres.   "
+            "The CLI runs on your machine and can send a report to the dashboard.",
+            color=SUB, fontsize=10.5, va="center")
 
-    # Companions
-    grp(ax, 0.5, 7.7, "RUNNABLE COMPANIONS — justify the ratings & implement the fix (off the request path)")
-    box(ax, 0.5, 3.4, 12.0, 3.9, "quantum/  —  the attack", "“why is it vulnerable?”")
-    box(ax, 1.0, 5.4, 5.2, 1.0, "shor.py", "breaks RSA / ECC", fc=BOX2)
-    box(ax, 6.6, 5.4, 5.4, 1.0, "grover.py", "halves symmetric strength", fc=BOX2)
-    box(ax, 1.0, 3.9, 11.0, 1.0, "resources.py", "qubit / depth / gate cost vs RSA-2048", fc=BOX2)
-
-    box(ax, 13.4, 3.4, 12.0, 3.9, "pqc/  —  the fix", "“what do I replace it with?”")
-    box(ax, 13.9, 5.4, 5.2, 1.0, "lwe_kem.py", "quantum-safe KEM", fc=BOX2)
-    box(ax, 19.5, 5.4, 5.4, 1.0, "benchmark.py", "sizes / latency vs ML-KEM", fc=BOX2)
-    box(ax, 13.9, 3.9, 11.0, 1.0, "LWE", "the math behind CRYSTALS-Kyber / ML-KEM (FIPS 203)", fc=BOX2)
-
-    arrow(ax, (10.5, 9.0), (6.5, 7.3), EDGE, rad=-0.15)
-    arrow(ax, (15.4, 9.0), (19.0, 7.3), EDGE, rad=0.15)
-
-    # Deployment footer
-    ax.add_patch(FancyBboxPatch((0.5, 1.3), 24.9, 1.2,
-                 boxstyle="round,pad=0,rounding_size=0.15", linewidth=1.2,
-                 edgecolor=STROKE, facecolor=PANEL, zorder=0))
-    ax.text(0.9, 1.9,
-            "Deploy:  Vercel (frontend)  ─HTTPS/CORS→  Render (Flask API)  →  Render Postgres        ·        "
-            "PyPI: quantumsafe CLI  ─sync→  /api/v1/scan/import",
-            color=SUB, fontsize=9.2, family="monospace", va="center")
-
-    out = os.path.join(HERE, "architecture.png")
-    fig.savefig(out, dpi=150, facecolor=BG, bbox_inches="tight", pad_inches=0.2)
+    for ext in ("png", "svg"):
+        out = os.path.join(HERE, f"architecture.{ext}")
+        fig.savefig(out, dpi=150, facecolor=BG, metadata={"Date": None} if ext == "svg" else None)
+        print(f"wrote {os.path.relpath(out, os.path.dirname(HERE))}")
     plt.close(fig)
-    print(f"wrote {os.path.relpath(out, os.path.dirname(HERE))}")
 
 
 if __name__ == "__main__":

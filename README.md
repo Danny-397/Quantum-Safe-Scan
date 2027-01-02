@@ -719,15 +719,16 @@ to exploit. See [pqc/README.md](pqc/README.md).
 
 ## Dashboard
 
-![Scanning pasted code in the dashboard](docs/demo.gif)
+![Pasting code into the home page scanner: the risk score climbs from 0 to 66 as RSA, ECC, MD5, old TLS and SHA-256 appear](docs/demo.gif)
 
-The dashboard, showing a July 2026 **scan of [paramiko](https://github.com/paramiko/paramiko)**
-(100/100 Critical, 110 findings; newer versions detect more, see
-[docs/scan-results.md](docs/scan-results.md)):
+The dashboard after scanning six public projects on 1 January 2027, ending with
+**[paramiko](https://github.com/paramiko/paramiko)** (97/100 Critical, 495 findings; see
+[docs/scan-results.md](docs/scan-results.md)). The trend line shows one point per project.
+`python tools/capture_dashboard.py` retakes these pictures:
 
 | Overview | Findings | Migration plan |
 |---|---|---|
-| ![Overview](docs/screenshots/overview.png) | ![Findings](docs/screenshots/findings.png) | ![Migration plan](docs/screenshots/migration-plan.png) |
+| ![Overview: a risk score of 97 out of 100, scan counts and a risk trend](docs/screenshots/overview.png) | ![Findings: file, line, algorithm, risk and recommended replacement](docs/screenshots/findings.png) | ![Migration plan: what to replace first, with the NIST standard for each](docs/screenshots/migration-plan.png) |
 
 A static site (`frontend/`) — no build step. Pages:
 
