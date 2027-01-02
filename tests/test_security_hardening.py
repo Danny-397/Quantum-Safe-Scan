@@ -12,7 +12,9 @@ Each test pins one fix:
 
 import io
 import re
+import subprocess
 import sys
+import time
 import uuid
 import zipfile
 
@@ -209,15 +211,56 @@ def test_unreadable_zip_gets_a_clear_message(client, data, words):
     assert resp.status_code == 400 and words in resp.get_json()["error"]
 
 
-def test_missing_or_private_repo_gets_a_clear_message(client, monkeypatch):
-    import types
-
+def _fake_git(monkeypatch, tmp_path, script):
+    """Run ``script`` in place of git, with any wait cut to 3 seconds and temp
+    directories made under ``tmp_path``."""
     from quantumsafe import scanner
+
+    class FakeGit(subprocess.Popen):
+        def __init__(self, args, **kwargs):
+            if args[0] == "git":
+                args = [sys.executable, "-c", script, str(tmp_path / "heartbeat")]
+            super().__init__(args, **kwargs)
+
+        def communicate(self, input=None, timeout=None):
+            return super().communicate(input, timeout and 3)
+
     monkeypatch.setattr(scanner.shutil, "which", lambda _name: "git")
-    monkeypatch.setattr(scanner.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
-        returncode=128, stderr="fatal: could not read Username for 'https://github.com'"))
+    monkeypatch.setattr(scanner.subprocess, "Popen", FakeGit)
+    monkeypatch.setattr(scanner.tempfile, "tempdir", str(tmp_path))
+
+
+def test_missing_or_private_repo_gets_a_clear_message(client, monkeypatch, tmp_path):
+    _fake_git(monkeypatch, tmp_path, "import sys; sys.exit("
+              "\"fatal: could not read Username for 'https://github.com'\")")
     resp = client.post("/api/v1/scan", json={"repo_url": "https://github.com/a/missing"})
     assert resp.status_code == 400 and "Repository not found" in resp.get_json()["error"]
+
+
+# Like git, this starts a helper that holds stderr open and outlives its parent.
+_SLOW_CLONE = """
+import subprocess, sys, time
+subprocess.Popen([sys.executable, "-c", '''
+import sys, time
+for _ in range(100):
+    open(sys.argv[1], "a").write(".")
+    time.sleep(0.1)
+''', sys.argv[1]])
+time.sleep(10)
+"""
+
+
+def test_repo_too_large_to_clone_gets_a_clear_message_and_leaves_nothing(client, monkeypatch, tmp_path):
+    """A clone that hit the time limit was an unhandled 500, and git's helper
+    processes carried on downloading."""
+    _fake_git(monkeypatch, tmp_path, _SLOW_CLONE)
+    resp = client.post("/api/v1/scan", json={"repo_url": "https://github.com/a/huge"})
+    assert resp.status_code == 502
+    assert "too large" in resp.get_json()["error"] and "command line" in resp.get_json()["error"]
+    assert not list(tmp_path.glob("quantumsafe_*"))
+    beats = (tmp_path / "heartbeat").stat().st_size
+    time.sleep(0.5)
+    assert beats and (tmp_path / "heartbeat").stat().st_size == beats
 
 
 def _login(client, email, password):

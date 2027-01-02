@@ -5,6 +5,14 @@ All notable changes to QuantumSafe are documented here. This project follows
 
 ## [Unreleased]
 
+### Fixed
+- **A repository too large to clone in 3 minutes gets a clear message** pointing to
+  the command line tool. The website answered "Internal server error" and the
+  command line printed a traceback. The website also stops git's download
+  helpers, which used to keep running and filling the disk after the timeout.
+- **The Docker image runs four server threads**, as the hosted API does. With one,
+  a scan longer than 120 seconds was killed and left its files behind.
+
 ## [0.5.0] — 2027-01-01
 
 ### Fixed

@@ -34,7 +34,8 @@ def scan_repo_url(url: str) -> dict:
     (https-only github.com, no traversal), which raises ValueError on bad input.
     """
     coverage: dict = {}
-    findings = scan_repo(url, scan_deps=True, reachability=True, coverage=coverage)
+    findings = scan_repo(url, scan_deps=True, reachability=True, coverage=coverage,
+                         own_session=True)
     return build_report(findings, url, coverage=coverage)
 
 

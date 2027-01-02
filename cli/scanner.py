@@ -19,6 +19,7 @@ import io
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import tokenize
@@ -1071,26 +1072,60 @@ def _validate_repo_url(url: str) -> str:
     return url
 
 
+_CLONE_TIMEOUT = 180  # seconds
+
+
+def _git_clone(url: str, dest: str, own_session: bool) -> tuple[int, str]:
+    """Run the clone and return (exit code, stderr).
+
+    Killing git alone at the timeout is not enough: its download helpers keep
+    running and keep writing to disk. ``own_session`` stops them with it.
+    """
+    with subprocess.Popen(
+        ["git", "clone", "--depth", "1", "--quiet", url, dest],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+        start_new_session=own_session,
+    ) as proc:
+        try:
+            _, stderr = proc.communicate(timeout=_CLONE_TIMEOUT)
+        except BaseException:  # the timeout, or Ctrl+C
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+            elif own_session:
+                os.killpg(proc.pid, signal.SIGKILL)
+            proc.kill()
+            raise
+        return proc.returncode, stderr
+
+
 def scan_repo(url: str, exclude: list[str] | None = None, taint: bool = False,
               scan_deps: bool = False, reachability: bool = False,
-              coverage: dict | None = None) -> list[Finding]:
-    """Shallow-clone a public GitHub repo to a temp dir, scan it, then clean up."""
+              coverage: dict | None = None, own_session: bool = False) -> list[Finding]:
+    """Shallow-clone a public GitHub repo to a temp dir, scan it, then clean up.
+
+    ``own_session`` (for servers) lets a clone that times out be stopped together
+    with its helper processes. It is off for the command line because it would
+    also stop git from asking for a login in the terminal.
+    """
     url = _validate_repo_url(url)
     if shutil.which("git") is None:
         raise RuntimeError("git is required to scan remote repositories but was not found on PATH.")
 
     tmp = tempfile.mkdtemp(prefix="quantumsafe_")
     try:
-        result = subprocess.run(
-            ["git", "clone", "--depth", "1", "--quiet", url, tmp],
-            capture_output=True, text=True, timeout=180,
-        )
-        if result.returncode != 0:
+        try:
+            returncode, stderr = _git_clone(url, tmp, own_session)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"Cloning took longer than {_CLONE_TIMEOUT // 60} minutes, so this repository is too "
+                "large to scan by link. Clone it yourself, then use the command line tool: "
+                "pip install quantumsafe-scan, then quantumsafe scan --path <folder>") from None
+        if returncode != 0:
             # GitHub asks for a login when a repo is private or doesn't exist.
-            if "could not read Username" in result.stderr or "not found" in result.stderr.lower():
+            if "could not read Username" in stderr or "not found" in stderr.lower():
                 raise ValueError("Repository not found. Check the URL; private repositories "
                                  "can't be scanned by link, so upload a .zip instead.")
-            raise RuntimeError(f"Failed to clone repository: {result.stderr.strip()}")
+            raise RuntimeError(f"Failed to clone repository: {stderr.strip()}")
         return scan_path(tmp, exclude=exclude, taint=taint, scan_deps=scan_deps,
                          reachability=reachability, coverage=coverage)
     finally:
